@@ -35,7 +35,7 @@ class HealthCheckTest {
     fun `a guard that is on and answers is running`() {
         switchOn()
         GuardLog(context).connected()
-        GuardLink.listen(context, onRulesChanged = {})
+        GuardLink.listen(context, isWorking = { true }, onRulesChanged = {})
         assertEquals(Diagnosis(GuardHealth.RUNNING), check())
     }
 
