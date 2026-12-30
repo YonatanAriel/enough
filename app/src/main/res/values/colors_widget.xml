@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_sheet">#FAFCFC</color>
+    <color name="widget_text">#10262A</color>
+    <color name="widget_quiet_text">#47646A</color>
+    <color name="widget_track">#D3DFE1</color>
+</resources>
