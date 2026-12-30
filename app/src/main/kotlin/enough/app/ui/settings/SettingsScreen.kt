@@ -29,12 +29,24 @@ fun SettingsScreen(settings: AppSettings, rules: RuleSet, actions: SettingsScree
         LanguageChoice(settings, actions.onChange)
         Group(R.string.data_title) {
             RecordSites(settings, actions.onChange)
-            LinkRow(stringResource(R.string.export_rules), actions.onExport, detail = stringResource(R.string.export_rules_detail))
+            LinkRow(
+                stringResource(R.string.export_rules),
+                actions.onExport,
+                detail = stringResource(R.string.export_rules_detail),
+            )
             LinkRow(stringResource(R.string.import_rules), actions.onImport)
-            LinkRow(stringResource(R.string.connection_title), actions.onConnection, detail = stringResource(R.string.connection_link))
+            LinkRow(
+                stringResource(R.string.connection_title),
+                actions.onConnection,
+                detail = stringResource(R.string.connection_link),
+            )
         }
         Group(R.string.blocking_title) {
-            LinkRow(stringResource(R.string.health_title), actions.onHealth, detail = stringResource(R.string.health_link))
+            LinkRow(
+                stringResource(R.string.health_title),
+                actions.onHealth,
+                detail = stringResource(R.string.health_link),
+            )
             LinkRow(stringResource(R.string.about_title), actions.onAbout)
         }
         MainSwitch(rules.paused, actions)
@@ -66,7 +78,11 @@ internal fun Group(title: Int, content: @Composable () -> Unit) {
 private fun LanguageChoice(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit) {
     Group(R.string.language_title) {
         ChoiceRow("עברית", settings.language == Language.HEBREW, { onChange { it.copy(language = Language.HEBREW) } })
-        ChoiceRow("English", settings.language == Language.ENGLISH, { onChange { it.copy(language = Language.ENGLISH) } })
+        ChoiceRow(
+            "English",
+            settings.language == Language.ENGLISH,
+            { onChange { it.copy(language = Language.ENGLISH) } },
+        )
     }
 }
 

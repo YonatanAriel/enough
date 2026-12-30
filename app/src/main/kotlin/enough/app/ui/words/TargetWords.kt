@@ -19,7 +19,8 @@ fun appName(packageName: String): String = isolated(LocalAppCatalog.current.name
 
 /** One app, or one site, that has minutes of its own. */
 @Composable
-fun budgetName(budget: Budget): String = budget.apps.firstOrNull()?.let { appName(it) } ?: isolated(budget.sites.first())
+fun budgetName(budget: Budget): String =
+    budget.apps.firstOrNull()?.let { appName(it) } ?: isolated(budget.sites.first())
 
 /** "Instagram, TikTok and 2 more" */
 @Composable

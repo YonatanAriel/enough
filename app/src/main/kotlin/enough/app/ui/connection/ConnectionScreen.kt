@@ -55,8 +55,10 @@ private fun Connected(state: ConnectionState.On, onDisconnect: suspend () -> Uni
     Column(Modifier.pageMargin(), Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.connected_to, isolated(state.host)), style = MaterialTheme.typography.titleLarge)
         state.problem?.let { Text(stringResource(it.words), color = palette.blockedText) }
-        val lastSent = state.lastSent?.atZone(ZoneId.systemDefault())
-        QuietText(lastSent?.let { stringResource(R.string.last_sent, momentWords(it)) } ?: stringResource(R.string.never_sent))
+        val lastSent = state.lastSent?.let { momentWords(it.atZone(ZoneId.systemDefault())) }
+        QuietText(
+            if (lastSent == null) stringResource(R.string.never_sent) else stringResource(R.string.last_sent, lastSent),
+        )
         OutlineButton(stringResource(R.string.disconnect), { scope.launch { onDisconnect() } }, Modifier.fillMaxWidth())
     }
 }

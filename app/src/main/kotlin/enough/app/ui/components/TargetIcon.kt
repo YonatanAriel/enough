@@ -37,6 +37,11 @@ fun SiteIcon(size: Dp = 40.dp) = IconTile(R.drawable.ic_site, size)
 @Composable
 private fun IconTile(icon: Int, size: Dp) {
     Box(Modifier.size(size).clip(MaterialTheme.shapes.small).background(palette.bandAhead)) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.padding(size / 5).size(size), tint = palette.quietInk)
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier.padding(size / 5).size(size),
+            tint = palette.quietInk,
+        )
     }
 }

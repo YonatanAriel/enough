@@ -29,7 +29,10 @@ fun changeWords(change: Change, rules: RuleSet, currentLength: Int): ChangeWords
 
 @Composable
 private fun rulesWords(kind: ChangeKind): ChangeWords = when (kind) {
-    ChangeKind.TurnOff -> ChangeWords(stringResource(R.string.change_turn_off), after = stringResource(R.string.change_turn_off_after))
+    ChangeKind.TurnOff -> ChangeWords(
+        stringResource(R.string.change_turn_off),
+        after = stringResource(R.string.change_turn_off_after),
+    )
     ChangeKind.ReplaceAll -> ChangeWords(stringResource(R.string.change_replace_all))
     is ChangeKind.OpenSections -> {
         val names = kind.sections.map { stringResource(it.title) }.joinToString()
@@ -38,12 +41,18 @@ private fun rulesWords(kind: ChangeKind): ChangeWords = when (kind) {
     is ChangeKind.DeleteRule ->
         ChangeWords(stringResource(R.string.change_delete, isolated(kind.rule.name)), before = ruleSentence(kind.rule))
     is ChangeKind.SwitchOffRule ->
-        ChangeWords(stringResource(R.string.change_switch_off, isolated(kind.rule.name)), before = ruleSentence(kind.rule))
+        ChangeWords(
+            stringResource(R.string.change_switch_off, isolated(kind.rule.name)),
+            before = ruleSentence(kind.rule),
+        )
     is ChangeKind.RaiseLimit ->
-        ChangeWords(stringResource(R.string.change_raise, isolated(kind.rule.name), durationWords(kind.from), durationWords(kind.to)))
+        ChangeWords(raiseWords(isolated(kind.rule.name), durationWords(kind.from), durationWords(kind.to)))
     is ChangeKind.EditRule -> ChangeWords(
         stringResource(R.string.change_edit, isolated(kind.after.name)),
         before = ruleSentence(kind.before),
         after = ruleSentence(kind.after),
     )
 }
+
+@Composable
+private fun raiseWords(rule: String, from: String, to: String) = stringResource(R.string.change_raise, rule, from, to)

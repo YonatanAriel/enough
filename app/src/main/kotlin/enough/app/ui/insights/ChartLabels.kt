@@ -12,7 +12,8 @@ fun placedLabels(widths: List<Int>, picked: Int?, room: Float, gap: Float): List
     val order = listOfNotNull(picked) + widths.indices.reversed().filter { it != picked }
     return order.filter { widths[it] > 0 }.fold(emptyList()) { placed, index ->
         val left = (slot * (index + 0.5f) - widths[index] / 2f).coerceIn(0f, maxOf(0f, room - widths[index]))
-        val isFree = placed.all { other -> left + widths[index] + gap <= other.left || left >= other.left + widths[other.index] + gap }
+        val right = left + widths[index]
+        val isFree = placed.all { right + gap <= it.left || left >= it.left + widths[it.index] + gap }
         if (isFree) placed + PlacedLabel(index, left) else placed
     }
 }

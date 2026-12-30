@@ -31,7 +31,12 @@ import enough.core.rules.Section
 
 /** Every rule in words, and the parts of apps that can be switched off. */
 @Composable
-fun RulesScreen(rules: RuleSet, onOpen: (id: String) -> Unit, onNew: () -> Unit, onSwitchSection: (Section, Boolean) -> Unit) {
+fun RulesScreen(
+    rules: RuleSet,
+    onOpen: (id: String) -> Unit,
+    onNew: () -> Unit,
+    onSwitchSection: (Section, Boolean) -> Unit,
+) {
     Page(stringResource(R.string.place_rules)) {
         if (rules.rules.isEmpty()) {
             QuietText(stringResource(R.string.rules_empty), Modifier.pageMargin())

@@ -10,19 +10,21 @@ import enough.app.R
 fun durationWords(minutes: Int): String {
     val hours = minutes / 60
     val rest = minutes % 60
-    return when {
-        hours == 0 -> pluralStringResource(R.plurals.minutes, rest, rest)
-        rest == 0 -> pluralStringResource(R.plurals.hours, hours, hours)
-        else -> pluralStringResource(R.plurals.hours, hours, hours) + pluralStringResource(R.plurals.and_minutes, rest, rest)
-    }
+    if (hours == 0) return pluralStringResource(R.plurals.minutes, rest, rest)
+    val whole = pluralStringResource(R.plurals.hours, hours, hours)
+    return if (rest == 0) whole else whole + pluralStringResource(R.plurals.and_minutes, rest, rest)
 }
 
 /** What belongs beside a big [shortDuration] of time that is left. */
 @Composable
-fun leftUnit(minutes: Int): String =
-    if (minutes < 60) pluralStringResource(R.plurals.left_minutes, minutes) else stringResource(R.string.left_hours)
+fun leftUnit(minutes: Int): String = when {
+    minutes < 60 -> pluralStringResource(R.plurals.left_minutes, minutes)
+    else -> stringResource(R.string.left_hours)
+}
 
 /** What belongs beside a big [shortDuration] of a daily limit. */
 @Composable
-fun perDayUnit(minutes: Int): String =
-    if (minutes < 60) pluralStringResource(R.plurals.per_day_minutes, minutes) else stringResource(R.string.per_day_hours)
+fun perDayUnit(minutes: Int): String = when {
+    minutes < 60 -> pluralStringResource(R.plurals.per_day_minutes, minutes)
+    else -> stringResource(R.string.per_day_hours)
+}

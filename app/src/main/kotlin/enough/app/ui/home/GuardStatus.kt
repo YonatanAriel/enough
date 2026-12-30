@@ -22,7 +22,7 @@ import enough.app.ui.theme.palette
 import enough.app.ui.words.detail
 import enough.app.ui.words.title
 
-/** One quiet line while all is well. Anything else becomes the strongest thing on the screen, with the way to fix it. */
+/** One quiet line while all is well. Anything else is the strongest thing on the screen, with the way to fix it. */
 @Composable
 fun GuardStatus(health: GuardHealth, hasRules: Boolean, onTurnOn: () -> Unit, onSetUp: () -> Unit) {
     when (health) {

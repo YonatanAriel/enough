@@ -50,8 +50,18 @@ fun InsightsScreen(
         if (days.size > 1) DaysChart(days)
         val recent = remember(days) { days.recentDays() }
         HoursChart(recent)
-        TargetList(stringResource(R.string.apps_title), recent.averages(DayReport::apps), { AppIcon(it) }, { appName(it) })
-        TargetList(stringResource(R.string.sites_title), recent.averages(DayReport::sites), { SiteIcon() }, { isolated(it) })
+        TargetList(
+            stringResource(R.string.apps_title),
+            recent.averages(DayReport::apps),
+            { AppIcon(it) },
+            { appName(it) },
+        )
+        TargetList(
+            stringResource(R.string.sites_title),
+            recent.averages(DayReport::sites),
+            { SiteIcon() },
+            { isolated(it) },
+        )
     }
 }
 

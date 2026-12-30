@@ -18,7 +18,10 @@ class ChangeKindTest {
     fun `names each kind of change`() {
         val raised = rule.copy(limit = DailyLimit(45))
         assertEquals(ChangeKind.TurnOff, kindOf(before.copy(paused = true)))
-        assertEquals(ChangeKind.OpenSections(setOf(Section.INSTAGRAM_REELS)), kindOf(before.copy(sections = emptySet())))
+        assertEquals(
+            ChangeKind.OpenSections(setOf(Section.INSTAGRAM_REELS)),
+            kindOf(before.copy(sections = emptySet())),
+        )
         assertEquals(ChangeKind.DeleteRule(rule), kindOf(before.withoutRule("a")))
         assertEquals(ChangeKind.SwitchOffRule(rule), kindOf(before.withRule(rule.copy(enabled = false))))
         assertEquals(ChangeKind.RaiseLimit(raised, from = 30, to = 45), kindOf(before.withRule(raised)))

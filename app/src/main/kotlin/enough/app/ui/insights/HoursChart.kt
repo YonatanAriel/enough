@@ -44,7 +44,10 @@ fun HoursChart(days: List<DayReport>) {
             },
             picked = picked,
             onPick = { picked = it },
-            description = stringResource(R.string.busiest_hour, hourWords(clockAt(busiest), clockAt(busiest + 1), pattern[busiest])),
+            description = stringResource(
+                R.string.busiest_hour,
+                hourWords(clockAt(busiest), clockAt(busiest + 1), pattern[busiest]),
+            ),
         )
     }
 }

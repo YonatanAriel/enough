@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import enough.app.ui.theme.palette
 
-/** A setting that is on or off. The whole row can be tapped. [isHeading] is for a switch that opens a part of a page. */
+/** A setting that is on or off, and can be tapped anywhere. With [isHeading] it opens a whole part of a page. */
 @Composable
 fun SwitchRow(
     title: String,
@@ -48,7 +48,13 @@ private fun switchColors() = SwitchDefaults.colors(
 
 /** One of several answers, of which exactly one is chosen. */
 @Composable
-fun ChoiceRow(title: String, isChosen: Boolean, onChoose: () -> Unit, modifier: Modifier = Modifier, detail: String? = null) {
+fun ChoiceRow(
+    title: String,
+    isChosen: Boolean,
+    onChoose: () -> Unit,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+) {
     Row(
         modifier.selectable(isChosen, role = Role.RadioButton, onClick = onChoose).rowSize(),
         verticalAlignment = Alignment.CenterVertically,

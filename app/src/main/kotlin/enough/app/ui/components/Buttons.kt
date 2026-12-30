@@ -83,7 +83,13 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** A button that is only a picture. [description] says what it does. */
 @Composable
-fun PictureButton(icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun PictureButton(
+    icon: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     IconButton(onClick = onClick, modifier = modifier.size(48.dp), enabled = enabled) {
         Icon(painterResource(icon), contentDescription = description)
     }

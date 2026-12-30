@@ -17,7 +17,14 @@ import enough.app.ui.theme.TimeType
 /** A time that can be read from across the room, with the words that belong to it beside it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BigTime(time: String, title: String, detail: String?, color: Color, isLead: Boolean, modifier: Modifier = Modifier) {
+fun BigTime(
+    time: String,
+    title: String,
+    detail: String?,
+    color: Color,
+    isLead: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val style: TextStyle = if (isLead) TimeType.huge else TimeType.large
     FlowRow(modifier) {
         Text(time, Modifier.padding(end = 12.dp).align(Alignment.Bottom), color = color, style = style, maxLines = 1)

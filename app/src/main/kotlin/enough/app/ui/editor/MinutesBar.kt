@@ -40,7 +40,11 @@ fun MinutesBar(minutes: Int, onChange: (Int) -> Unit, description: String, modif
                 contentDescription = description
                 stateDescription = words
                 progressBarRangeInfo =
-                    ProgressBarRangeInfo(minutes.coerceAtMost(LONGEST).toFloat(), 0f..LONGEST.toFloat(), LONGEST / MINUTES_STEP - 1)
+                    ProgressBarRangeInfo(
+                        minutes.coerceAtMost(LONGEST).toFloat(),
+                        0f..LONGEST.toFloat(),
+                        LONGEST / MINUTES_STEP - 1,
+                    )
                 setProgress { onChange(rounded(it)); true }
             }
             .pointerInput(Unit) { detectTapGestures { pull(it.x, size.width) } }

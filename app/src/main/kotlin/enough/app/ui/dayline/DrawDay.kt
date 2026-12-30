@@ -20,7 +20,9 @@ internal fun DrawScope.drawDay(picture: DayPicture, colors: Palette, band: Rect)
     drawRect(colors.bandAhead, band.topLeft, band.size)
     drawRect(colors.band, band.topLeft, Size(passed, band.height))
 
-    val closed = picture.blocked.map { Rect(band.left + it.from * scale, band.top, band.left + it.until * scale, band.bottom) }
+    val closed = picture.blocked.map { (from, until) ->
+        Rect(band.left + from * scale, band.top, band.left + until * scale, band.bottom)
+    }
     closed.forEach { drawClosed(it, colors) }
 
     val marks = markPath(picture.used, band)
@@ -47,7 +49,14 @@ private fun DrawScope.markPath(used: List<Float>, band: Rect): Path = Path().app
         val left = band.left + index * slot + gap / 2
         val top = band.bottom - (shortest + (tallest - shortest) * share)
         addRoundRect(
-            RoundRect(left, top, left + slot - gap, band.bottom, topLeftCornerRadius = round, topRightCornerRadius = round),
+            RoundRect(
+                left,
+                top,
+                left + slot - gap,
+                band.bottom,
+                topLeftCornerRadius = round,
+                topRightCornerRadius = round,
+            ),
         )
     }
 }

@@ -9,7 +9,8 @@ private const val QUARTERS_PER_HOUR = 4
 private const val HOURS = 24
 
 /** The days a list or a pattern is made from: the last seven that are over and saw any use, or only today. */
-fun List<DayReport>.recentDays(): List<DayReport> = dropLast(1).takeLast(WEEK).filter { it.totalSeconds > 0 }.ifEmpty { takeLast(1) }
+fun List<DayReport>.recentDays(): List<DayReport> =
+    dropLast(1).takeLast(WEEK).filter { it.totalSeconds > 0 }.ifEmpty { takeLast(1) }
 
 /** Average share of every hour, between 0 and 1, from the start of the owner's day. */
 fun List<DayReport>.hourPattern(): List<Float> = List(HOURS) { hour ->

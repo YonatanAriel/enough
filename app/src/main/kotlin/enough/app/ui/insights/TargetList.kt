@@ -25,12 +25,20 @@ private const val SHOWN = 6
 /** Where the time goes, longest first. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TargetList(title: String, targets: List<TargetTime>, icon: @Composable (String) -> Unit, name: @Composable (String) -> String) {
+fun TargetList(
+    title: String,
+    targets: List<TargetTime>,
+    icon: @Composable (String) -> Unit,
+    name: @Composable (String) -> String,
+) {
     val longest = targets.firstOrNull()?.seconds?.toFloat() ?: return
     Column(Modifier.pageMargin(), Arrangement.spacedBy(12.dp)) {
         Heading(title)
         targets.take(SHOWN).forEach { target ->
-            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 icon(target.name)
                 Column(Modifier.weight(1f).padding(start = 12.dp), Arrangement.spacedBy(4.dp)) {
                     FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {

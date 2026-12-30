@@ -37,7 +37,9 @@ fun AboutScreen(about: AboutInfo, onBack: () -> Unit) {
 private fun LicenceRow(licence: Licence) {
     var isOpen by rememberSaveable(licence.name) { mutableStateOf(false) }
     Column {
-        LinkRow(licence.name, { isOpen = !isOpen }) { Icon(painterResource(R.drawable.ic_expand), contentDescription = null) }
+        LinkRow(licence.name, { isOpen = !isOpen }) {
+            Icon(painterResource(R.drawable.ic_expand), contentDescription = null)
+        }
         if (isOpen) LeftToRight { QuietText(licence.text, Modifier.pageMargin().padding(bottom = 16.dp)) }
     }
 }

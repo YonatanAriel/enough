@@ -67,7 +67,9 @@ private fun RuleRows(rules: RuleSet, today: DayReport?, actions: HomeActions) {
     val now = LocalNow.current
     val statuses = remember(rules, today, now) { rules.statuses(today?.toUsage() ?: DayUsage.NONE, now) }
     Column {
-        statuses.forEachIndexed { index, status -> RuleRow(status, isLead = index == 0) { actions.onOpenRule(status.rule.id) } }
+        statuses.forEachIndexed { index, status ->
+            RuleRow(status, isLead = index == 0) { actions.onOpenRule(status.rule.id) }
+        }
         OutlineButton(
             stringResource(R.string.add_rule),
             actions.onNewRule,
@@ -82,6 +84,10 @@ private fun FirstRule(onNewRule: () -> Unit) {
     Column(Modifier.pageMargin().padding(top = 16.dp), Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.first_rule_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.first_rule_detail))
-        StrongButton(stringResource(R.string.first_rule_button), onNewRule, Modifier.fillMaxWidth().padding(top = 12.dp))
+        StrongButton(
+            stringResource(R.string.first_rule_button),
+            onNewRule,
+            Modifier.fillMaxWidth().padding(top = 12.dp),
+        )
     }
 }

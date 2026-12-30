@@ -32,7 +32,11 @@ fun EditorFooter(draft: RuleDraft, loosens: Boolean, onSave: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (missing == null && loosens) {
-                    Text(stringResource(R.string.loosens), color = palette.onDeepQuiet, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.loosens),
+                        color = palette.onDeepQuiet,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
             MarigoldButton(

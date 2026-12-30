@@ -22,8 +22,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import enough.app.R
 import enough.app.ui.components.OutlineButton
-import enough.app.ui.components.Page
 import enough.app.ui.components.PAGE_MARGIN
+import enough.app.ui.components.Page
 import enough.app.ui.components.QuietText
 import enough.app.ui.components.SiteIcon
 import enough.app.ui.components.StrongButton

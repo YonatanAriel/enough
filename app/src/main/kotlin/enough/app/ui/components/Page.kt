@@ -38,7 +38,11 @@ fun Page(
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(title, Modifier.widthIn(max = WIDEST), wayBack)
         Column(
-            Modifier.weight(1f).widthIn(max = WIDEST).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 32.dp),
+            Modifier.weight(1f)
+                .widthIn(max = WIDEST)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             content = content,
         )

@@ -30,7 +30,17 @@ object DemoApps : AppCatalog {
         AppChoice("example.trains", "Trains", 0),
         AppChoice("example.recipes", "Recipes", 0),
     )
-    private val colors = listOf(0xFFB5476F, 0xFFB3402F, 0xFF3F6FA8, 0xFFC96A2B, 0xFF4B5C66, 0xFF55773F, 0xFF3E8C93, 0xFF6E5A9B, 0xFF9A7B2F)
+    private val colors = listOf(
+        0xFFB5476F,
+        0xFFB3402F,
+        0xFF3F6FA8,
+        0xFFC96A2B,
+        0xFF4B5C66,
+        0xFF55773F,
+        0xFF3E8C93,
+        0xFF6E5A9B,
+        0xFF9A7B2F,
+    )
 
     override suspend fun choices(): List<AppChoice> = apps
 
@@ -40,8 +50,17 @@ object DemoApps : AppCatalog {
         val index = apps.indexOfFirst { it.packageName == packageName }.takeIf { it >= 0 } ?: return null
         val image = ImageBitmap(SIZE, SIZE)
         val canvas = Canvas(image)
-        canvas.drawRoundRect(Rect(Offset.Zero, Size(SIZE * 1f, SIZE * 1f)), CORNER, CORNER, Paint().apply { color = Color(colors[index]) })
-        canvas.drawCircle(Offset(SIZE / 2f, SIZE / 2f), SIZE * (0.16f + index % 3 * 0.05f), Paint().apply { color = Color.White })
+        canvas.drawRoundRect(
+            Rect(Offset.Zero, Size(SIZE * 1f, SIZE * 1f)),
+            CORNER,
+            CORNER,
+            Paint().apply { color = Color(colors[index]) },
+        )
+        canvas.drawCircle(
+            Offset(SIZE / 2f, SIZE / 2f),
+            SIZE * (0.16f + index % 3 * 0.05f),
+            Paint().apply { color = Color.White },
+        )
         return image
     }
 

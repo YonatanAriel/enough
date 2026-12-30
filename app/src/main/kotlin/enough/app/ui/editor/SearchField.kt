@@ -22,7 +22,13 @@ fun SearchField(text: String, onChange: (String) -> Unit, modifier: Modifier = M
         label = { Text(stringResource(R.string.search_app)) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = {
-            if (text.isNotEmpty()) PictureButton(R.drawable.ic_close, stringResource(R.string.clear_search), { onChange("") })
+            if (text.isNotEmpty()) {
+                PictureButton(
+                    R.drawable.ic_close,
+                    stringResource(R.string.clear_search),
+                    { onChange("") },
+                )
+            }
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         singleLine = true,

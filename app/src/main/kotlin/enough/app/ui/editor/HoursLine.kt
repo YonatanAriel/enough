@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -62,7 +61,9 @@ fun HoursLine(hours: BlockedHours, dayStart: Int, onChange: (BlockedHours) -> Un
                 val scale = DayScale(size.width.toFloat(), INSET.toPx(), dayStart)
                 detectHorizontalDragGestures(
                     onDragStart = { pulled = nearestEnd(shown, scale, it.x) },
-                    onHorizontalDrag = { touch, _ -> pulled?.let { change(shown.pulledTo(scale.minuteAt(touch.position.x, it), it)) } },
+                    onHorizontalDrag = { touch, _ ->
+                        pulled?.let { end -> change(shown.pulledTo(scale.minuteAt(touch.position.x, end), end)) }
+                    },
                 )
             },
     ) {
@@ -70,7 +71,8 @@ fun HoursLine(hours: BlockedHours, dayStart: Int, onChange: (BlockedHours) -> Un
         val band = Rect(INSET.toPx(), TOP.toPx(), size.width - INSET.toPx(), (TOP + BAND).toPx())
         drawDay(DayPicture(dayStart, blocked = hours.spansFrom(dayStart)), colors, band)
         labels.forEach { (at, text) ->
-            val x = (band.left + band.width * at / MINUTES_PER_DAY - text.size.width / 2f).coerceIn(0f, size.width - text.size.width)
+            val center = band.left + band.width * at / MINUTES_PER_DAY
+            val x = (center - text.size.width / 2f).coerceIn(0f, size.width - text.size.width)
             drawText(text, topLeft = Offset(x, band.bottom + (TOP + 4.dp).toPx()))
         }
         drawGrip(scale.xOf(hours.startMinute), band, colors)
@@ -79,8 +81,11 @@ fun HoursLine(hours: BlockedHours, dayStart: Int, onChange: (BlockedHours) -> Un
 }
 
 private fun DrawScope.drawGrip(x: Float, band: Rect, colors: Palette) {
-    val grip = Size(12.dp.toPx(), band.height + TOP.toPx() * 1.5f)
-    val topLeft = Offset(x - grip.width / 2, band.center.y - grip.height / 2)
-    drawRoundRect(colors.sheet, topLeft - Offset(1.5.dp.toPx(), 1.5.dp.toPx()), Size(grip.width + 3.dp.toPx(), grip.height + 3.dp.toPx()), CornerRadius(5.dp.toPx()))
-    drawRoundRect(colors.ink, topLeft, grip, CornerRadius(4.dp.toPx()))
+    val grip = Rect(Offset(x, band.center.y), 6.dp.toPx()).inflateHeight(band.height / 2 + 1.dp.toPx())
+    val rim = grip.inflate(1.5.dp.toPx())
+    drawRoundRect(colors.sheet, rim.topLeft, rim.size, CornerRadius(5.dp.toPx()))
+    drawRoundRect(colors.ink, grip.topLeft, grip.size, CornerRadius(4.dp.toPx()))
 }
+
+/** Taller on both sides, equally wide. */
+private fun Rect.inflateHeight(by: Float) = Rect(left, top - by, right, bottom + by)

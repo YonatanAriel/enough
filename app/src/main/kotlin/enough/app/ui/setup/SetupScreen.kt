@@ -29,17 +29,27 @@ import enough.app.ui.components.pageMargin
 
 /** One thing at a time. A step that the phone reports as done makes room for the next one by itself. */
 @Composable
-fun SetupScreen(steps: List<SetupStep>, startAt: String?, onOpen: (SetupStep) -> Unit, onConfirm: (SetupStep) -> Unit, onLeave: () -> Unit) {
+fun SetupScreen(
+    steps: List<SetupStep>,
+    startAt: String?,
+    onOpen: (SetupStep) -> Unit,
+    onConfirm: (SetupStep) -> Unit,
+    onLeave: () -> Unit,
+) {
     var skipped by rememberSaveable { mutableStateOf(listOf<String>()) }
     var asked by rememberSaveable { mutableStateOf(startAt) }
-    val step = steps.find { it.id == asked && it.state != State.DONE } ?: steps.firstOrNull { it.state != State.DONE && it.id !in skipped }
+    val missing = steps.filter { it.state != State.DONE }
+    val step = missing.find { it.id == asked } ?: missing.firstOrNull { it.id !in skipped }
     val skip = { id: String -> skipped = skipped + id; asked = null }
 
     Page(stringResource(R.string.setup_title), WayBack.arrow(onLeave)) {
         if (step == null) {
             Finished(isComplete = steps.none { it.isRequired && it.state == State.MISSING }, onLeave)
         } else {
-            QuietText(stringResource(R.string.setup_progress, steps.indexOf(step) + 1, steps.size), Modifier.pageMargin())
+            QuietText(
+                stringResource(R.string.setup_progress, steps.indexOf(step) + 1, steps.size),
+                Modifier.pageMargin(),
+            )
             StepPage(step, { onOpen(step) }, { onConfirm(step); skip(step.id) }, { skip(step.id) })
         }
     }
@@ -54,13 +64,28 @@ private fun StepPage(step: SetupStep, onOpen: () -> Unit, onConfirm: () -> Unit,
         return
     }
     Column(Modifier.pageMargin(), Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(step.title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(step.title),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
         Text(stringResource(step.why))
         if (step.path.isNotEmpty()) PathDrawing(step.path)
-        if (step.intents.isNotEmpty()) StrongButton(stringResource(R.string.open_phone_settings), onOpen, Modifier.fillMaxWidth())
+        if (step.intents.isNotEmpty()) {
+            StrongButton(
+                stringResource(R.string.open_phone_settings),
+                onOpen,
+                Modifier.fillMaxWidth(),
+            )
+        }
         if (step.state == State.UNKNOWN) {
             QuietText(stringResource(R.string.phone_does_not_say))
-            OutlineButton(stringResource(R.string.i_did_it), onConfirm, Modifier.fillMaxWidth(), icon = R.drawable.ic_check)
+            OutlineButton(
+                stringResource(R.string.i_did_it),
+                onConfirm,
+                Modifier.fillMaxWidth(),
+                icon = R.drawable.ic_check,
+            )
         }
         Column {
             if (isLost) OtherPlaces(step) else QuietButton(stringResource(R.string.cannot_find_it), { isLost = true })
@@ -73,7 +98,11 @@ private fun StepPage(step: SetupStep, onOpen: () -> Unit, onConfirm: () -> Unit,
 @Composable
 private fun Disclosure(text: Int, onAgree: () -> Unit, onSkip: () -> Unit) {
     Column(Modifier.pageMargin(), Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.disclosure_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(R.string.disclosure_title),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
         Text(stringResource(text))
         StrongButton(stringResource(R.string.disclosure_agree), onAgree, Modifier.fillMaxWidth())
         QuietButton(stringResource(R.string.not_now), onSkip)

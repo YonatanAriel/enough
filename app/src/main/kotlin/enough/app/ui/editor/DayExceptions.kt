@@ -55,7 +55,12 @@ private fun DayRow(day: DayOfWeek, limit: DailyLimit, onChange: (Int) -> Unit) {
         Text(name, Modifier.weight(1f), color = if (isUsual) palette.quietInk else palette.ink)
         LeftToRight {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Stepper(R.drawable.ic_minus, "${stringResource(R.string.less_time)}, $name", minutes - MINUTES_STEP, onChange)
+                Stepper(
+                    R.drawable.ic_minus,
+                    "${stringResource(R.string.less_time)}, $name",
+                    minutes - MINUTES_STEP,
+                    onChange,
+                )
                 Text(
                     shortDuration(minutes),
                     Modifier.widthIn(min = 56.dp),
@@ -63,7 +68,12 @@ private fun DayRow(day: DayOfWeek, limit: DailyLimit, onChange: (Int) -> Unit) {
                     style = MaterialTheme.typography.titleSmall,
                     textAlign = TextAlign.Center,
                 )
-                Stepper(R.drawable.ic_add, "${stringResource(R.string.more_time)}, $name", minutes + MINUTES_STEP, onChange)
+                Stepper(
+                    R.drawable.ic_add,
+                    "${stringResource(R.string.more_time)}, $name",
+                    minutes + MINUTES_STEP,
+                    onChange,
+                )
             }
         }
     }

@@ -48,7 +48,12 @@ fun AppPicker(chosen: Set<String>, onChange: (Set<String>) -> Unit, onDone: () -
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         TopBar(stringResource(R.string.pick_apps_title), wayBack = WayBack.arrow(onDone))
         SearchField(search, { search = it }, Modifier.pageMargin().padding(bottom = 8.dp))
-        if (apps != null && found.isEmpty()) QuietText(stringResource(R.string.no_app_found), Modifier.fillMaxWidth().pageMargin())
+        if (apps != null && found.isEmpty()) {
+            QuietText(
+                stringResource(R.string.no_app_found),
+                Modifier.fillMaxWidth().pageMargin(),
+            )
+        }
         LazyColumn(Modifier.weight(1f).widthIn(max = 640.dp)) {
             items(found, key = AppChoice::packageName) { app ->
                 AppRow(app, app.packageName in chosen) { isOn ->
@@ -56,10 +61,17 @@ fun AppPicker(chosen: Set<String>, onChange: (Set<String>) -> Unit, onDone: () -
                 }
             }
         }
-        val done = if (chosen.isEmpty()) stringResource(R.string.done) else pluralStringResource(R.plurals.done_with, chosen.size, chosen.size)
-        StrongButton(done, onDone, Modifier.fillMaxWidth().padding(horizontal = PAGE_MARGIN, vertical = 12.dp))
+        StrongButton(
+            doneWords(chosen.size),
+            onDone,
+            Modifier.fillMaxWidth().padding(horizontal = PAGE_MARGIN, vertical = 12.dp),
+        )
     }
 }
+
+@Composable
+private fun doneWords(count: Int): String =
+    if (count == 0) stringResource(R.string.done) else pluralStringResource(R.plurals.done_with, count, count)
 
 @Composable
 private fun AppRow(app: AppChoice, isChosen: Boolean, onChange: (Boolean) -> Unit) {

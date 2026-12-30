@@ -51,10 +51,11 @@ fun LimitEditor(limit: DailyLimit?, onChange: (DailyLimit?) -> Unit) {
 
 @Composable
 private fun UsualMinutes(minutes: Int, onChange: (Int) -> Unit) {
+    val typeExactly = stringResource(R.string.type_exact_time)
     var isTyping by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.pageMargin()) {
         Row(
-            Modifier.clickable(onClickLabel = stringResource(R.string.type_exact_time), role = Role.Button) { isTyping = true }
+            Modifier.clickable(onClickLabel = typeExactly, role = Role.Button) { isTyping = true }
                 .heightIn(min = 48.dp)
                 .padding(end = 12.dp),
             Arrangement.spacedBy(10.dp),

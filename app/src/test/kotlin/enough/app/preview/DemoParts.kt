@@ -8,10 +8,10 @@ import enough.app.ui.contract.BackupActions
 import enough.app.ui.contract.ConnectResult
 import enough.app.ui.contract.ConnectionActions
 import enough.app.ui.contract.ConnectionState
-import enough.app.ui.contract.GuardSource
 import enough.app.ui.contract.DeletedData
 import enough.app.ui.contract.FilePicker
 import enough.app.ui.contract.FoundBackup
+import enough.app.ui.contract.GuardSource
 import enough.app.ui.contract.InsightsSource
 import enough.app.ui.contract.Licence
 import enough.app.ui.contract.RulesActions
@@ -57,7 +57,11 @@ class DemoParts(
     override val backup = DemoBackup
     override val about = object : AboutInfo {
         override val version = "1.0.7"
-        override val licences = listOf("Karantina (OFL 1.1)", "IBM Plex Sans Hebrew (OFL 1.1)", "Jetpack Compose (Apache 2.0)").map { Licence(it, "…") }
+        override val licences = listOf(
+            "Karantina (OFL 1.1)",
+            "IBM Plex Sans Hebrew (OFL 1.1)",
+            "Jetpack Compose (Apache 2.0)",
+        ).map { Licence(it, "…") }
     }
 
     override fun refresh() = Unit

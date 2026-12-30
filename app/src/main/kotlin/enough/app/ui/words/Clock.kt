@@ -10,7 +10,7 @@ const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
 fun isolated(text: String): String = "\u2068$text\u2069"
 
 /** `450` becomes `07:30`. */
-fun clock(minuteOfDay: Int): String = "%02d:%02d".format(Locale.ROOT, minuteOfDay / MINUTES_PER_HOUR, minuteOfDay % MINUTES_PER_HOUR)
+fun clock(minuteOfDay: Int): String = figures("%02d:%02d", minuteOfDay)
 
 fun clock(moment: ZonedDateTime): String = clock(moment.minuteOfDay)
 
@@ -20,5 +20,7 @@ val ZonedDateTime.minuteOfDay: Int get() = hour * MINUTES_PER_HOUR + minute
 fun minutesLeft(seconds: Long): Int = ((seconds.coerceAtLeast(0) + 59) / 60).toInt()
 
 /** `12` below an hour, `1:20` from there on. */
-fun shortDuration(minutes: Int): String =
-    if (minutes < MINUTES_PER_HOUR) "$minutes" else "%d:%02d".format(Locale.ROOT, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
+fun shortDuration(minutes: Int): String = if (minutes < MINUTES_PER_HOUR) "$minutes" else figures("%d:%02d", minutes)
+
+private fun figures(pattern: String, minutes: Int) =
+    pattern.format(Locale.ROOT, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)

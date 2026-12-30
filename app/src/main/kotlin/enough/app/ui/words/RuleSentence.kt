@@ -9,7 +9,7 @@ import enough.app.ui.language.weekInOrder
 import enough.core.rules.DailyLimit
 import enough.core.rules.Rule
 
-/** What a rule does, in plain words, for example "Instagram: up to 30 minutes a day. Closed from 22:00 to 07:00, every day." */
+/** What a rule does, for example "Instagram: up to 30 minutes a day. Closed from 22:00 to 07:00, every day." */
 @Composable
 fun ruleSentence(rule: Rule): String {
     val names = targetNames(rule)
@@ -18,7 +18,8 @@ fun ruleSentence(rule: Rule): String {
         stringResource(if (isFirst) R.string.sentence_starts_closed else R.string.sentence_closed, hoursWords(hours))
     }
     val parts = listOfNotNull(rule.limit?.let { limitWords(it, names.size) }) + closed
-    return if (names.isEmpty()) parts.joinToString(" ") else stringResource(R.string.sentence, listed(names), parts.joinToString(" "))
+    val text = parts.joinToString(" ")
+    return if (names.isEmpty()) text else stringResource(R.string.sentence, listed(names), text)
 }
 
 @Composable
@@ -30,10 +31,11 @@ private fun limitWords(limit: DailyLimit, targets: Int): String {
         limit.shared -> stringResource(R.string.sentence_limit_shared, duration)
         else -> stringResource(R.string.sentence_limit_each, duration)
     }
-    val exceptions = weekInOrder().mapNotNull { day ->
-        limit.byDay[day]?.takeIf { it != limit.minutes }?.let { day.fullName(LocalLanguage.current) to durationWords(it) }
-    }
+    val exceptions = weekInOrder().filter { limit.minutesOn(it) != limit.minutes }
     if (exceptions.isEmpty()) return usual
-    val list = exceptions.map { (day, minutes) -> stringResource(R.string.sentence_exception, day, minutes) }.joinToString()
-    return "$usual " + stringResource(R.string.sentence_exceptions, list)
+    val language = LocalLanguage.current
+    val list = exceptions.map { day ->
+        stringResource(R.string.sentence_exception, day.fullName(language), durationWords(limit.minutesOn(day)))
+    }
+    return "$usual " + stringResource(R.string.sentence_exceptions, list.joinToString())
 }

@@ -32,7 +32,11 @@ fun daysWords(days: Set<DayOfWeek>): String {
     return when {
         chosen.size == week.size -> stringResource(R.string.every_day)
         chosen.isRun(week) ->
-            stringResource(R.string.days_from_until, chosen.first().fullName(language), chosen.last().fullName(language))
+            stringResource(
+                R.string.days_from_until,
+                chosen.first().fullName(language),
+                chosen.last().fullName(language),
+            )
         else -> chosen.joinToString { it.fullName(language) }
     }
 }

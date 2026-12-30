@@ -39,7 +39,8 @@ fun DayLine(picture: DayPicture, modifier: Modifier = Modifier, bandHeight: Dp =
     val flagStyle = TimeType.small.copy(color = colors.onLeft)
     val flag = picture.now?.let { measurer.time((picture.startMinute + it) % MINUTES_PER_DAY, flagStyle) }
     val labels = remember(picture.startMinute, picture.lengthMinutes, labelStyle, LocalDensity.current) {
-        hourLabels(picture.startMinute, picture.lengthMinutes).map { it.at to measurer.time(it.minuteOfDay, labelStyle) }
+        hourLabels(picture.startMinute, picture.lengthMinutes)
+            .map { it.at to measurer.time(it.minuteOfDay, labelStyle) }
     }
     val words = dayWords(picture)
 
@@ -64,7 +65,13 @@ fun DayLine(picture: DayPicture, modifier: Modifier = Modifier, bandHeight: Dp =
                 val x = band.width * picture.now / picture.lengthMinutes
                 val width = flag.size.width + FLAG_PADDING.toPx() * 4
                 val left = (x - width / 2).coerceIn(0f, size.width - width)
-                drawNeedle(x.coerceIn(3.dp.toPx(), size.width - 3.dp.toPx()), band.top - 1.dp.toPx(), band.bottom + 5.dp.toPx(), colors.left, colors.ink)
+                drawNeedle(
+                    x.coerceIn(3.dp.toPx(), size.width - 3.dp.toPx()),
+                    band.top - 1.dp.toPx(),
+                    band.bottom + 5.dp.toPx(),
+                    colors.left,
+                    colors.ink,
+                )
                 drawRoundRect(colors.left, Offset(left, 0f), Size(width, band.top), CornerRadius(4.dp.toPx()))
                 drawText(flag, topLeft = Offset(left + FLAG_PADDING.toPx() * 2, FLAG_PADDING.toPx()))
             }

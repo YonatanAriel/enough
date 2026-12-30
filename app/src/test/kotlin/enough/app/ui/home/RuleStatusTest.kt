@@ -51,14 +51,18 @@ class RuleStatusTest {
 
     @Test
     fun `blocked hours win over minutes that are left`() {
-        val status = status(limited.copy(blockedHours = listOf(BlockedHours(everyDay, 19 * 60, 7 * 60)))) as RuleStatus.Closed
+        val status = status(
+            limited.copy(blockedHours = listOf(BlockedHours(everyDay, 19 * 60, 7 * 60))),
+        ) as RuleStatus.Closed
         assertEquals(Reason.BLOCKED_HOURS, status.reason)
         assertEquals(now.plusHours(11), status.reopensAt)
     }
 
     @Test
     fun `a rule with hours only says when it closes`() {
-        val status = status(limited.copy(limit = null, blockedHours = listOf(BlockedHours(everyDay, 22 * 60, 7 * 60)))) as RuleStatus.Open
+        val status = status(
+            limited.copy(limit = null, blockedHours = listOf(BlockedHours(everyDay, 22 * 60, 7 * 60))),
+        ) as RuleStatus.Open
         assertEquals(now.plusHours(2), status.closesAt)
     }
 

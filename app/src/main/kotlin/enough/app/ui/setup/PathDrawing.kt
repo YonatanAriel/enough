@@ -22,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import enough.app.R
 import enough.app.ui.components.QuietText
@@ -71,7 +71,11 @@ private fun SketchedList(row: String) {
 
 @Composable
 private fun BlankRow(share: Float) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        Arrangement.SpaceBetween,
+        Alignment.CenterVertically,
+    ) {
         Box(Modifier.weight(1f)) {
             Box(Modifier.fillMaxWidth(share).height(10.dp).background(palette.band, MaterialTheme.shapes.extraSmall))
         }
@@ -98,7 +102,8 @@ private fun MarkedRow(name: String) {
 @Composable
 private fun SketchedSwitch(isOn: Boolean) {
     val track = if (isOn) palette.onLeft else palette.band
+    val knob = if (isOn) palette.left else palette.sheet
     Box(Modifier.size(width = 36.dp, height = 20.dp).background(track, CircleShape), Alignment.CenterStart) {
-        Box(Modifier.offset(x = if (isOn) 19.dp else 3.dp).size(14.dp).background(if (isOn) palette.left else palette.sheet, CircleShape))
+        Box(Modifier.offset(x = if (isOn) 19.dp else 3.dp).size(14.dp).background(knob, CircleShape))
     }
 }

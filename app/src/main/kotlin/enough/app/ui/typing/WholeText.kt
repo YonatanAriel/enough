@@ -21,10 +21,11 @@ fun WholeText(state: TypingState, modifier: Modifier = Modifier) {
     CompositionLocalProvider(LocalLayoutDirection provides state.direction) {
         FlowRow(modifier.clearAndSetSemantics {}, Arrangement.spacedBy(16.dp), Arrangement.spacedBy(6.dp)) {
             state.groups.forEachIndexed { index, group ->
+                val isCurrent = index == state.group
                 Text(
                     group,
-                    color = if (index == state.group) palette.ink else palette.quietInk,
-                    style = if (index == state.group) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyLarge,
+                    color = if (isCurrent) palette.ink else palette.quietInk,
+                    style = with(MaterialTheme.typography) { if (isCurrent) titleSmall else bodyLarge },
                     textDecoration = if (index < state.group) TextDecoration.LineThrough else null,
                 )
             }

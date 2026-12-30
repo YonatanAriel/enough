@@ -2,7 +2,6 @@ package enough.app.ui.typing
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import enough.app.ui.theme.AppTypography
 import enough.app.ui.theme.palette
+
+private val LetterStyle = AppTypography.headlineMedium.copy(fontSize = 34.sp, lineHeight = 42.sp)
 
 private enum class Slot { DONE, NEXT, WRONG, AHEAD }
 
@@ -53,8 +55,12 @@ private fun LetterTile(letter: Char, slot: Slot, modifier: Modifier) {
         contentColor = ink,
         border = if (slot == Slot.AHEAD) BorderStroke(1.dp, palette.outline) else null,
     ) {
-        Column(Modifier.heightIn(min = 72.dp).padding(vertical = 8.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-            Box { Text(letter.toString(), style = MaterialTheme.typography.headlineMedium.copy(fontSize = 34.sp, lineHeight = 42.sp)) }
+        Column(
+            Modifier.heightIn(min = 72.dp).padding(vertical = 8.dp),
+            Arrangement.Center,
+            Alignment.CenterHorizontally,
+        ) {
+            Text(letter.toString(), style = LetterStyle)
         }
     }
 }

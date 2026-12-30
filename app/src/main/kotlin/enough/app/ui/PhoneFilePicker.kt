@@ -10,8 +10,12 @@ class PhoneFilePicker(activity: ComponentActivity) : FilePicker {
     private var onNew: (String) -> Unit = {}
     private var onExisting: (String) -> Unit = {}
 
-    private val create = activity.registerForActivityResult(CreateDocument(JSON)) { it?.let { file -> onNew(file.toString()) } }
-    private val open = activity.registerForActivityResult(OpenDocument()) { it?.let { file -> onExisting(file.toString()) } }
+    private val create = activity.registerForActivityResult(CreateDocument(JSON)) { file ->
+        file?.let { onNew(it.toString()) }
+    }
+    private val open = activity.registerForActivityResult(OpenDocument()) { file ->
+        file?.let { onExisting(it.toString()) }
+    }
 
     override fun pickNew(name: String, onPicked: (target: String) -> Unit) {
         onNew = onPicked

@@ -24,7 +24,8 @@ class BackStack(screens: List<Screen> = listOf(Screen.Main(Place.HOME))) {
     val canGoBack: Boolean get() = screens.size > 1
 
     /** Names each open screen, so that what was typed or scrolled in it can be kept until it is closed. */
-    val keys: List<String> get() = screens.mapIndexed { index, screen -> "$index ${Json.encodeToString(Screen.serializer(), screen)}" }
+    val keys: List<String>
+        get() = screens.mapIndexed { index, screen -> "$index " + Json.encodeToString(Screen.serializer(), screen) }
 
     fun open(screen: Screen) {
         if (screen != current) screens = screens + screen

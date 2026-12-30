@@ -32,12 +32,22 @@ data class ChartBar(val value: Float, val label: String, val color: Color)
  * screen everything that the bars show.
  */
 @Composable
-fun BarChart(bars: List<ChartBar>, picked: Int?, onPick: (Int) -> Unit, description: String, modifier: Modifier = Modifier) {
+fun BarChart(
+    bars: List<ChartBar>,
+    picked: Int?,
+    onPick: (Int) -> Unit,
+    description: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = palette
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelMedium
     val labels = bars.mapIndexed { index, bar ->
-        measurer.measure(bar.label, style.copy(color = if (index == picked) colors.ink else colors.quietInk), maxLines = 1)
+        measurer.measure(
+            bar.label,
+            style.copy(color = if (index == picked) colors.ink else colors.quietInk),
+            maxLines = 1,
+        )
     }
     val labelHeight = with(LocalDensity.current) { (labels.maxOfOrNull { it.size.height } ?: 0).toDp() }
     val pick by rememberUpdatedState(onPick)
@@ -57,7 +67,13 @@ fun BarChart(bars: List<ChartBar>, picked: Int?, onPick: (Int) -> Unit, descript
         bars.forEachIndexed { index, bar ->
             val center = slot * (index + 0.5f)
             val width = minOf(slot - 2.dp.toPx(), WIDEST.toPx())
-            if (index == picked) drawRect(colors.bandAhead, Offset(slot * index, 0f), size.copy(width = slot, height = base))
+            if (index == picked) {
+                drawRect(
+                    colors.bandAhead,
+                    Offset(slot * index, 0f),
+                    size.copy(width = slot, height = base),
+                )
+            }
             drawBar(center - width / 2, width, base, (base - 8.dp.toPx()) * bar.value / highest, bar.color)
         }
         placedLabels(labels.map { it.size.width }, picked, size.width, 4.dp.toPx()).forEach { (index, left) ->
@@ -74,6 +90,13 @@ private fun DrawScope.drawBar(left: Float, width: Float, base: Float, height: Fl
     if (height <= 0f) return
     val tall = height.coerceAtLeast(2.dp.toPx())
     val round = CornerRadius(minOf(4.dp.toPx(), width / 3, tall))
-    val shape = RoundRect(left, base - tall, left + width, base, topLeftCornerRadius = round, topRightCornerRadius = round)
+    val shape = RoundRect(
+        left,
+        base - tall,
+        left + width,
+        base,
+        topLeftCornerRadius = round,
+        topRightCornerRadius = round,
+    )
     drawPath(Path().apply { addRoundRect(shape) }, color)
 }

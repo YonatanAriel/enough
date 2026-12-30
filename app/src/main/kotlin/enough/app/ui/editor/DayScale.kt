@@ -15,7 +15,7 @@ enum class HoursEnd { START, END }
 class DayScale(width: Float, private val inset: Float, private val dayStart: Int) {
     private val length = width - 2 * inset
 
-    /** Rounded to a quarter of an hour. A start stays left of the right edge, and an end stays right of the left one. */
+    /** Rounded to a quarter of an hour. Neither end can be pulled over the edge that belongs to the other. */
     fun minuteAt(x: Float, end: HoursEnd): Int {
         val quarters = ((x - inset) / length * QUARTERS).roundToInt()
         val reachable = if (end == HoursEnd.START) 0 until QUARTERS else 1..QUARTERS
@@ -28,8 +28,11 @@ class DayScale(width: Float, private val inset: Float, private val dayStart: Int
     fun xOfEnd(minuteOfDay: Int): Float = if (minuteOfDay == dayStart) inset + length else xOf(minuteOfDay)
 }
 
-fun nearestEnd(hours: BlockedHours, scale: DayScale, x: Float): HoursEnd =
-    if (abs(x - scale.xOf(hours.startMinute)) <= abs(x - scale.xOfEnd(hours.endMinute))) HoursEnd.START else HoursEnd.END
+fun nearestEnd(hours: BlockedHours, scale: DayScale, x: Float): HoursEnd {
+    val toStart = abs(x - scale.xOf(hours.startMinute))
+    val toEnd = abs(x - scale.xOfEnd(hours.endMinute))
+    return if (toStart <= toEnd) HoursEnd.START else HoursEnd.END
+}
 
 fun BlockedHours.pulledTo(minute: Int, end: HoursEnd): BlockedHours =
     if (end == HoursEnd.START) copy(startMinute = minute) else copy(endMinute = minute)

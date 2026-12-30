@@ -24,7 +24,6 @@ import enough.app.ui.components.Heading
 import enough.app.ui.components.LeadsOn
 import enough.app.ui.components.PAGE_MARGIN
 import enough.app.ui.components.Page
-import enough.app.ui.components.QuietText
 import enough.app.ui.components.StrongButton
 import enough.app.ui.components.TitleAndDetail
 import enough.app.ui.components.WayBack
@@ -35,12 +34,24 @@ import enough.app.ui.words.title
 
 /** Is blocking working, and does the phone allow everything it needs? */
 @Composable
-fun HealthScreen(health: GuardHealth, steps: List<SetupStep>, onOpenStep: (id: String?) -> Unit, onTurnOn: () -> Unit, onBack: () -> Unit) {
+fun HealthScreen(
+    health: GuardHealth,
+    steps: List<SetupStep>,
+    onOpenStep: (id: String?) -> Unit,
+    onTurnOn: () -> Unit,
+    onBack: () -> Unit,
+) {
     Page(stringResource(R.string.health_title), WayBack.arrow(onBack)) {
         Column(Modifier.pageMargin(), Arrangement.spacedBy(12.dp)) {
             Text(stringResource(health.title), style = MaterialTheme.typography.headlineMedium)
             Text(stringResource(health.detail))
-            if (health == GuardHealth.PAUSED) StrongButton(stringResource(R.string.guard_turn_on), onTurnOn, Modifier.fillMaxWidth())
+            if (health == GuardHealth.PAUSED) {
+                StrongButton(
+                    stringResource(R.string.guard_turn_on),
+                    onTurnOn,
+                    Modifier.fillMaxWidth(),
+                )
+            }
             Heading(stringResource(R.string.health_steps_title))
         }
         Column { steps.forEach { step -> StepRow(step) { onOpenStep(step.id) } } }

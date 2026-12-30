@@ -24,8 +24,16 @@ private const val LONGEST_NUDGE = 120
 @Composable
 internal fun Messages(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit) {
     Group(R.string.messages_title) {
-        SwitchRow(stringResource(R.string.warn_title), settings.warnBeforeLimit, { on -> onChange { it.copy(warnBeforeLimit = on) } })
-        SwitchRow(stringResource(R.string.status_setting), settings.showStatus, { on -> onChange { it.copy(showStatus = on) } })
+        SwitchRow(
+            stringResource(R.string.warn_title),
+            settings.warnBeforeLimit,
+            { on -> onChange { it.copy(warnBeforeLimit = on) } },
+        )
+        SwitchRow(
+            stringResource(R.string.status_setting),
+            settings.showStatus,
+            { on -> onChange { it.copy(showStatus = on) } },
+        )
         SwitchRow(
             stringResource(R.string.alert_title),
             settings.alertWhenStopped,
@@ -39,7 +47,11 @@ internal fun Messages(settings: AppSettings, onChange: ((AppSettings) -> AppSett
                 detail = stringResource(R.string.quiet_night_detail),
             )
         }
-        SwitchRow(stringResource(R.string.weekly_title), settings.weeklySummary, { on -> onChange { it.copy(weeklySummary = on) } })
+        SwitchRow(
+            stringResource(R.string.weekly_title),
+            settings.weeklySummary,
+            { on -> onChange { it.copy(weeklySummary = on) } },
+        )
         Nudge(settings.nudgeMinutes) { minutes -> onChange { it.copy(nudgeMinutes = minutes) } }
     }
 }

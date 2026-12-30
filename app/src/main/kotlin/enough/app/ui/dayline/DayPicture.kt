@@ -56,5 +56,9 @@ private fun DayWindow.minuteAt(moment: ZonedDateTime): Int = Duration.between(st
 
 private fun joined(spans: List<Span>): List<Span> = spans.sortedBy(Span::from).fold(emptyList()) { done, next ->
     val last = done.lastOrNull()
-    if (last == null || next.from > last.until) done + next else done.dropLast(1) + last.copy(until = maxOf(last.until, next.until))
+    if (last == null || next.from > last.until) {
+        done + next
+    } else {
+        done.dropLast(1) + Span(last.from, maxOf(last.until, next.until))
+    }
 }

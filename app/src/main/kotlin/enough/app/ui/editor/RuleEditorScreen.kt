@@ -43,7 +43,12 @@ fun RuleEditorScreen(rules: RuleSet, draft: RuleDraft, sitesUsedLately: List<Str
             )
         }
         EditorPage.APPS -> AppPicker(draft.rule.apps, { draft.rule = draft.rule.copy(apps = it) }, backToRule)
-        EditorPage.SITES -> SitePicker(draft.rule.sites, sitesUsedLately, { draft.rule = draft.rule.copy(sites = it) }, backToRule)
+        EditorPage.SITES -> SitePicker(
+            draft.rule.sites,
+            sitesUsedLately,
+            { draft.rule = draft.rule.copy(sites = it) },
+            backToRule,
+        )
     }
     if (isLeaving) UnsavedQuestion(onLeave = actions.onLeave, onStay = { isLeaving = false })
 }

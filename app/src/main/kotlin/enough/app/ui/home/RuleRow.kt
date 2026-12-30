@@ -72,7 +72,9 @@ private fun LimitedStatus(status: RuleStatus.Limited, isLead: Boolean) {
     )
     TimeLeftBar(status.shareLeft)
     if (status.closed.isNotEmpty()) {
-        QuietText(pluralStringResource(R.plurals.used_up, status.closed.size, listed(status.closed.map { budgetName(it) })))
+        QuietText(
+            pluralStringResource(R.plurals.used_up, status.closed.size, listed(status.closed.map { budgetName(it) })),
+        )
     }
     status.closesAt?.takeIf { it < LocalNow.current.plusDays(1) }?.let {
         QuietText(stringResource(R.string.closes_moment, momentWords(it)))
@@ -83,12 +85,18 @@ private fun LimitedStatus(status: RuleStatus.Limited, isLead: Boolean) {
 private fun ClosedStatus(status: RuleStatus.Closed, isLead: Boolean) {
     val reopens = status.reopensAt
     if (reopens == null) {
-        Text(stringResource(R.string.closed_until_changed), color = palette.blockedText, style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.closed_until_changed),
+            color = palette.blockedText,
+            style = MaterialTheme.typography.titleSmall,
+        )
     } else {
         BigTime(
             time = clock(reopens),
             title = stringResource(R.string.opens_day, dayName(reopens)),
-            detail = stringResource(if (status.reason == Reason.DAILY_LIMIT) R.string.closed_by_limit else R.string.closed_by_hours),
+            detail = stringResource(
+                if (status.reason == Reason.DAILY_LIMIT) R.string.closed_by_limit else R.string.closed_by_hours,
+            ),
             color = palette.blockedText,
             isLead = isLead,
         )

@@ -22,13 +22,19 @@ fun TimeLeftBar(share: Float, modifier: Modifier = Modifier) {
 
 /** The same bar when the rule is closed: solid, like closed hours on the day line. */
 @Composable
-fun ClosedBar(modifier: Modifier = Modifier) = Bar(track = palette.blocked, fill = palette.blocked, share = 1f, modifier)
+fun ClosedBar(modifier: Modifier = Modifier) = Bar(palette.blocked, palette.blocked, share = 1f, modifier)
 
 @Composable
 private fun Bar(track: Color, fill: Color, share: Float, modifier: Modifier) {
     Canvas(modifier.fillMaxWidth().height(12.dp)) {
         val corner = CornerRadius(3.dp.toPx())
         drawRoundRect(track, cornerRadius = corner)
-        if (share > 0f) drawRoundRect(fill, size = Size(maxOf(size.width * share, corner.x * 2), size.height), cornerRadius = corner)
+        if (share > 0f) {
+            drawRoundRect(
+                fill,
+                size = Size(maxOf(size.width * share, corner.x * 2), size.height),
+                cornerRadius = corner,
+            )
+        }
     }
 }

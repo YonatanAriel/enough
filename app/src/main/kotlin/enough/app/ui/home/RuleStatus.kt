@@ -38,8 +38,11 @@ sealed interface RuleStatus {
 }
 
 /** The time already counted today, in the form the rules read. */
-fun DayReport.toUsage(): DayUsage =
-    DayUsage((apps.associate { UsageKey.app(it.name) to it.seconds }) + sites.associate { UsageKey.site(it.name) to it.seconds })
+fun DayReport.toUsage(): DayUsage {
+    val byApp = apps.associate { UsageKey.app(it.name) to it.seconds }
+    val bySite = sites.associate { UsageKey.site(it.name) to it.seconds }
+    return DayUsage(byApp + bySite)
+}
 
 /** The rules that are on, those with the least time left first. While blocking is off they say what it would do. */
 fun RuleSet.statuses(usage: DayUsage, now: ZonedDateTime): List<RuleStatus> =

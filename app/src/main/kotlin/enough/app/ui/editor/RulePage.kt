@@ -50,7 +50,8 @@ internal fun RulePage(
     ) {
         TargetsEditor(rule, change, onPickApps, onPickSites)
         LimitEditor(rule.limit) { change(rule.copy(limit = it)) }
-        rule.limit?.takeIf { draft.targetCount > 1 }?.let { SharingChoice(it) { new -> change(rule.copy(limit = new)) } }
+        val limit = rule.limit
+        if (limit != null && draft.targetCount > 1) SharingChoice(limit) { change(rule.copy(limit = it)) }
         HoursEditor(rule.blockedHours, dayStart) { change(rule.copy(blockedHours = it)) }
         if (draft.targetCount > 0) NameField(rule.name, suggestedName) { change(rule.copy(name = it)) }
         if (!draft.isNew) {

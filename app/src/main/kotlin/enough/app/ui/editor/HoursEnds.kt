@@ -32,7 +32,7 @@ import enough.app.ui.words.MINUTES_PER_DAY
 import enough.app.ui.words.clock
 import enough.core.rules.BlockedHours
 
-/** The start and the end, below the line and in the order in which they stand on it. A tap on a time types it exactly. */
+/** The start and the end, in the order in which they stand on the line above. A tap on a time types it exactly. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HoursEnds(hours: BlockedHours, dayStart: Int, onChange: (BlockedHours) -> Unit) {
@@ -59,6 +59,7 @@ fun HoursEnds(hours: BlockedHours, dayStart: Int, onChange: (BlockedHours) -> Un
 private fun HoursEndEditor(name: String, minute: Int, onChange: (Int) -> Unit) {
     var isTyping by rememberSaveable { mutableStateOf(false) }
     val time = clock(minute)
+    val typeExactly = stringResource(R.string.type_exact_time)
     fun step(by: Int) = onChange(Math.floorMod(minute + by, MINUTES_PER_DAY))
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         QuietText(name)
@@ -66,7 +67,7 @@ private fun HoursEndEditor(name: String, minute: Int, onChange: (Int) -> Unit) {
             PictureButton(R.drawable.ic_minus, stringResource(R.string.earlier, name), { step(-HOURS_STEP) })
             Text(
                 time,
-                Modifier.clickable(onClickLabel = stringResource(R.string.type_exact_time), role = Role.Button) { isTyping = true }
+                Modifier.clickable(onClickLabel = typeExactly, role = Role.Button) { isTyping = true }
                     .heightIn(min = 48.dp)
                     .padding(vertical = 4.dp)
                     .semantics { contentDescription = "$name $time" },
