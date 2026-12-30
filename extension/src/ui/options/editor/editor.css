@@ -1,0 +1,142 @@
+.editor {
+  display: grid;
+  gap: 32px;
+}
+
+.editor fieldset {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.field-title,
+.editor .field {
+  font-weight: 600;
+}
+
+.editor input {
+  font-weight: 400;
+}
+
+.site-add {
+  display: flex;
+  gap: 12px;
+}
+
+.site-chips,
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.site-chips li {
+  display: flex;
+  align-items: center;
+  padding-inline-start: 14px;
+  border-radius: 8px;
+  background: var(--sheet);
+}
+
+.site-chips button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+}
+
+.minutes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.editor .minutes input {
+  width: 96px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+.choice {
+  display: grid;
+  gap: 8px;
+}
+
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.by-day {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 12px;
+}
+
+.by-day .field {
+  font-size: 0.875rem;
+}
+
+.days button {
+  min-width: 48px;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: none;
+}
+
+.days button[aria-pressed="true"] {
+  border-color: var(--plum);
+  background: var(--plum);
+  color: var(--sheet);
+}
+
+.hours-row {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: var(--sheet);
+}
+
+.hours-row input {
+  background: var(--ground);
+}
+
+.hours-band {
+  --band-height: 40px;
+}
+
+.hours-handle {
+  position: absolute;
+  top: 0;
+  width: 44px;
+  height: calc(var(--band-height) + 12px);
+  margin-left: -22px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.hours-handle::before {
+  content: "";
+  position: absolute;
+  inset: 0 17px;
+  border-radius: 5px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--sheet);
+}
+
+.hours-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+
+.hours-times .hint {
+  flex: 1;
+  padding-bottom: 12px;
+}
