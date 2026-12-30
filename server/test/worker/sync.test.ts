@@ -48,9 +48,9 @@ describe("a sync", () => {
 
   it("keeps the rules and the health when they are left out", async () => {
     await post(sampleSync());
-    await post({ version: 1, timeZone: "Europe/Sofia" });
+    await post({ version: 1, timeZone: "Europe/Helsinki" });
     const [phone] = await rows("SELECT * FROM phone");
-    expect(phone).toMatchObject({ time_zone: "Europe/Sofia", guard: "RUNNING" });
+    expect(phone).toMatchObject({ time_zone: "Europe/Helsinki", guard: "RUNNING" });
     expect(JSON.parse(String(phone?.["rules"]))).toMatchObject({ dayStartMinute: 180 });
   });
 
