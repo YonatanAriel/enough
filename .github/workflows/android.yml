@@ -25,16 +25,56 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v5
       - name: Unit tests and APKs
-        run: |
-          set -o pipefail
-          ./gradlew :core:test :app:assembleRelease :app:assembleDebug 2>&1 | tee build.log || {
-            msg=$(grep -E '^e: |error:|FAILED|What went wrong|^> |AAPT' build.log | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
-            echo "::error title=Build failed::$msg"
-            exit 1
-          }
+        run: bash .github/scripts/build.sh :core:test :app:assembleRelease :app:assembleDebug
+      - name: Stand-in apps for the emulator tests
+        run: >-
+          bash .github/scripts/build.sh -Pstandins
+          :testing:plain:assembleDebug :testing:floating:assembleDebug :testing:reels:assembleDebug
+      - name: The release has no test door
+        run: bash .github/scripts/no-test-door.sh app/build/outputs/apk/release
       - name: Sizes
         run: ls -la app/build/outputs/apk/*/*.apk
       - uses: actions/upload-artifact@v7
         with:
           name: apk
           path: app/build/outputs/apk/*/*.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: standins
+          path: testing/*/build/outputs/apk/debug/*.apk
+          retention-days: 1
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      # Only to fetch the APKs that the job above built.
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: ${{ fromJSON(github.ref == 'refs/heads/main' && '[29, 34, 36]' || '[34]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name apk --name standins --dir apks
+      # Without hardware acceleration the emulator is too slow to measure anything.
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/run-tests.sh apks
