@@ -1,5 +1,6 @@
 package enough.app.sync
 
+import android.os.SystemClock
 import android.util.Log
 import enough.core.sync.Connection
 import enough.core.sync.SyncBody
@@ -11,6 +12,7 @@ import java.net.HttpURLConnection.HTTP_FORBIDDEN
 import java.net.HttpURLConnection.HTTP_OK
 import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 import java.net.HttpURLConnection.HTTP_UNAVAILABLE
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.URL
 import java.util.Timer
@@ -28,12 +30,13 @@ class SyncServer(
     fun deleteData(): SyncProblem? = call("DELETE", "/v1/data")
 
     private fun call(method: String, path: String, body: ByteArray? = null): SyncProblem? = try {
+        val endsAt = SystemClock.elapsedRealtime() + mostMillis
         val request = open(URI(connection.url + path).toURL())
         val clock = Timer("sync clock", true).apply { schedule(timerTask { request.disconnect() }, mostMillis) }
         try {
             request.prepare(method)
             body?.let { request.fill(it) }
-            request.problem()
+            request.problem(endsAt)
         } finally {
             clock.cancel()
             request.disconnect()
@@ -63,20 +66,21 @@ class SyncServer(
         outputStream.use { it.write(body) }
     }
 
-    private fun HttpURLConnection.problem(): SyncProblem? = when (val code = responseCode) {
-        HTTP_OK -> if (SyncJson.isAccepted(inputStream.use(::start))) null else SyncProblem.UNREACHABLE
+    private fun HttpURLConnection.problem(endsAt: Long): SyncProblem? = when (val code = responseCode) {
+        HTTP_OK -> if (SyncJson.isAccepted(inputStream.use { start(it, endsAt) })) null else SyncProblem.UNREACHABLE
         HTTP_UNAUTHORIZED, HTTP_FORBIDDEN -> SyncProblem.REFUSED
         HTTP_TOO_MANY_REQUESTS, HTTP_UNAVAILABLE -> SyncProblem.FULL_FOR_TODAY
         else -> SyncProblem.UNREACHABLE.also { Log.i(TAG, "answer $code") }
     }
 
     /** A yes is short. Anything longer isn't one and isn't worth reading. */
-    private fun start(stream: InputStream): String {
+    private fun start(stream: InputStream, endsAt: Long): String {
         val buffer = ByteArray(LONGEST_ANSWER)
         var size = 0
         while (size < buffer.size) {
             val count = stream.read(buffer, size, buffer.size - size)
             if (count < 0) break
+            if (SystemClock.elapsedRealtime() > endsAt) throw SocketTimeoutException("answer too slow")
             size += count
         }
         return buffer.decodeToString(0, size)
