@@ -13,11 +13,14 @@ import java.net.HttpURLConnection.HTTP_UNAUTHORIZED
 import java.net.HttpURLConnection.HTTP_UNAVAILABLE
 import java.net.URI
 import java.net.URL
+import java.util.Timer
 import javax.net.ssl.HttpsURLConnection
+import kotlin.concurrent.timerTask
 
 /** Talks to the owner's server. Each call returns what went wrong, or null when the server said yes. */
 class SyncServer(
     private val connection: Connection,
+    private val mostMillis: Long = MOST_MILLIS,
     private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpsURLConnection },
 ) {
     fun send(body: SyncBody): SyncProblem? = call("POST", "/v1/sync", SyncJson.encode(body).encodeToByteArray())
@@ -26,11 +29,13 @@ class SyncServer(
 
     private fun call(method: String, path: String, body: ByteArray? = null): SyncProblem? = try {
         val request = open(URI(connection.url + path).toURL())
+        val clock = Timer("sync clock", true).apply { schedule(timerTask { request.disconnect() }, mostMillis) }
         try {
             request.prepare(method)
             body?.let { request.fill(it) }
             request.problem()
         } finally {
+            clock.cancel()
             request.disconnect()
         }
     } catch (failure: IOException) {
@@ -47,6 +52,8 @@ class SyncServer(
         readTimeout = READ_MILLIS
         setRequestProperty("Authorization", "Bearer ${connection.key}")
         setRequestProperty("Accept", JSON)
+        // Android would tell the phone's model and version here.
+        setRequestProperty("User-Agent", "Enough")
     }
 
     private fun HttpURLConnection.fill(body: ByteArray) {
@@ -81,6 +88,9 @@ class SyncServer(
         const val HTTP_TOO_MANY_REQUESTS = 429
         const val CONNECT_MILLIS = 15_000
         const val READ_MILLIS = 30_000
+
+        /** For everything together. A server that sends a letter now and then could hold the line forever. */
+        const val MOST_MILLIS = 60_000L
         const val LONGEST_ANSWER = 4096
     }
 }
