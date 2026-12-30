@@ -1,7 +1,7 @@
 /** What the screens may ask the background for. */
-export type Request = "look" | "sync" | "returnUnusedAccess";
+export type Request = "look" | "sync" | "returnUnusedAccess" | "returnUnusedAccessSoon";
 
-const REQUESTS: readonly Request[] = ["look", "sync", "returnUnusedAccess"];
+const REQUESTS: readonly Request[] = ["look", "sync", "returnUnusedAccess", "returnUnusedAccessSoon"];
 
 export async function ask(request: Request): Promise<void> {
   await chrome.runtime.sendMessage(request);

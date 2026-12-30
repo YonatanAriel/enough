@@ -15,6 +15,7 @@ export const en: Messages = {
     on: "Enough: blocking is on",
     off: "Enough: blocking is off",
     needsAccess: "Enough: some sites need your approval",
+    failed: "Enough: blocking has stopped working. Open the settings, or restart Chrome.",
     offBadge: "off",
   },
   warning: {
@@ -112,6 +113,7 @@ export const en: Messages = {
       invalid: (text) => `“${text}” isn't a site address. Try something like example.com.`,
       tooBroad: (text) => `“${text}” would block every site that ends this way. Type the full address.`,
       noSites: "Add at least one site.",
+      tooManySites: "A rule can hold up to 200 sites. Split them between two rules.",
       noTimes: "Turn on a daily limit, blocked hours, or both.",
       noDays: "Choose at least one day for the blocked hours.",
       badMinutes: "The daily limit is a whole number from 0 to 1440 minutes.",
@@ -126,10 +128,10 @@ export const en: Messages = {
     warnHint: "A small note on the page, for four seconds.",
     privateWindows: "Private windows",
     privateOff: "Blocking doesn't work in private windows. To change that, open this extension's page in Chrome and turn on “Allow in Incognito”.",
-    privateOn: "Blocking also works in private windows. There you see a clean tab or Chrome's own page instead of ours.",
+    privateOn: "Blocking also works in private windows. There you see a clean tab or Chrome's own page instead of ours, and the time you spend is counted as usual.",
     openChromePage: "Open the Chrome page",
     sees: "What this extension can see",
-    seesHint: "Only the sites you added. Chrome keeps every other address from it. The time you spend is saved on this computer for two days and is never sent anywhere.",
+    seesHint: "Only the sites in your rules, from here or from your phone, and your own server if you connect one. Chrome keeps every other address from it. The time you spend is saved on this computer, deleted after two days, and never sent anywhere.",
   },
   phone: {
     title: "Your phone",

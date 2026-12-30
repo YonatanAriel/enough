@@ -9,6 +9,8 @@ export type Answer = { ruleSet: RuleSet } | { problem: SyncProblem };
 
 /** The only request this extension makes. It carries the key and nothing about the owner. */
 export async function fetchRules(address: string, key: string): Promise<Answer> {
+  // Other characters can't travel in a header, so such a key was copied wrong.
+  if (!/^[\x21-\x7e]+$/.test(key)) return { problem: "wrongKey" };
   try {
     const response = await fetch(new URL("/v1/rules", address), {
       headers: { Authorization: `Bearer ${key}` },
@@ -21,6 +23,7 @@ export async function fetchRules(address: string, key: string): Promise<Answer> 
     });
     if (response.status === 401 || response.status === 403) return { problem: "wrongKey" };
     if (!response.ok) return { problem: "unreachable" };
+    if (Number(response.headers.get("content-length")) > LONGEST_ANSWER) return { problem: "badAnswer" };
     const text = await response.text();
     return text.length > LONGEST_ANSWER ? { problem: "badAnswer" } : readRuleSet(parseJson(text));
   } catch {

@@ -33,7 +33,7 @@ export function netRules(facts: Facts): NetRule[] {
 }
 
 export const sectionPattern = (section: Section): string =>
-  `^https?://[^/]+/(?:${section.folders.join("|")})(?:[/?].*)?$`;
+  `^https?://[^/]+/+(?:${section.folders.join("|")})(?:[/?#].*)?$`;
 
 function toBlockPage(id: number, requestDomains: string[], regexFilter: string): NetRule {
   return {

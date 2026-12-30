@@ -13,7 +13,7 @@ export interface Messages {
   weekdays: string[];
   weekdaysShort: string[];
   dayAndTime: (day: string, time: string) => string;
-  toolbar: Record<"on" | "off" | "needsAccess" | "offBadge", string>;
+  toolbar: Record<"on" | "off" | "needsAccess" | "failed" | "offBadge", string>;
   warning: Record<"limit" | "hours", With>;
   power: Record<"on" | "off" | "offHint", string>;
   status: Record<"off" | "alwaysBlocked" | "open" | "needsAccess", string> & Record<"blockedUntil" | "left" | "blocksAt", With>;
@@ -29,7 +29,7 @@ export interface Messages {
     string
   > & {
     removeSite: With;
-    problems: Record<"invalid" | "tooBroad", With> & Record<"noSites" | "noTimes" | "noDays" | "badMinutes", string>;
+    problems: Record<"invalid" | "tooBroad", With> & Record<"noSites" | "tooManySites" | "noTimes" | "noDays" | "badMinutes", string>;
   };
   settings: Record<
     | "title" | "dayStart" | "dayStartHint" | "dayStartFromPhone" | "warn" | "warnHint" | "privateWindows" | "privateOff"

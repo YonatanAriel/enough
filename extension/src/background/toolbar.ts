@@ -7,13 +7,14 @@ const LONGEST_SHOWN_MIN = 99;
 export type ToolbarState =
   | { state: "off" }
   | { state: "needsAccess" }
+  | { state: "failed" }
   | { state: "on"; tabId: number | null; msLeft: number | null };
 
 /** The icon in Chrome's toolbar: grey when off, minutes left when the site in front has an end coming. */
 export async function showInToolbar(toolbar: ToolbarState, language: Language): Promise<void> {
   const messages = messagesFor(language);
   const off = toolbar.state === "off";
-  const general = off ? messages.toolbar.offBadge : toolbar.state === "needsAccess" ? "!" : "";
+  const general = off ? messages.toolbar.offBadge : toolbar.state === "on" ? "" : "!";
   await Promise.all([
     chrome.action.setIcon({ path: iconPaths(off ? "off" : "on") }),
     chrome.action.setTitle({ title: messages.toolbar[toolbar.state] }),

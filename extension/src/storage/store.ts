@@ -3,9 +3,8 @@ import { savedDefaults, type Counting, type Saved } from "./keys";
 /** Reads the asked-for values, with the default for each one that was never saved. */
 export async function read<K extends keyof Saved>(...keys: K[]): Promise<Pick<Saved, K>> {
   const defaults = savedDefaults();
-  const fallback = Object.fromEntries(keys.map((key) => [key, defaults[key]]));
   const stored = await chrome.storage.local.get<Partial<Saved>>(keys);
-  return { ...fallback, ...stored } as Pick<Saved, K>;
+  return Object.fromEntries(keys.map((key) => [key, stored[key] ?? defaults[key]])) as Pick<Saved, K>;
 }
 
 export async function save(values: Partial<Saved>): Promise<void> {
@@ -27,4 +26,9 @@ export async function readCounting(): Promise<Counting | null> {
 
 export async function saveCounting(counting: Counting | null): Promise<void> {
   await (counting ? chrome.storage.session.set({ counting }) : chrome.storage.session.remove("counting"));
+}
+
+/** Keeps saved values, above all the key, away from code that runs inside web pages. */
+export async function lockStorage(): Promise<void> {
+  await chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
 }

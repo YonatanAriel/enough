@@ -17,4 +17,6 @@ export async function syncPhone(): Promise<void> {
         ? { ...current, rules: answer.ruleSet, checkedAt: Date.now(), problem: null }
         : { ...current, problem: answer.problem },
   });
+  // Disconnected in the very moment of saving: leave nothing behind.
+  if ((await read("phoneKey")).phoneKey === null) await save({ phone: null });
 }
