@@ -8,6 +8,7 @@ source "$here/lib/guard.sh"
 
 bash "$here/setup.sh" "$1" || exit 1
 only=${2:-}
+export APKS=$1
 failed=()
 
 has_crashed() { adb logcat -d -b crash </dev/null | grep -E "enough\.app" >/dev/null; }

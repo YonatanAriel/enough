@@ -23,23 +23,25 @@ Everybody would have to uninstall it, and lose their history, before installing 
 
 ## Every time
 
-1. Try the newest test APK first. Every push to `main` builds one: **Actions → Android → the latest run → `apk`**.
+1. Try the newest trial APK first. Every push to `main` builds one: **Actions → Android → the latest run →
+   `enough-trial`**.
 2. Start the release, in one of two ways:
    - **Actions → Release → Run workflow**, and type a version such as `1.4.2`; or
    - `git tag v1.4.2 && git push origin v1.4.2`
 3. The tests run, then GitHub asks you to approve. After that the signed APK and its SHA-256 appear under **Releases**.
-4. Install that APK on your own phone before you tell others. It is made smaller than the test APK, and only a phone
-   shows whether something was lost on the way.
+4. Install that APK on your own phone before you tell others. An emulator can't show how your phone treats it.
 
-## Test APKs and releases
+## Trial APKs and releases
 
-| | Test APK | Release |
+Both are the small, fast release build. Only the signature differs.
+
+| | Trial APK | Release |
 |---|---|---|
-| File | `app-debug.apk` | `enough-1.4.2.apk` |
-| Version | `0.0.1-test` | `1.4.2` |
+| File | `enough-trial.apk` | `enough-1.4.2.apk` |
+| Version | `0.0.1` | `1.4.2` |
 | Signed with | a throwaway debug key, another one for each build | your key |
 
-One can't replace the other, and one test APK can't replace another. Make a backup file in the app, uninstall it, and
+One can't replace the other, and one trial APK can't replace another. Make a backup file in the app, uninstall it, and
 bring the backup back afterwards.
 
 ## Version numbers
