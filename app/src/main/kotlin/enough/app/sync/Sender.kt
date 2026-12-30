@@ -5,6 +5,7 @@ import enough.app.data.History
 import enough.app.data.Stores
 import enough.app.data.UsageDatabase
 import enough.app.health.GuardHealth
+import enough.app.health.HealthCheck
 import enough.app.system.InstalledApps
 import enough.core.sync.Connection
 import enough.core.sync.SyncBodies
@@ -33,7 +34,7 @@ class Sender(
     context: Context,
     private val connections: ConnectionStore = ConnectionStore(context),
     private val serverOf: (Connection) -> SyncServer = ::SyncServer,
-    private val guardHealth: suspend () -> GuardHealth = AskGuard(context)::health,
+    private val guardHealth: suspend () -> GuardHealth = { HealthCheck(context).check().health },
 ) {
     private val stores = Stores(context)
     private val apps = InstalledApps(context)
@@ -64,10 +65,10 @@ class Sender(
             if (round > 0 && rows == NOTHING && rules == state.sentRules) return SendResult.DONE
 
             val newRules = rules.takeIf { it != state.sentRules }
-            server.send(SyncBodies.of(rows, newRules, state.health(), ZoneId.systemDefault(), apps::nameOf))
-                ?.let { return stop(state, it) }
+            val piece = SyncBodies.piece(rows, newRules, state.health(), ZoneId.systemDefault(), apps::nameOf)
+            server.send(piece.body)?.let { return stop(state, it) }
             state = state.copy(lastSentAt = System.currentTimeMillis(), problem = null, sentRules = rules)
-            if (!states.save(state) || !outbox.markSent(rows)) return SendResult.TRY_LATER
+            if (!states.save(state) || !outbox.markSent(piece.rows)) return SendResult.TRY_LATER
         }
         return SendResult.MORE_TO_SEND
     }
@@ -78,7 +79,7 @@ class Sender(
         return state.copy(guardHealth = health, guardSeenAt = seenAt)
     }
 
-    private fun SyncState.health() = SyncHealth(guardHealth.name, guardSeenAt)
+    private fun SyncState.health() = SyncHealth(guardHealth.name, guardSeenAt / 1000)
 
     private fun stop(state: SyncState, problem: SyncProblem): SendResult {
         states.save(state.copy(problem = problem))

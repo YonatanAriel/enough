@@ -130,8 +130,8 @@ class SenderTest {
     fun `much history goes in several pieces`() {
         database.restore(UsageRecord((0L until 2000).map { UsageEntry(bucket - it, "app:a", 5000) }))
         assertEquals(SendResult.DONE, send())
-        assertEquals(listOf(800, 800, 400), bodies().map { it.split("\"seconds\"").size - 1 })
-        assertTrue(bodies().all { it.length < 256 * 1024 })
+        assertEquals(listOf(1000, 1000), bodies().map { it.split("\"seconds\"").size - 1 })
+        assertTrue(bodies().all { it.length <= 128 * 1024 })
     }
 
     @Test
