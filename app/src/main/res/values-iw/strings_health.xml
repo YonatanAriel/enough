@@ -16,6 +16,8 @@
     <string name="setup_notifications_why">בעיקר בשביל הודעה אחת: שהחסימה נעצרה. וגם לזמן שנשאר ולסיכום השבועי, ואפשר לכבות את שניהם.</string>
     <string name="setup_autostart_title">הפעלה אוטומטית</string>
     <string name="setup_autostart_why">הטלפונים של היצרן הזה סוגרים אפליקציות ברקע. בלי המתג הזה ייתכן שהחסימה לא תחזור. התקנה מחדש של האפליקציה עלולה לכבות אותו.</string>
+    <string name="setup_new_windows_title">אישור לפתוח דפים</string>
+    <string name="setup_new_windows_why">כשאתר חסום, האפליקציה פותחת בדפדפן כרטיסייה נקייה. בטלפונים של היצרן הזה צריך לזה את ההרשאה הזו. בלעדיה שום דבר לא נפתח, והטלפון לא אומר זאת: הדפדפן חוזר אחורה או נסגר, והכפתור לשינוי הכלל שעל מסך החסימה לא עושה כלום.</string>
     <string name="setup_battery_title">שהחיסכון בסוללה לא יעצור את החסימה</string>
     <string name="setup_battery_why">כדאי לבחור באפשרות בלי הגבלות, כדי שהטלפון לא יסגור את האפליקציה כשהמסך כבוי.</string>
     <string name="setup_lock_title">נעילה באפליקציות האחרונות</string>

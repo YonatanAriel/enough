@@ -22,6 +22,7 @@ internal class XiaomiDirections(private val system: PhoneSystem, private val app
         PhoneSetting.USAGE_ACCESS -> usageAccess()
         PhoneSetting.NOTIFICATIONS -> sure(REPORTED, SettingNames.APP_INFO, SettingNames.NOTIFICATIONS)
         PhoneSetting.AUTOSTART -> autostart()
+        PhoneSetting.NEW_WINDOWS -> newWindows()
         PhoneSetting.BATTERY -> battery()
         PhoneSetting.LOCK_IN_RECENTS -> lockInRecents()
         PhoneSetting.PAUSE_IF_UNUSED -> sure(REPORTED, SettingNames.APP_INFO, names.PAUSE)
@@ -61,6 +62,18 @@ internal class XiaomiDirections(private val system: PhoneSystem, private val app
         )
         val new = path(certaintyOf(OFFICIAL), SettingNames.SETTINGS, names.APPS, names.AUTOSTART)
         return inOrder(old, new).copy(searchWord = names.AUTOSTART)
+    }
+
+    /** Guides for all versions name the first way. The second one is Xiaomi's own, for HyperOS 1. */
+    private fun newWindows(): Directions {
+        val (name, otherName) = names.NEW_WINDOWS to names.POP_UP_WINDOWS
+        val start = arrayOf(SettingNames.APP_INFO, names.OTHER_PERMISSIONS)
+        if (system == MIUI) return sure(REPORTED, *start, otherName)
+        val list = arrayOf(SettingNames.SETTINGS, names.PRIVACY_PROTECTION, names.OTHER_PERMISSIONS, app)
+        val certainty = if (isOldLayout) REPORTED else UNCONFIRMED
+        return sure(REPORTED, *start, name).copy(
+            others = listOf(path(certainty, *list, name), path(certaintyOf(REPORTED), *start, otherName)),
+        )
     }
 
     /** The long way. The short one is the padlock on the app's card. */

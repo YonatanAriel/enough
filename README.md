@@ -65,8 +65,8 @@ Android 10 or newer.
 2. Open Enough. It asks for one permission at a time and shows the path on your kind of phone.
 3. From Android 13 on, the first tap on the accessibility switch may be refused, because the app didn't come from a
    store. That is expected: allow restricted settings on the app's info page and try again. The setup leads through it.
-4. On Xiaomi, Redmi and POCO phones also allow background autostart and remove the battery restriction. Otherwise the
-   phone may stop the app.
+4. On Xiaomi, Redmi and POCO phones also allow background autostart and remove the battery restriction, or the phone may
+   stop the app. Allow opening new windows from the background too, or blocked websites get no clean tab.
 5. Add a rule. Nothing is limited before that.
 
 ## Connect your own server

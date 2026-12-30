@@ -1,7 +1,7 @@
 package enough.core.phone
 
-/** Xiaomi's "may start by itself" switch. It has no public API, so there is often no answer. */
-enum class AutostartSwitch {
+/** One of Xiaomi's own switches for an app. They have no public API, so there is often no answer. */
+enum class HiddenSwitch {
     ON,
     OFF,
     UNKNOWN;
@@ -11,7 +11,7 @@ enum class AutostartSwitch {
         private const val IGNORED = 1
 
         /** [modes] are the answers of every place that may hold the switch. If they disagree, nobody knows. */
-        fun from(modes: List<Int?>): AutostartSwitch {
+        fun from(modes: List<Int?>): HiddenSwitch {
             val answers = modes.filterNotNull().toSet()
             return when (answers) {
                 setOf(ALLOWED) -> ON

@@ -4,6 +4,7 @@ import enough.core.phone.PhoneSetting.ACCESSIBILITY
 import enough.core.phone.PhoneSetting.AUTOSTART
 import enough.core.phone.PhoneSetting.BATTERY
 import enough.core.phone.PhoneSetting.LOCK_IN_RECENTS
+import enough.core.phone.PhoneSetting.NEW_WINDOWS
 import enough.core.phone.PhoneSetting.RESTRICTED_SETTINGS
 import enough.core.phone.PhoneSetting.USAGE_ACCESS
 import org.junit.Assert.assertEquals
@@ -77,16 +78,28 @@ class PhoneGuideTest {
     }
 
     @Test
+    fun `opening windows from the background has an older name on MIUI`() {
+        assertEquals(
+            listOf("App info", "Other permissions", "Open new windows while running in the background"),
+            english(PhoneSystem.HYPEROS_2, NEW_WINDOWS),
+        )
+        val old = "Display pop-up windows while running in the background"
+        assertEquals(old, english(PhoneSystem.MIUI, NEW_WINDOWS)?.last())
+        assertEquals(old, guide(PhoneSystem.HYPEROS_3).to(NEW_WINDOWS)?.others?.last()?.shown(inHebrew = true)?.last())
+    }
+
+    @Test
     fun `usage access on HyperOS 1 is marked as inferred`() {
         assertEquals(Certainty.UNCONFIRMED, guide(PhoneSystem.HYPEROS_1).to(USAGE_ACCESS)?.main?.certainty)
         assertEquals(Certainty.OFFICIAL, guide(PhoneSystem.HYPEROS_2).to(USAGE_ACCESS)?.main?.certainty)
     }
 
     @Test
-    fun `phones other than Xiaomi have no autostart and no lock in recents`() {
+    fun `phones other than Xiaomi have no autostart, no window switch and no lock in recents`() {
         for (system in listOf(PhoneSystem.ONE_UI, PhoneSystem.GENERAL)) {
             assertNull(guide(system).to(AUTOSTART))
             assertNull(guide(system).to(LOCK_IN_RECENTS))
+            assertNull(guide(system).to(NEW_WINDOWS))
         }
     }
 

@@ -1,9 +1,11 @@
 package enough.app.health.setup
 
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageInstaller
 import android.content.res.Resources
+import android.os.Process
 import android.provider.Settings
 import enough.app.health.Disclosure
 import enough.app.health.EnabledServices
@@ -18,6 +20,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowAppOpsManager
 import org.robolectric.shadows.ShadowBuild
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,11 +56,12 @@ class SetupStepsTest {
     }
 
     @Test
-    fun `a Xiaomi phone also needs autostart and the padlock`() {
+    fun `a Xiaomi phone also needs switches of its own and the padlock`() {
         installedFrom(PackageInstaller.PACKAGE_SOURCE_STORE)
         useXiaomi("OS3.0.1.0.TEST")
-        val ids = listOf("accessibility", "usage", "notifications", "autostart", "battery", "lock", "pause")
-        assertEquals(ids, steps().map { it.id })
+        val own = listOf("autostart", "new_windows", "battery", "lock")
+        assertEquals(listOf("accessibility", "usage", "notifications") + own + "pause", steps().map { it.id })
+        assertTrue(step("new_windows").isRequired)
         assertEquals(Certainty.OFFICIAL, step("autostart").certainty)
     }
 
@@ -66,6 +71,16 @@ class SetupStepsTest {
         useXiaomi("OS2.0.1.0.TEST")
         assertEquals(State.UNKNOWN, step("battery").state)
         assertEquals(State.UNKNOWN, step("lock").state)
+    }
+
+    @Test
+    fun `Xiaomi's switch for opening pages is read from its hidden place`() {
+        installedFrom(PackageInstaller.PACKAGE_SOURCE_STORE)
+        useXiaomi("OS2.0.1.0.TEST")
+        assertEquals(State.DONE, step("new_windows").state)
+        val operations = Shadow.extract<ShadowAppOpsManager>(app.getSystemService(AppOpsManager::class.java))
+        operations.setMode(10021, Process.myUid(), app.packageName, AppOpsManager.MODE_IGNORED)
+        assertEquals(State.MISSING, step("new_windows").state)
     }
 
     @Test

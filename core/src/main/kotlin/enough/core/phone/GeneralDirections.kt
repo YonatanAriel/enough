@@ -6,6 +6,7 @@ import enough.core.phone.PhoneSetting.ACCESSIBILITY
 import enough.core.phone.PhoneSetting.AUTOSTART
 import enough.core.phone.PhoneSetting.BATTERY
 import enough.core.phone.PhoneSetting.LOCK_IN_RECENTS
+import enough.core.phone.PhoneSetting.NEW_WINDOWS
 import enough.core.phone.PhoneSetting.NOTIFICATIONS
 import enough.core.phone.PhoneSetting.PAUSE_IF_UNUSED
 import enough.core.phone.PhoneSetting.RESTRICTED_SETTINGS
@@ -23,7 +24,7 @@ internal class GeneralDirections(private val app: SettingName) {
         NOTIFICATIONS -> directions(OFFICIAL, names.SETTINGS, names.NOTIFICATIONS, APP_NOTIFICATIONS, app)
         BATTERY -> directions(OFFICIAL, names.SETTINGS, names.APPS, app, BATTERY_USAGE, BACKGROUND_USAGE)
         PAUSE_IF_UNUSED -> directions(OFFICIAL, names.SETTINGS, names.APPS, app, UNUSED_APPS, PAUSE)
-        AUTOSTART, LOCK_IN_RECENTS -> null
+        AUTOSTART, NEW_WINDOWS, LOCK_IN_RECENTS -> null
     }
 
     private companion object {

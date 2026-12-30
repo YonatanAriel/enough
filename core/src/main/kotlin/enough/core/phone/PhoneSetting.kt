@@ -7,6 +7,9 @@ enum class PhoneSetting {
     USAGE_ACCESS,
     NOTIFICATIONS,
     AUTOSTART,
+
+    /** Whether an app that isn't in front may open a page. */
+    NEW_WINDOWS,
     BATTERY,
     LOCK_IN_RECENTS,
     PAUSE_IF_UNUSED,
