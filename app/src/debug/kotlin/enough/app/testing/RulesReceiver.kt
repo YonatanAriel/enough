@@ -8,7 +8,7 @@ import android.util.Base64
 import enough.app.data.Stores
 import enough.core.rules.RuleSetJson
 
-/** Loads a rules file sent with adb. Part of the debug build only. The JSON is packed as Base64, so no shell mangles it. */
+/** Loads rules sent with adb. In the debug build only. The JSON is packed as Base64, so that no shell mangles it. */
 class RulesReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val packed = intent.getStringExtra("rules") ?: return

@@ -30,7 +30,8 @@ class UseStreak {
         else -> BREAK_MILLIS - (lastLook - awaySince)
     }
 
-    fun isDue(everyMillis: Long): Boolean = front != null && front == app && usedMillis - remindedAtMillis >= everyMillis
+    fun isDue(everyMillis: Long): Boolean =
+        front != null && front == app && usedMillis - remindedAtMillis >= everyMillis
 
     /** Notes that the owner was reminded, and returns how long the streak is. */
     fun reminded(): Long {

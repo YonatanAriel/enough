@@ -27,7 +27,9 @@ data class VisibleApps(
         fun from(windows: List<ScreenWindow>, screen: Box? = null): VisibleApps? {
             val apps = windows.filter { it.kind == Kind.APP && it.packageName != null }
             val (floating, normal) = apps.partition { it.isFloatingVideo }
-            val front = normal.firstOrNull { it.isFocused } ?: normal.firstOrNull { it.isActive } ?: normal.firstOrNull()
+            val front = normal.firstOrNull { it.isFocused }
+                ?: normal.firstOrNull { it.isActive }
+                ?: normal.firstOrNull()
             if (front == null && floating.isEmpty()) return null
 
             val shown = normal.groupBy { it.packageName!! }
@@ -35,7 +37,7 @@ data class VisibleApps(
                 front = front?.packageName,
                 beside = shown.keys - setOfNotNull(front?.packageName),
                 floating = floating.mapNotNull { it.packageName }.toSet(),
-                small = if (screen == null) emptySet() else shown.filterValues { it.all { w -> w.isSmallOn(screen) } }.keys,
+                small = shown.filterValues { all -> screen != null && all.all { it.isSmallOn(screen) } }.keys,
             )
         }
 

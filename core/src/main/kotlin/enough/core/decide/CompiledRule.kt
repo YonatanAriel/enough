@@ -16,9 +16,11 @@ internal class CompiledRule(val rule: Rule) {
 
     fun isBlockedHour(now: ZonedDateTime): Boolean = blockedHourEnd(now) != null
 
-    fun blockedHourEnd(now: ZonedDateTime): ZonedDateTime? = rule.blockedHours.mapNotNull { it.activeUntil(now) }.maxOrNull()
+    fun blockedHourEnd(now: ZonedDateTime): ZonedDateTime? =
+        rule.blockedHours.mapNotNull { it.activeUntil(now) }.maxOrNull()
 
-    fun nextBlockedHour(now: ZonedDateTime): ZonedDateTime? = rule.blockedHours.mapNotNull { it.nextStart(now) }.minOrNull()
+    fun nextBlockedHour(now: ZonedDateTime): ZonedDateTime? =
+        rule.blockedHours.mapNotNull { it.nextStart(now) }.minOrNull()
 
     /** The smallest remainder of the budgets this visit counts against, or null without a daily limit. */
     fun secondsLeft(visit: Visit, weekday: DayOfWeek, usage: DayUsage): Long? {

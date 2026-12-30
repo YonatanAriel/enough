@@ -23,7 +23,8 @@ object BrowserReader {
 
     fun look(browser: Browser, root: ScreenNode): BrowserSight {
         if (browser.family == Family.CHROMIUM) {
-            root.visible(browser.id(PREVIEW_ADDRESS))?.text?.let(WebAddress::parse)?.let { return Page(it, root.isPrivate(browser)) }
+            val preview = root.visible(browser.id(PREVIEW_ADDRESS))?.text?.let(WebAddress::parse)
+            if (preview != null) return Page(preview, root.isPrivate(browser))
             if (TAB_LISTS.any { root.shows(browser.id(it)) }) return NoPage
         }
         val bar = root.addressBar(browser)
@@ -37,7 +38,7 @@ object BrowserReader {
 
     private fun ScreenNode.addressBar(browser: Browser): ScreenNode? =
         browser.barIds.firstNotNullOfOrNull { visible(browser.id(it)) }
-            ?: if (browser.family == Family.FIREFOX) nearestFirst(MAX_NODES).firstOrNull { it.id == FIREFOX_BAR } else null
+            ?: nearestFirst(MAX_NODES).takeIf { browser.family == Family.FIREFOX }?.firstOrNull { it.id == FIREFOX_BAR }
 
     /** Newer Firefox versions have no text, only "title. address. hint" as a description. */
     private fun ScreenNode.shownAddress(): String? =
