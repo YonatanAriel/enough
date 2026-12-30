@@ -20,7 +20,7 @@ with no ads, no trackers and no account.
 | Rules, time, recognising browsers and sections (`core/`) | Unit tests, all passing |
 | Server (`server/`) | Tests in Cloudflare's own runtime, on a computer, all passing |
 | Blocking on Android | Emulator tests are written ([`.github/scripts/tests`](.github/scripts/tests)); no complete run yet |
-| Storage, sync and screen logic (`app/src/test`) | Tests exist, but the Gradle build doesn't run them yet |
+| Storage, sync and screen logic (`app/src/test`) | Unit tests, all passing on a computer; no run on GitHub yet |
 | Real Instagram, Facebook and YouTube; battery; phones that stop background apps | Not tested |
 
 ## What it does
@@ -47,15 +47,14 @@ with no ads, no trackers and no account.
 
 ## Build
 
-You need a JDK (17 or newer) and the Android SDK with platform 37.
+You need a JDK (17 or newer) and the Android SDK with platform 37.1.
 
 ```sh
 ./gradlew :app:assembleDebug            # app/build/outputs/apk/debug/
 ./gradlew -PcoreOnly :core:test         # only the rules engine: needs a JDK, no Android SDK
 ```
 
-A release build is signed with your computer's debug key, unless `ENOUGH_KEYSTORE` and `ENOUGH_KEYSTORE_PASSWORD` are
-set.
+`:app:assembleRelease` makes an unsigned APK. [docs/releasing.md](docs/releasing.md) explains how releases are signed.
 
 ## Install and set up
 
@@ -82,7 +81,8 @@ answer questions about your time. It fits Cloudflare's free plan. [server/README
 | [`app/`](app) | The Android app: `guard` (blocking), `data`, `health`, `sync`, `ui`, `widget` |
 | [`server/`](server) | The optional server, in TypeScript |
 | [`testing/`](testing) | Small stand-in apps for the emulator tests |
-| [`docs/`](docs) | [How it works](docs/architecture.md) and [how to extend it](docs/extending.md) |
+| [`docs/`](docs) | [How it works](docs/architecture.md), [how to extend it](docs/extending.md) and [how to release it](docs/releasing.md) |
+| [`scripts/`](scripts) | Making the signing key, and signing |
 
 Want to help? [CONTRIBUTING.md](CONTRIBUTING.md). Found a security problem? [SECURITY.md](SECURITY.md).
 

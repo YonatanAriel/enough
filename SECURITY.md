@@ -31,7 +31,8 @@ It isn't made for watching or limiting another person.
 
 ## For contributors
 
-- No secrets in the repository. The signing key comes from the build's environment.
+- No secrets in the repository. Only the last step of a release sees the signing key, on a machine that builds nothing.
+  [More](docs/releasing.md#how-the-key-is-protected)
 - The debug build has a door through which tests load rules. Only `adb` can use it, and the build fails if it gets into
   a release.
 - The server has no runtime dependencies. The guard's own code uses only Android, Kotlin and kotlinx.serialization.
