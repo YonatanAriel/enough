@@ -3,7 +3,6 @@ package enough.app.guard
 import android.accessibilityservice.AccessibilityService
 import android.os.SystemClock
 import android.util.Log
-import enough.app.guard.cover.CoverText
 import enough.app.guard.cover.Messages
 import enough.app.guard.read.InsideWatch
 import enough.app.guard.read.WindowReader
@@ -30,7 +29,7 @@ class Closer(
     fun close(
         refused: Map<Visit, Verdict>,
         visible: VisibleApps,
-        text: CoverText,
+        book: Rulebook,
         day: DayOfWeek,
         isInterrupted: Boolean,
     ) {
@@ -39,14 +38,14 @@ class Closer(
         exiting.keepOnly(targets.values.toSet(), now)
 
         targets.forEach { (visit, target) ->
-            val step = if (isStale(target)) null else exiting.next(target, target.plan, now)
+            val step = if (isStale(target, now)) null else exiting.next(target, target.plan, now)
             val current = exiting.current(target)
             // The message comes first: a full cover also hides the app while it closes.
             safely("explain") {
-                messages.explain(visit, refused.getValue(visit), target, current, text, day, isInterrupted)
+                messages.explain(visit, refused.getValue(visit), target, current, book.text, day, isInterrupted)
             }
-            step?.let { safely("$it") { take(it, target) } }
-            if (current == ExitStep.COVER_WINDOW) safely("cover window") { coverWindow(target, text.closed(visit)) }
+            step?.let { safely("$it") { take(it, target, book.cleanPage) } }
+            if (current == ExitStep.COVER_WINDOW) safely("cover window") { coverWindow(target, book.text.closed(visit)) }
         }
         if (targets.values.none { exiting.current(it) == ExitStep.COVER_WINDOW }) messages.uncoverWindow()
     }
@@ -57,13 +56,18 @@ class Closer(
 
     fun stop() = exits.stop()
 
-    /** After a step inside an app, only what was read since then says whether it worked. */
-    private fun isStale(target: Target): Boolean {
-        val steppedAt = exiting.lastStepAt(target) ?: return false
-        return target.isInside && !inside.wasReadSince(target.app, steppedAt + LEAVING_MILLIS)
+    /**
+     * Inside an app, only a look since a step had its time says whether the step worked. Events lead to other looks,
+     * which come too soon to tell, so the right one is asked for again until it has been.
+     */
+    private fun isStale(target: Target, now: Long): Boolean {
+        val dueAt = exiting.nextAt(target) ?: return false
+        if (!target.isInside || inside.wasReadSince(target.app, dueAt)) return false
+        inside.confirm(target.app, (dueAt - now).coerceAtLeast(0))
+        return true
     }
 
-    private fun take(step: ExitStep, target: Target) {
+    private fun take(step: ExitStep, target: Target, cleanPage: String) {
         Log.i(TAG, "step $step")
         when (step) {
             ExitStep.HOME -> exits.goHome()
@@ -74,23 +78,17 @@ class Closer(
             }
             ExitStep.DISMISS -> windows.floatingWindowOf(target.app)?.let(exits::closeFloating)
             ExitStep.CLEAN_TAB -> {
-                inside.forgetPage(target.app)
-                exits.openCleanTab(target.app)
+                inside.leavePage(target.app)
+                exits.openCleanTab(target.app, cleanPage)
             }
             ExitStep.RESTART_APP -> exits.restart(target.app)
             ExitStep.COVER_WINDOW -> messages.hideCover()
         }
-        if (target.isInside) inside.confirm(target.app, target.plan.pauseMillis)
     }
 
     private fun coverWindow(target: Target, message: String) {
         val isFloating = target.plan == ExitPlan.FLOATING_VIDEO
         val window = if (isFloating) windows.floatingWindowOf(target.app) else windows.windowOf(target.app)
         window?.let { messages.coverWindow(it.box(), message, hasHandle = !isFloating) }
-    }
-
-    private companion object {
-        /** An app needs about this long to draw the screen before. */
-        const val LEAVING_MILLIS = 400L
     }
 }

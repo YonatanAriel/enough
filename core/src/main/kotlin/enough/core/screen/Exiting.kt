@@ -28,7 +28,8 @@ class Exiting {
     /** The step now at work on [target]. */
     fun current(target: Any): ExitStep? = underway[target]?.step()
 
-    fun lastStepAt(target: Any): Long? = underway[target]?.takeIf { it.tried > 0 }?.lastAt
+    /** When the last step has had its time, or null when none was taken. */
+    fun nextAt(target: Any): Long? = underway[target]?.takeIf { it.tried > 0 }?.nextAt()
 
     /**
      * Forgets everything that has left, so that the next time starts with the first step. While the last step is at
