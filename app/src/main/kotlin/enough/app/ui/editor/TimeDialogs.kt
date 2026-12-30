@@ -49,7 +49,6 @@ private fun HoursAndMinutes(
     var minutes by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(selectedNumber(start % 60)) }
     val total = totalMinutes(hours.text, minutes.text)?.takeIf { it <= longest && it % step == 0 }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
 
     Question(
         title = title,
@@ -60,6 +59,8 @@ private fun HoursAndMinutes(
         canConfirm = total != null,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Inside the dialog, because the field doesn't exist before the dialog does.
+            LaunchedEffect(Unit) { focus.requestFocus() }
             if (step > 1) QuietText(stringResource(R.string.quarter_hours_only))
             LeftToRight {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

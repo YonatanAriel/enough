@@ -59,8 +59,9 @@ fun BarChart(bars: List<ChartBar>, picked: Int?, onPick: (Int) -> Unit, descript
             val width = minOf(slot - 2.dp.toPx(), WIDEST.toPx())
             if (index == picked) drawRect(colors.bandAhead, Offset(slot * index, 0f), size.copy(width = slot, height = base))
             drawBar(center - width / 2, width, base, (base - 8.dp.toPx()) * bar.value / highest, bar.color)
-            val x = (center - labels[index].size.width / 2f).coerceIn(0f, size.width - labels[index].size.width)
-            drawText(labels[index], topLeft = Offset(x, base + LABEL_GAP.toPx()))
+        }
+        placedLabels(labels.map { it.size.width }, picked, size.width, 4.dp.toPx()).forEach { (index, left) ->
+            drawText(labels[index], topLeft = Offset(left, base + LABEL_GAP.toPx()))
         }
     }
 }

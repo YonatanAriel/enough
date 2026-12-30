@@ -1,9 +1,11 @@
 package enough.app.ui.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import enough.app.ui.theme.palette
 
@@ -22,7 +24,7 @@ fun Question(
     AlertDialog(
         onDismissRequest = onOutside,
         confirmButton = { StrongButton(confirm, onConfirm, enabled = canConfirm) },
-        dismissButton = { QuietButton(dismiss, onDismiss) },
+        dismissButton = { QuietButton(dismiss, onDismiss, Modifier.padding(end = 16.dp)) },
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = content,
         containerColor = palette.sheet,

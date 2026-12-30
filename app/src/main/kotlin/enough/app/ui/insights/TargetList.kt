@@ -2,6 +2,8 @@ package enough.app.ui.insights
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,7 @@ import enough.core.insights.TargetTime
 private const val SHOWN = 6
 
 /** Where the time goes, longest first. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TargetList(title: String, targets: List<TargetTime>, icon: @Composable (String) -> Unit, name: @Composable (String) -> String) {
     val longest = targets.firstOrNull()?.seconds?.toFloat() ?: return
@@ -30,8 +33,8 @@ fun TargetList(title: String, targets: List<TargetTime>, icon: @Composable (Stri
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 icon(target.name)
                 Column(Modifier.weight(1f).padding(start = 12.dp), Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.Bottom) {
-                        Text(name(target.name), Modifier.weight(1f))
+                    FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                        Text(name(target.name), Modifier.padding(end = 12.dp))
                         QuietText(durationWords((target.seconds / 60).toInt()))
                     }
                     ShareBar(target.seconds / longest, palette.used)
