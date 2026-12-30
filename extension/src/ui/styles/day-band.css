@@ -1,6 +1,7 @@
 /* The owner's whole day. Always left to right, in both languages. */
 .day-band {
   position: relative;
+  overflow-x: clip;
   padding-block: 6px 26px;
   --band-height: 28px;
 }

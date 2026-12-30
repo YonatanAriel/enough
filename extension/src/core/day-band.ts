@@ -45,9 +45,12 @@ function joined(spans: Span[]): Span[] {
   }, []);
 }
 
+/** Half an hour label is this wide on the narrowest window. */
+const EDGE = 1.75 * HOUR;
+
 /** 00:00, 06:00, 12:00 and 18:00, leaving out the ones too close to an edge to be read. */
 function ticksIn(day: Span): number[] {
   return [0, 6, 12, 18, 24, 30, 36, 42]
     .map((hour) => localMoment(day.start, 0, hour * 60))
-    .filter((moment) => moment >= day.start + HOUR && moment <= day.end - HOUR);
+    .filter((moment) => moment >= day.start + EDGE && moment <= day.end - EDGE);
 }
