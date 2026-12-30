@@ -78,15 +78,21 @@ class Closer(
                 messages.hideCover()
                 exits.goBack()
             }
-            ExitStep.DISMISS -> windows.floatingWindowOf(target.app)?.let(exits::closeFloating)
+            ExitStep.DISMISS -> dismiss(target.app)
             ExitStep.CLEAN_TAB -> {
                 inside.leavePage(target.app)
                 exits.openCleanTab(target.app, cleanPage)
             }
             ExitStep.RESTART_APP -> exits.restart(target.app)
-            ExitStep.COVER_WINDOW -> messages.hideCover()
+            ExitStep.COVER_WINDOW -> {
+                messages.hideCover()
+                // A window that is still on its way to its corner refuses. By now it has arrived.
+                if (target.plan == ExitPlan.FLOATING_VIDEO) dismiss(target.app)
+            }
         }
     }
+
+    private fun dismiss(app: String) = windows.floatingWindowOf(app)?.let(exits::closeFloating)
 
     private fun coverWindow(target: Target, message: String) {
         val isFloating = target.plan == ExitPlan.FLOATING_VIDEO

@@ -200,6 +200,8 @@ class GuardTest {
         assertTrue(AccessibilityNodeInfo.ACTION_DISMISS in shadowOf(root).performedActions)
         phone.pass(2_500)
         assertTrue("EnoughWindowCover" in phone.overlays())
+        val tries = shadowOf(root).performedActions.count { it == AccessibilityNodeInfo.ACTION_DISMISS }
+        assertEquals("once more under the cover", 3, tries)
         assertTrue(phone.pressed.isEmpty())
         phone.show(phone.window("test.notes"))
         assertTrue("EnoughWindowCover" !in phone.overlays())
