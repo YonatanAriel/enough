@@ -9,20 +9,29 @@ class GuardService : AccessibilityService() {
     private var guard: Guard? = null
 
     override fun onServiceConnected() {
-        guard?.stop()
-        guard = Guard(this).also(Guard::start)
+        stopGuard()
+        guard = safely("connect") { Guard(this).also(Guard::start) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        guard?.onEvent(event)
+        safely("event") { guard?.onEvent(event) }
     }
 
     override fun onInterrupt() = Unit
 
     /** Android says goodbye only when the owner switches the service off. A killed service hears nothing. */
     override fun onUnbind(intent: Intent?): Boolean {
+        stopGuard()
+        return false
+    }
+
+    override fun onDestroy() {
+        stopGuard()
+        super.onDestroy()
+    }
+
+    private fun stopGuard() {
         guard?.stop()
         guard = null
-        return false
     }
 }

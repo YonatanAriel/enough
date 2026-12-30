@@ -1,22 +1,33 @@
 package enough.app.guard.read
 
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
-import enough.core.rules.Visit
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityWindowInfo
+import enough.core.screen.section.SectionScreen
+import enough.core.screen.section.SectionSight
+import enough.core.screen.section.SectionWatch
 import enough.core.web.Browsers
+import enough.core.web.BrowserReader
+import enough.core.web.OpenPages
 
-/** Looks inside the app in front for a website or a section. */
+/** Reads one window from the inside. Used on one thread only, never the main one. */
 class InsideReader {
-    private val sites = SiteReader()
-    private val sections = SectionReader()
+    private val pages = OpenPages()
+    private val sections = SectionWatch()
 
-    fun remember(event: AccessibilityEvent) = sections.remember(event)
+    data class Answer(val inside: Inside, val lookAgainMillis: Long? = null)
 
-    fun visit(app: String, root: AccessibilityNodeInfo?, readSites: Boolean): Visit {
-        if (Browsers.isBrowser(app)) {
-            val address = sites.read(app, root) ?: return Visit(app)
-            return Visit(app, address.host.takeIf { readSites }, address.section)
+    /** Null when the window doesn't answer, which says nothing about what is in it. */
+    fun read(app: String, window: AccessibilityWindowInfo, activity: String?, page: Int?): Answer? {
+        val root = window.root?.let(::AndroidNode) ?: return null
+        val browser = Browsers.find(app)
+        if (browser != null) {
+            val open = pages.see(app, BrowserReader.look(browser, root)) ?: return Answer(Inside())
+            return Answer(Inside(open.address?.host, open.address?.section, open.isPrivate))
         }
-        return Visit(app, section = sections.read(app, root))
+        val screen = SectionScreen(root, window.box(), activity, page)
+        val sight: SectionSight = sections.look(app, screen, SystemClock.uptimeMillis())
+        return Answer(Inside(section = sight.section), sight.lookAgainMillis)
     }
+
+    fun forgetPage(browser: String) = pages.forget(browser)
 }

@@ -16,8 +16,8 @@ class ScreenWatch(private val context: Context, private val onChange: () -> Unit
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF) onOff()
-            onChange()
+            if (intent.action == Intent.ACTION_SCREEN_OFF) safely("screen off", onOff)
+            safely("screen changed", onChange)
         }
     }
 

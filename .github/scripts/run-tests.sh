@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# run-tests.sh APK_FOLDER [NAME]   Runs every test in tests/, or only those whose file name holds NAME.
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+source "$here/lib/check.sh"
+source "$here/lib/device.sh"
+source "$here/lib/guard.sh"
+
+bash "$here/setup.sh" "$1" || exit 1
+only=${2:-}
+failed=()
+
+has_crashed() { adb logcat -d -b crash </dev/null | grep -E "enough\.app" >/dev/null; }
+
+has_caught_failure() { adb logcat -d -b main -s Guard:E </dev/null | grep ' failed' >/dev/null; }
+
+for test in "$here"/tests/*"$only"*.sh; do
+  name=$(basename "$test" .sh)
+  echo "== $name"
+  go_home
+  (no_rules)
+  forget_log
+  adb logcat -b crash -c </dev/null
+  bash "$test"
+  result=$?
+  if ((result == 0)) && has_crashed; then echo "    failed: something crashed" >&2; result=1; fi
+  if ((result == 0)) && has_caught_failure; then echo "    failed: the guard caught an error" >&2; result=1; fi
+
+  case $result in
+    0) echo "    passed" ;;
+    "$SKIPPED") echo "::notice title=Skipped on Android $(android_version)::$name" ;;
+    *)
+      failed+=("$name")
+      echo "::error title=Emulator test failed::$name"
+      front
+      guard_log | tail -40
+      adb logcat -d -b crash </dev/null | tail -40
+      ;;
+  esac
+done
+
+if ((${#failed[@]})); then
+  echo "failed: ${failed[*]}"
+  exit 1
+fi
+echo "all tests passed"

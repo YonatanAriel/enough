@@ -8,32 +8,27 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.widget.TextView
 import enough.app.R
 
 /** A short message at the top of the screen. Touches go through it to the app below. */
 class Pill(private val service: AccessibilityService) {
-    private val windowManager = service.getSystemService(WindowManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val view = LayoutInflater.from(service).inflate(R.layout.pill, null) as TextView
-    private var isShown = false
+    private val overlay = Overlay(service, view)
 
     fun show(message: String, vibrate: Boolean = false) {
         view.text = message
-        if (!isShown) windowManager.addView(view, layout())
-        isShown = true
+        overlay.show(layout())
         handler.removeCallbacksAndMessages(null)
-        handler.postDelayed(::hide, SHOWN_MILLIS)
+        handler.postDelayed({ hide() }, SHOWN_MILLIS)
         if (vibrate) service.getSystemService(Vibrator::class.java).vibrate(SHORT_BUZZ)
     }
 
     fun hide() {
-        if (!isShown) return
-        isShown = false
         handler.removeCallbacksAndMessages(null)
-        windowManager.removeView(view)
+        overlay.hide()
     }
 
     private fun layout() = LayoutParams(

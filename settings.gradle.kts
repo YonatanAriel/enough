@@ -24,3 +24,8 @@ include(":core")
 if (!providers.gradleProperty("coreOnly").isPresent) {
     include(":app")
 }
+
+// `-Pstandins` adds the small apps that the emulator tests open. Nobody else needs to build them.
+if (providers.gradleProperty("standins").isPresent) {
+    include(":testing:plain", ":testing:floating", ":testing:reels")
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The view names that the guard looks for. -->
+<resources>
+    <item name="tab_bar" type="id" />
+    <item name="reels_tray_container" type="id" />
+    <item name="clips_viewer_view_pager" type="id" />
+    <item name="sender_username_or_fullname" type="id" />
+    <item name="sender_timestamp" type="id" />
+    <item name="reply_bar_edittext" type="id" />
+    <item name="reel_viewer_root" type="id" />
+</resources>

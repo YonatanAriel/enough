@@ -4,135 +4,136 @@ import android.accessibilityservice.AccessibilityService
 import android.content.BroadcastReceiver
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
-import enough.app.data.AppSettings
-import enough.app.data.Stores
-import enough.app.guard.cover.Cover
-import enough.app.guard.cover.CoverText
+import enough.app.guard.cover.Messages
 import enough.app.guard.cover.Pill
-import enough.app.guard.read.EventFilter
-import enough.app.guard.read.InsideReader
-import enough.app.guard.read.WindowReader
-import enough.app.system.InstalledApps
-import enough.app.system.speaking
-import enough.core.decide.Decider
 import enough.core.decide.Verdict
-import enough.core.rules.RuleSet
 import enough.core.rules.Visit
-import enough.core.screen.VisibleApps
-import enough.core.usage.UsageKey
+import enough.core.screen.ClosestLimit
+import enough.core.screen.Upcoming
+import enough.core.time.DayWindow
+import java.time.ZonedDateTime
 
 /** Watches what is on the screen, counts its time and closes what the rules don't allow. Runs on the main thread. */
 class Guard(private val service: AccessibilityService) {
-    private val stores = Stores(service)
-    private val apps = InstalledApps(service)
-    private val windows = WindowReader(service)
-    private val inside = InsideReader()
-    private val events = EventFilter(service)
+    private val eyes = Eyes(service, onChange = ::look)
+    private val files = Worker("files")
     private val time = TimeKeeper(service)
-    private val timer = GuardTimer(::check)
-    private val cover = Cover(service)
+    private val timer = GuardTimer(::look)
     private val pill = Pill(service)
-    private val exits = Exits(service)
-    private val status = StatusNotification(service)
-    private val screen = ScreenWatch(service, onChange = ::check, onOff = cover::hide)
-    private var link: BroadcastReceiver? = null
+    private val messages = Messages(service, pill, onWindowCoverTap = ::closeAgain)
+    private val closer = Closer(service, eyes.windows, eyes.inside, messages)
+    private val reminders = Reminders(pill)
+    private val blocks = BlockLog(time)
+    private val status = StatusLine(service)
+    private val interruptions = Interruptions(service, onChange = ::look)
+    private val screen = ScreenWatch(service, onChange = ::screenChanged, onOff = messages::hideAll)
 
-    private var settings = AppSettings()
-    private var ruleSet = RuleSet()
-    private var decider = Decider(ruleSet)
-    private var visible = VisibleApps.NOTHING
-    private var homeScreens = emptySet<String>()
+    private var link: BroadcastReceiver? = null
+    private var book: Rulebook? = null
+    private var isRunning = false
+    private var isWorking = false
 
     fun start() {
-        homeScreens = apps.homeScreens()
-        time.start(onFilled = ::check)
-        screen.start()
-        link = GuardLink.listen(service, onRulesChanged = ::reload)
+        isRunning = true
         reload()
+        time.start(onFilled = ::look)
+        screen.start()
+        interruptions.start()
+        link = GuardLink.listen(service, isWorking = { isWorking }, onRulesChanged = ::reload)
         Log.i(TAG, "connected")
     }
 
+    /** Each part stops by itself, so that one that fails can't keep the others alive. */
     fun stop() {
-        link?.let(service::unregisterReceiver)
-        link = null
-        timer.cancel()
-        screen.stop()
-        cover.hide()
-        pill.hide()
-        time.stop()
+        isRunning = false
+        safely("stop link") { link?.let(service::unregisterReceiver) }
+        val parts = listOf(
+            screen::stop, interruptions::stop, timer::cancel, messages::hideAll,
+            time::stop, eyes::stop, closer::stop, files::stop,
+        )
+        parts.forEach { stopPart -> safely("stop", stopPart) }
     }
 
     fun onEvent(event: AccessibilityEvent) {
-        windows.remember(event)
-        inside.remember(event)
-        when (event.eventType) {
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED, AccessibilityEvent.TYPE_WINDOWS_CHANGED -> check()
-            else -> timer.soon()
+        eyes.remember(event)
+        val isAboutWindows = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED
+        if (!isAboutWindows) return
+        look()
+        timer.lookAgainSoon()
+    }
+
+    /** Also runs at every unlock, because home screens and keyboards come and go. */
+    private fun reload() = files.ask("read the rules", work = { Rulebook.read(service) }) { read ->
+        book = read ?: return@ask
+        status.follow(read.settings, read.rules)
+        look()
+    }
+
+    private fun screenChanged() {
+        look()
+        if (screen.isInUse) reload()
+    }
+
+    private fun closeAgain() {
+        closer.startOver()
+        look()
+    }
+
+    /** The one place where everything comes together: what is open, for how long, and is it allowed. */
+    private fun look() {
+        val book = book ?: return
+        if (!isRunning) return
+        isWorking = safely("look") { if (screen.isInUse) look(book) else rest(book) } != null
+        if (!isWorking) timer.nextIn(listOf(RETRY_MILLIS))
+    }
+
+    private fun rest(book: Rulebook) {
+        time.switchTo(emptySet())
+        eyes.rest()
+        reminders.nudge(null, book)
+        timer.nextIn(emptyList())
+    }
+
+    private fun look(book: Rulebook) {
+        val open = eyes.look(book)
+        time.switchTo(open.flatMap { book.usageKeys(it.visit, it.isPrivate) }.toSet())
+
+        val now = ZonedDateTime.now()
+        val day = book.rules.dayStart.windowAt(now)
+        val usage = time.usageDuring(day)
+        val verdicts = open.associate { it.visit to book.decider.decide(it.visit, now, usage) }
+        close(open, verdicts, book, day)
+
+        val upcoming = Upcoming(verdicts.values.filterIsInstance<Verdict.Allowed>(), now)
+        reminders.warn(upcoming, book)
+        val front = eyes.visible.front?.takeIf { it !in book.protectedApps && it !in book.homeScreens }
+        timer.nextIn(
+            listOfNotNull(
+                eyes.millisToNextLook(),
+                closer.millisToNextStep(),
+                upcoming.millisToNextLook(),
+                reminders.nudge(front, book),
+                status.update(ClosestLimit.find(book.rules, verdicts.keys, now, usage), book.text),
+            ),
+        )
+    }
+
+    private fun close(open: List<OpenThing>, verdicts: Map<Visit, Verdict>, book: Rulebook, day: DayWindow) {
+        val isInterrupted = interruptions.isActive
+        val refused = verdicts.filter { (visit, verdict) ->
+            verdict !is Verdict.Allowed && !book.protectedApps.isProtected(visit.app, interruptions.isInCall)
         }
-    }
-
-    private fun reload() {
-        settings = stores.settings
-        ruleSet = stores.rules
-        decider = Decider(ruleSet)
-        status.show(settings, isOn = !ruleSet.paused)
-        check()
-    }
-
-    /** The one place where everything comes together: what is visible, how long, and is it allowed. */
-    private fun check() {
-        visible = windows.visibleApps() ?: visible
-        cover.hideIfReplaced(visible.front, homeScreens)
-        events.follow(visible.front, ruleSet)
-
-        val visits = if (screen.isInUse) visits() else emptyList()
-        time.switchTo(visits.flatMap(UsageKey::of).toSet())
-
-        val now = time.now()
-        val usage = time.usageDuring(ruleSet.dayStart.windowAt(now))
-        val verdicts = visits.associateWith { decider.decide(it, now, usage) }
-        verdicts.forEach { (visit, verdict) -> act(visit, verdict) }
-        timer.schedule(verdicts.values.filterIsInstance<Verdict.Allowed>(), now, onWarning = ::warn)
-    }
-
-    private fun visits(): List<Visit> =
-        visible.all.filterNot { it == service.packageName || it in homeScreens }.map { app ->
-            if (app == visible.front) inside.visit(app, windows.rootOf(app), settings.recordSites) else Visit(app)
+        if (isInterrupted) messages.hideCover()
+        if (refused.values.none { it is Verdict.Blocked }) {
+            messages.hideCoverIfReplaced(eyes.visible.front, book.homeScreens)
         }
 
-    private fun act(visit: Visit, verdict: Verdict) {
-        when (verdict) {
-            is Verdict.Allowed -> Unit
-            is Verdict.SectionBlocked -> leaveSection(verdict)
-            is Verdict.Blocked -> close(visit, verdict)
-        }
+        closer.close(refused, eyes.visible, book.text, day.weekday, isInterrupted)
+        open.forEach { thing -> (refused[thing.visit] as? Verdict.Blocked)?.let { blocks.note(thing, it, book) } }
     }
-
-    private fun close(visit: Visit, verdict: Verdict.Blocked) {
-        if (visit.app in visible.floating) {
-            exits.closeFloating(windows.floatingWindowOf(visit.app))
-            return
-        }
-        val isSite = visit.host != null && visit.app !in verdict.rule.apps
-        if (cover.show(visit, texts().blocked(visit, verdict, isSite), verdict.rule.id)) {
-            time.recordBlock(visit, verdict)
-        }
-        if (isSite) exits.openCleanTab(visit.app) else exits.goHome()
-    }
-
-    private fun leaveSection(verdict: Verdict.SectionBlocked) {
-        pill.show(texts().section(verdict.section))
-        exits.goBack()
-        timer.soon()
-    }
-
-    private fun warn(rule: enough.core.rules.Rule) {
-        if (settings.warnBeforeLimit) pill.show(texts().warning(rule), vibrate = true)
-    }
-
-    private fun texts() = CoverText(service.speaking(settings.language), apps)
 
     private companion object {
-        const val TAG = "Guard"
+        const val RETRY_MILLIS = 1_000L
     }
 }

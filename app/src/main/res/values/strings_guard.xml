@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nudge_no_break">%1$s: %2$s without a break</string>
+    <string name="status_time_left">%1$s: %2$s left</string>
+</resources>

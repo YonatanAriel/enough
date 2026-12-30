@@ -45,4 +45,16 @@ class VisibleAppsTest {
     fun `both halves of a split screen are visible`() {
         assertEquals(setOf("a", "b"), VisibleApps.from(listOf(app("a", focused = true), app("b")))?.all)
     }
+
+    @Test
+    fun `only a window that fills the screen in neither direction is small`() {
+        fun window(name: String, box: Box) = ScreenWindow(name, Kind.APP, box = box)
+        val windows = listOf(
+            window("popup", Box(100, 300, 800, 1500)),
+            window("half", Box(0, 0, 1000, 990)),
+            window("dialog", Box(100, 800, 900, 1200)),
+            window("dialog", PHONE),
+        )
+        assertEquals(setOf("popup"), VisibleApps.from(windows, PHONE)?.small)
+    }
 }
