@@ -7,19 +7,17 @@ import android.os.Looper
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
-import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.widget.TextView
 import enough.app.R
+import enough.app.guard.safely
 import enough.app.ui.MainActivity
-import enough.core.rules.Visit
 
 /**
  * The screen shown over something that isn't allowed. An accessibility overlay appears at once, above everything, and
  * needs no extra permission. The view is built beforehand so that showing it takes a single frame.
  */
 class Cover(private val service: AccessibilityService) {
-    private val windowManager = service.getSystemService(WindowManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val view: View = LayoutInflater.from(service).inflate(R.layout.cover, null).apply {
         isFocusableInTouchMode = true
@@ -28,30 +26,27 @@ class Cover(private val service: AccessibilityService) {
             key == KeyEvent.KEYCODE_BACK
         }
     }
-    private var covered: Visit? = null
+    private val overlay = Overlay(service, view)
+    private var coveredApp: String? = null
 
-    /** Returns true when this is a new block, and false when the cover was already up for it. */
-    fun show(visit: Visit, content: CoverContent, ruleId: String): Boolean {
-        val isNew = covered == null
+    val isShown: Boolean get() = overlay.isShown
+
+    fun show(app: String, content: CoverContent, ruleId: String) {
         fill(content, ruleId)
-        if (isNew) windowManager.addView(view, layout())
-        covered = visit
+        coveredApp = app
+        overlay.show(layout())
         handler.removeCallbacksAndMessages(null)
-        handler.postDelayed(::hide, SHOWN_MILLIS)
-        return isNew
+        handler.postDelayed({ hide() }, SHOWN_MILLIS)
     }
 
     fun hide() {
-        if (covered == null) return
-        covered = null
         handler.removeCallbacksAndMessages(null)
-        windowManager.removeView(view)
+        overlay.hide()
     }
 
-    /** A call, an alarm or any other app that comes to the front must never stay hidden behind the cover. */
+    /** Any other app that comes to the front must not stay hidden behind the cover. */
     fun hideIfReplaced(front: String?, homeScreens: Set<String>) {
-        val app = covered?.app ?: return
-        if (front != null && front != app && front !in homeScreens) hide()
+        if (front != null && front != coveredApp && front !in homeScreens) hide()
     }
 
     private fun fill(content: CoverContent, ruleId: String) {
@@ -62,7 +57,7 @@ class Cover(private val service: AccessibilityService) {
         text(R.id.cover_leave, content.leave).setOnClickListener { hide() }
         text(R.id.cover_change, content.change).setOnClickListener {
             hide()
-            service.startActivity(MainActivity.editRule(service, ruleId))
+            safely("open the rule") { service.startActivity(MainActivity.editRule(service, ruleId)) }
         }
     }
 
