@@ -1,0 +1,54 @@
+@import "../styles/fonts.css";
+@import "../styles/tokens.css";
+@import "../styles/base.css";
+@import "../styles/controls.css";
+@import "../styles/day-band.css";
+@import "../styles/rule-status.css";
+
+.popup {
+  display: grid;
+  gap: 16px;
+  width: 360px;
+  padding: 12px 20px 20px;
+}
+
+.popup-head,
+.power-row,
+.rule-rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.power {
+  margin-inline: -20px;
+  padding: 16px 20px;
+  background: var(--sheet);
+}
+
+.power-off {
+  background: none;
+  border-block: 2px solid var(--line);
+}
+
+.power-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.rule-rows {
+  display: grid;
+  gap: 12px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.rule-rows li {
+  align-items: baseline;
+}
+
+.rule-rows .rule-status {
+  flex: none;
+  max-width: 55%;
+}
