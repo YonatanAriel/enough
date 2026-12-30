@@ -3,13 +3,11 @@ import type { Messages } from "../../i18n";
 import { clockOf, dayText } from "../../i18n/format";
 import { openSettings } from "../shared/links";
 import { ruleName } from "../shared/rule-text";
-import { siteName } from "../shared/site-name";
 import { useTexts } from "../shared/texts";
 
-export function BlockText({ block, host, now }: { block: Block; host: string; now: number }) {
+export function BlockText({ block, site, now }: { block: Block; site: string; now: number }) {
   const messages = useTexts();
   const { blocked, sections } = messages;
-  const site = siteName(host.replace(/^www\./, ""));
 
   if (block.kind === "section") {
     const { id, home, site: sectionSite } = block.section;

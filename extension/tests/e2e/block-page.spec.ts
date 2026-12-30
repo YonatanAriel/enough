@@ -36,8 +36,9 @@ test("the clean tab button leaves the block page", async ({ browser_: browser })
   await expect(page).not.toHaveURL(/blocked\.html/);
 });
 
-test("an old block that is over goes straight on to the site", async ({ browser_: browser }) => {
+test("an old block that is over offers the way on, and doesn't go there by itself", async ({ browser_: browser }) => {
   await browser.save({ laptopRules: ruleSet([{ ...blockedNow(), blockedHours: undefined, limit: { minutes: 30, shared: true } }]) });
   const page = await browser.open("blocked.html#https://www.instagram.com/direct");
+  await page.click(".blocked-text a");
   await expect(page).toHaveURL("https://www.instagram.com/direct");
 });

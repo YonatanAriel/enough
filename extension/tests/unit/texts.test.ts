@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { dayBand } from "../../src/core/day-band";
 import { messagesFor } from "../../src/i18n";
 import { clockOf, durationText, momentText, readClock } from "../../src/i18n/format";
-import { siteName } from "../../src/ui/shared/site-name";
+import { siteName } from "../../src/site-name/site-name";
 import { at, EVERY_DAY, facts, rule, used } from "./helpers";
 
 const he = messagesFor("he");
@@ -31,7 +31,9 @@ it("rounds the time left up", () => {
 describe("siteName", () => {
   it("shows Hebrew addresses in Hebrew", () => expect(siteName("xn--6dbbec0c.co.il")).toBe("דוגמה.co.il"));
   it("keeps look-alike letters visible as code", () => expect(siteName("xn--80ak6aa92e.com")).toBe("xn--80ak6aa92e.com"));
-  it("survives nonsense", () => expect(siteName("xn--!!!.com")).toBe("xn--!!!.com"));
+  it.each(["xn--!!!.com", `xn--${"9".repeat(400)}b.com`, `xn--${"9".repeat(306)}a.com`, `xn--${"9".repeat(58)}b.com`])("survives nonsense", (site) =>
+    expect(siteName(site)).toBe(site),
+  );
 });
 
 it("has every text in both languages, none of them empty", () => {

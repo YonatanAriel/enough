@@ -3,7 +3,7 @@ import { ruleStatus } from "../../core/status";
 import type { PolicyRule, Rule } from "../../core/types";
 import type { Messages } from "../../i18n";
 import { durationText, momentText } from "../../i18n/format";
-import { siteName } from "./site-name";
+import { siteName } from "../../site-name/site-name";
 
 export interface RuleLine {
   text: string;

@@ -57,8 +57,10 @@ beforeEach(async () => {
   vi.resetModules();
   await import("../../src/background/index");
 });
-afterEach(() => {
+afterEach(async () => {
   render(null, document.body);
+  fake.close();
+  await soon();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -139,10 +141,10 @@ describe("the settings page", () => {
     expect(saved().laptopRules.rules).toEqual([]);
     await click("button", "Undo");
     expect(saved().laptopRules.rules).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(10_000);
+    await vi.advanceTimersByTimeAsync(61_000);
     expect(fake.access.size).toBe(1);
     await remove();
-    await vi.advanceTimersByTimeAsync(10_000);
+    await vi.advanceTimersByTimeAsync(61_000);
     expect(fake.access.size).toBe(0);
   });
 
@@ -217,6 +219,12 @@ describe("the block page", () => {
     await open(SITE);
     expect(find("h1").textContent).toBe("Today's time for instagram.com is up");
     expect(text()).toContain("Blocked at all times");
+  });
+
+  it("shows the owner's own name for the site, not words from a visited address", async () => {
+    await fake.local.set({ laptopRules: withRules(night) });
+    await open("https://call-0800-123.instagram.com/");
+    expect(find("h1").textContent).toBe("instagram.com is blocked now");
   });
 
   it("offers the way back for a section", async () => {

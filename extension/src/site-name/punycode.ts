@@ -3,10 +3,14 @@ const BASE = 36;
 const T_MIN = 1;
 const T_MAX = 26;
 
+/** The longest label the web allows is 63 characters, "xn--" included. Longer ones are made to break decoders. */
+const LONGEST = 59;
+
 /** Only Hebrew names are shown decoded: letters of other scripts can imitate a well-known address. */
 const HEBREW_ONLY = /^[\u05D0-\u05EA0-9-]+$/;
 
 export function decodeLabel(encoded: string): string | null {
+  if (encoded.length > LONGEST) return null;
   const split = encoded.lastIndexOf("-");
   const output = split > 0 ? [...encoded.slice(0, split)].map((letter) => letter.codePointAt(0)!) : [];
   let code = 128;
@@ -27,7 +31,7 @@ export function decodeLabel(encoded: string): string | null {
     bias = adapt(position - before, length, before === 0);
     code += Math.floor(position / length);
     position %= length;
-    if (code > 0x10ffff) return null;
+    if (!(code <= 0x10ffff)) return null;
     output.splice(position++, 0, code);
   }
   const text = String.fromCodePoint(...output);

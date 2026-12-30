@@ -1,7 +1,7 @@
 import type { Facts } from "../../core/decide";
 import type { PolicyRule } from "../../core/types";
 import { ruleLine, ruleName } from "../shared/rule-text";
-import { siteName } from "../shared/site-name";
+import { siteName } from "../../site-name/site-name";
 import { Switch } from "../shared/Switch";
 import { useTexts } from "../shared/texts";
 import { switchRule } from "./edit-rules";

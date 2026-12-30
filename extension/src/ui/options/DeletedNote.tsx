@@ -1,19 +1,18 @@
 import { useEffect } from "preact/hooks";
 import type { Rule } from "../../core/types";
+import { ask } from "../../messages";
 import { ruleName } from "../shared/rule-text";
 import { useTexts } from "../shared/texts";
-import { putRule, returnUnusedAccess } from "./edit-rules";
+import { putRule } from "./edit-rules";
 
 const SHOWN_MS = 8_000;
 
-/** Undo instead of "are you sure?". Access to the sites is given back only when the note is gone. */
+/** Undo instead of "are you sure?". Access to the sites is given back a minute later. */
 export function DeletedNote({ rule, onDone }: { rule: Rule; onDone: () => void }) {
   const { rules } = useTexts();
   useEffect(() => {
-    const timer = setTimeout(() => {
-      void returnUnusedAccess();
-      onDone();
-    }, SHOWN_MS);
+    void ask("returnUnusedAccessSoon");
+    const timer = setTimeout(onDone, SHOWN_MS);
     return () => clearTimeout(timer);
   }, [rule]);
 
