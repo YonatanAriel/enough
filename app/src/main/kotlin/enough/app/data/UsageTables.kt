@@ -51,10 +51,15 @@ internal fun SQLiteDatabase.merge(record: UsageRecord) {
     )
 }
 
-internal fun SQLiteDatabase.deleteBefore(bucket: Long) {
-    execSQL("DELETE FROM usage WHERE bucket < ?", arrayOf(bucket))
-    execSQL("DELETE FROM unlocks WHERE bucket < ?", arrayOf(bucket))
-    execSQL("DELETE FROM block WHERE at < ?", arrayOf(bucket.startMillis()))
+internal fun SQLiteDatabase.deleteBefore(bucket: Long) = delete("<", bucket)
+
+/** Such rows were written while the phone's clock was ahead. */
+internal fun SQLiteDatabase.deleteFrom(bucket: Long) = delete(">=", bucket)
+
+private fun SQLiteDatabase.delete(comparison: String, bucket: Long) {
+    execSQL("DELETE FROM usage WHERE bucket $comparison ?", arrayOf(bucket))
+    execSQL("DELETE FROM unlocks WHERE bucket $comparison ?", arrayOf(bucket))
+    execSQL("DELETE FROM block WHERE at $comparison ?", arrayOf(bucket.startMillis()))
 }
 
 /** A number to remember, kept next to the data it is about. */
