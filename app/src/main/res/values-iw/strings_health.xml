@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_accessibility_disclosure">זו הרשאה חזקה, ולכן חשוב לדעת מה היא עושה.\n\nמה האפליקציה יכולה לראות: אילו אפליקציות וחלונות פתוחים, ומה מוצג בהם על המסך.\n\nלמה זה משמש: לזהות את האפליקציה, את האתר שבשורת הכתובת ואזורים כמו Reels. כשמשהו חסום, היא מכסה אותו, חוזרת אחורה או למסך הבית, או פותחת כרטיסייה נקייה.\n\nמה נשמר, בטלפון הזה: שמות של אפליקציות, אתרים ואזורים, כמה זמן היו פתוחים, כמה פעמים נחסמו וכמה פעמים נפתחה נעילת הטלפון. לא נשמרים כתובות מלאות של דפים, הודעות, סיסמאות, או כל דבר שמקלידים או קוראים.\n\nשום דבר לא יוצא מהטלפון, אלא אם מחברים שרת פרטי.\n\nאפשר לכבות את ההרשאה בהגדרות הטלפון בכל רגע. החסימה נעצרת ונשארת כבויה.</string>
+
+    <string name="setup_first_try_title">הקשה אחת על המתג</string>
+    <string name="setup_first_try_why">ייתכן שהטלפון יסרב להקשה הראשונה, כי האפליקציה לא הותקנה מחנות. זה צפוי: רק אחרי הסירוב הטלפון מציע את האפשרות שבשלב הבא. אם המתג נדלק מיד, אין צורך בשלב הבא.</string>
+    <string name="setup_restricted_title">אישור להגדרות מוגבלות</string>
+    <string name="setup_restricted_why">אחרי הסירוב, האפשרות הזו מופיעה בדף פרטי האפליקציה. צריך אותה פעם אחת. ייתכן שהטלפון יבקש קוד או טביעת אצבע.</string>
+    <string name="setup_accessibility_title">הפעלת החסימה</string>
+    <string name="setup_accessibility_why">זה המתג שמפעיל את החסימה. באנדרואיד הוא נקרא שירות נגישות.</string>
+    <string name="setup_accessibility_why_xiaomi">זה המתג שמפעיל את החסימה. באנדרואיד הוא נקרא שירות נגישות. אחר כך הטלפון מציג דף אזהרה עם תיבת סימון, וכפתור אישור שסופר לאחור לפני שאפשר להקיש עליו.</string>
+    <string name="setup_usage_title">השלמת זמן שלא נספר</string>
+    <string name="setup_usage_why">אנדרואיד שומר רישום משלו של אילו אפליקציות היו פתוחות ומתי. האפליקציה משלימה ממנו זמן שהיא פספסה, למשל אחרי הפעלה מחדש.</string>
+    <string name="setup_notifications_title">אישור להתראות</string>
+    <string name="setup_notifications_why">בעיקר בשביל הודעה אחת: שהחסימה נעצרה. וגם לזמן שנשאר ולסיכום השבועי, ואפשר לכבות את שניהם.</string>
+    <string name="setup_autostart_title">הפעלה אוטומטית</string>
+    <string name="setup_autostart_why">הטלפונים של היצרן הזה סוגרים אפליקציות ברקע. בלי המתג הזה ייתכן שהחסימה לא תחזור. התקנה מחדש של האפליקציה עלולה לכבות אותו.</string>
+    <string name="setup_battery_title">שהחיסכון בסוללה לא יעצור את החסימה</string>
+    <string name="setup_battery_why">כדאי לבחור באפשרות בלי הגבלות, כדי שהטלפון לא יסגור את האפליקציה כשהמסך כבוי.</string>
+    <string name="setup_lock_title">נעילה באפליקציות האחרונות</string>
+    <string name="setup_lock_why">כדי שניקוי של כל האפליקציות האחרונות לא יסגור אותה.</string>
+    <string name="setup_lock_open">פתיחת האפליקציות האחרונות</string>
+    <string name="setup_lock_hold">לחיצה ארוכה על הכרטיס של האפליקציה</string>
+    <string name="setup_lock_padlock">הקשה על המנעול</string>
+    <string name="setup_pause_title">להישאר פעילה גם בלי לפתוח אותה</string>
+    <string name="setup_pause_why">אנדרואיד לוקח הרשאות מאפליקציות שלא נפתחו במשך חודשים. האפליקציה הזו עובדת גם בלי שפותחים אותה, ולכן צריך לכבות את זה עבורה.</string>
+
+    <string name="stopped_channel">החסימה נעצרה</string>
+    <string name="stopped_title">החסימה נעצרה</string>
+    <string name="stopped_on_but_silent">המתג דלוק אבל השירות לא רץ. כיבוי והדלקה של המתג מפעילים אותו מחדש.</string>
+    <string name="stopped_removed">המתג בהגדרות הטלפון נכבה. הדלקה שלו מפעילה שוב את החסימה.</string>
+    <string name="stopped_at_once">המתג נכבה שניות אחרי שהודלק. אם זה לא היה בכוונה, ייתכן שאפליקציית האבטחה של הטלפון כיבתה אותו. בסריקת האבטחה שלה (Security scan) אפשר לסמן התעלמות (Ignore).</string>
+    <string name="stopped_fix">פתיחת המתג</string>
+    <string name="weekly_channel">סיכום שבועי</string>
+
+    <string name="widget_label">היום</string>
+    <string name="widget_description">זמן המסך של היום והמגבלה הקרובה ביותר לסיום</string>
+    <string name="widget_today">היום</string>
+    <string name="widget_minutes">%1$d דק׳</string>
+    <string name="widget_hours">%1$d:%2$02d שע׳</string>
+    <string name="widget_left">עוד %1$s</string>
+    <string name="widget_used_up">הזמן להיום נגמר</string>
+    <string name="widget_off">החסימה כבויה</string>
+</resources>
