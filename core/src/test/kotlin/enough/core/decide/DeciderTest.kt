@@ -7,7 +7,6 @@ import enough.core.NOTES
 import enough.core.at
 import enough.core.decide.Verdict.Allowed
 import enough.core.decide.Verdict.Blocked
-import enough.core.decide.Verdict.Reason
 import enough.core.hoursRule
 import enough.core.limitRule
 import enough.core.rules.DailyLimit
@@ -33,14 +32,15 @@ class DeciderTest {
     fun `an app under its limit is told when it ends`() {
         val rule = limitRule(30, INSTAGRAM)
         val end = at("12:20")
-        assertEquals(Allowed(end, end, rule), decide(rules(rule), Visit(INSTAGRAM), used = arrayOf("app:$INSTAGRAM" to 600)))
+        val verdict = decide(rules(rule), Visit(INSTAGRAM), used = arrayOf("app:$INSTAGRAM" to 600))
+        assertEquals(Allowed(end, end, rule), verdict)
     }
 
     @Test
     fun `an app at its limit is blocked until the new day`() {
         val rule = limitRule(30, INSTAGRAM)
         assertEquals(
-            Blocked(rule, Reason.DAILY_LIMIT, at("00:00", "2026-12-31")),
+            Blocked(rule, BlockReason.DAILY_LIMIT, at("00:00", "2026-12-31")),
             decide(rules(rule), Visit(INSTAGRAM), used = arrayOf("app:$INSTAGRAM" to 1800)),
         )
     }
@@ -54,14 +54,16 @@ class DeciderTest {
     @Test
     fun `reopening looks past the next blocked hours`() {
         val night = hoursRule(22 * 60, 7 * 60, INSTAGRAM)
-        val verdict = decide(rules(limitRule(30, INSTAGRAM), night), Visit(INSTAGRAM), used = arrayOf("app:$INSTAGRAM" to 1800))
+        val both = rules(limitRule(30, INSTAGRAM), night)
+        val verdict = decide(both, Visit(INSTAGRAM), used = arrayOf("app:$INSTAGRAM" to 1800))
         assertEquals(at("07:00", "2026-12-31"), (verdict as Blocked).reopensAt)
     }
 
     @Test
     fun `blocked hours reopen at midnight only if the limit allows it`() {
         val evening = hoursRule(20 * 60, 22 * 60, INSTAGRAM)
-        val verdict = decide(rules(evening, limitRule(30, INSTAGRAM)), Visit(INSTAGRAM), "21:00", "app:$INSTAGRAM" to 1800)
+        val both = rules(evening, limitRule(30, INSTAGRAM))
+        val verdict = decide(both, Visit(INSTAGRAM), "21:00", "app:$INSTAGRAM" to 1800)
         assertEquals(at("00:00", "2026-12-31"), (verdict as Blocked).reopensAt)
     }
 
@@ -91,7 +93,8 @@ class DeciderTest {
     fun `shared minutes add up, separate ones don't`() {
         val used = arrayOf("app:$INSTAGRAM" to 1000L, "app:$FACEBOOK" to 900L)
         assertTrue(decide(rules(limitRule(30, INSTAGRAM, FACEBOOK)), Visit(FACEBOOK), used = used) is Blocked)
-        assertTrue(decide(rules(limitRule(30, INSTAGRAM, FACEBOOK, shared = false)), Visit(FACEBOOK), used = used) is Allowed)
+        val each = rules(limitRule(30, INSTAGRAM, FACEBOOK, shared = false))
+        assertTrue(decide(each, Visit(FACEBOOK), used = used) is Allowed)
     }
 
     @Test
@@ -113,7 +116,8 @@ class DeciderTest {
     @Test
     fun `a section is blocked without the app`() {
         val rules = RuleSet(sections = setOf(Section.INSTAGRAM_REELS))
-        assertEquals(Verdict.SectionBlocked(Section.INSTAGRAM_REELS), decide(rules, Visit(INSTAGRAM, section = Section.INSTAGRAM_REELS)))
+        val reels = Visit(INSTAGRAM, section = Section.INSTAGRAM_REELS)
+        assertEquals(Verdict.SectionBlocked(Section.INSTAGRAM_REELS), decide(rules, reels))
         assertEquals(Allowed(null), decide(rules, Visit(INSTAGRAM)))
         assertEquals(Allowed(null), decide(rules, Visit(INSTAGRAM, section = Section.INSTAGRAM_STORIES)))
     }
@@ -126,7 +130,8 @@ class DeciderTest {
 
     @Test
     fun `nothing is blocked while paused`() {
-        val rules = RuleSet(paused = true, sections = setOf(Section.INSTAGRAM_REELS), rules = listOf(limitRule(0, INSTAGRAM)))
+        val sections = setOf(Section.INSTAGRAM_REELS)
+        val rules = RuleSet(paused = true, sections = sections, rules = listOf(limitRule(0, INSTAGRAM)))
         assertEquals(Allowed(null), decide(rules, Visit(INSTAGRAM, section = Section.INSTAGRAM_REELS)))
     }
 

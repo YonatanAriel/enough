@@ -1,5 +1,6 @@
 package enough.app.ui.home
 
+import enough.core.decide.BlockReason
 import enough.core.decide.Decider
 import enough.core.decide.Verdict
 import enough.core.insights.DayReport
@@ -16,7 +17,7 @@ sealed interface RuleStatus {
     val rule: Rule
 
     /** [reopensAt] is null when only changing the rule opens it again. */
-    data class Closed(override val rule: Rule, val reason: Verdict.Reason, val reopensAt: ZonedDateTime?) : RuleStatus
+    data class Closed(override val rule: Rule, val reason: BlockReason, val reopensAt: ZonedDateTime?) : RuleStatus
 
     /**
      * Something of the rule may be used. [tightest] is the app or site with the least time left, and is null when all
