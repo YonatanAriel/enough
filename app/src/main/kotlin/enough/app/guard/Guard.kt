@@ -60,6 +60,7 @@ class Guard(private val service: AccessibilityService) {
         val isAboutWindows = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
             event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED
         if (!isAboutWindows) return
+        trace { "hears ${AccessibilityEvent.eventTypeToString(event.eventType)}" }
         look()
         timer.lookAgainSoon()
     }
@@ -91,6 +92,7 @@ class Guard(private val service: AccessibilityService) {
     }
 
     private fun rest(book: Rulebook) {
+        trace { "rests, because the screen is off or locked" }
         time.switchTo(emptySet())
         eyes.rest()
         reminders.nudge(null, book)

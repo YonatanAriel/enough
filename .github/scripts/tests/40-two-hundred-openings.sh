@@ -11,5 +11,4 @@ shell "for i in \$(seq $OPENINGS); do am start -n $PLAIN/$PLAIN.MainActivity >/d
 sleep 2
 is_in_front "$PLAIN" && fail "the app is open at the end"
 
-log=$(in_front_log)
-python3 "$lib/delays.py" "$PLAIN" "$LONGEST_MS" <<<"$log" || fail "the app stayed open"
+in_front_log | python3 "$lib/delays.py" "$PLAIN" "$LONGEST_MS" || fail "the app stayed open"

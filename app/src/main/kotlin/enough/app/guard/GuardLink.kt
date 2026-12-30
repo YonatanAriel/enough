@@ -38,7 +38,9 @@ object GuardLink {
         return receiver
     }
 
-    private fun message(context: Context, action: String) = Intent(action).setPackage(context.packageName)
+    /** Somebody is waiting for the effect, so Android should deliver this ahead of everyday messages. */
+    private fun message(context: Context, action: String) =
+        Intent(action).setPackage(context.packageName).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
 }
 
 /**

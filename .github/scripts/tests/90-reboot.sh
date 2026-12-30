@@ -10,8 +10,14 @@ shell wm dismiss-keyguard
 wait_until 120 is_bound || fail "the guard didn't start with the phone"
 be_talkative
 open_app "$PLAIN"
-# A phone that just started is busy, so opening the app can take long. What counts is how long it stays.
+# A phone that just started is busy with other things. Blocking may be slow then, but it has to work.
 wait_until 60 cover_is_up || fail "the guard started but doesn't block"
-wait_until 5 not is_in_front "$PLAIN" || fail "the app is still open"
-log=$(in_front_log)
-python3 "$lib/delays.py" "$PLAIN" 5000 <<<"$log" || fail "the app stayed open too long"
+wait_until 10 not is_in_front "$PLAIN" || fail "the app is still open"
+in_front_log | python3 "$lib/delays.py" "$PLAIN" 20000 || fail "the app stayed open too long"
+
+wait_until 180 is_calm || skip "the phone stays busy"
+forget_log
+open_app "$PLAIN"
+wait_until 5 cover_is_up || fail "blocks only right after the start"
+sleep 2
+in_front_log | python3 "$lib/delays.py" "$PLAIN" 1500 || fail "the app stayed open"
