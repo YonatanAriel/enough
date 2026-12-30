@@ -1,0 +1,83 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { chromium, test as base, type BrowserContext, type Page, type Worker } from "@playwright/test";
+import type { Saved } from "../../src/storage/keys";
+import { startWeb, type Web } from "./web";
+
+export interface Browser {
+  context: BrowserContext;
+  id: string;
+  worker: () => Promise<Worker>;
+  save: (values: Partial<Saved>) => Promise<void>;
+  read: <K extends keyof Saved>(key: K) => Promise<Saved[K]>;
+  open: (screen: string) => Promise<Page>;
+  visit: (address: string) => Promise<Page>;
+  restart: () => Promise<Browser>;
+}
+
+export const test = base.extend<{ build: string; web: Web; browser_: Browser }>({
+  build: [".test/allowed", { option: true }],
+  web: async ({}, use) => {
+    const web = await startWeb();
+    await use(web);
+    web.close();
+  },
+  browser_: async ({ web, build }, use) => {
+    const profile = mkdtempSync(join(tmpdir(), "enough-"));
+    const started: Browser[] = [];
+    const start = async (): Promise<Browser> => {
+      const browser = await launch(profile, resolve(build), web, async () => {
+        await started.at(-1)!.context.close();
+        return start();
+      });
+      started.push(browser);
+      return browser;
+    };
+    await use(await start());
+    await started.at(-1)!.context.close();
+  },
+});
+
+async function launch(profile: string, extension: string, web: Web, restart: Browser["restart"]): Promise<Browser> {
+  const context = await chromium.launchPersistentContext(profile, {
+    channel: "chromium",
+    ignoreHTTPSErrors: true,
+    viewport: { width: 1280, height: 800 },
+    args: [
+      `--disable-extensions-except=${extension}`,
+      `--load-extension=${extension}`,
+      `--host-resolver-rules=MAP * 127.0.0.1:${web.port}`,
+      "--ignore-certificate-errors",
+    ],
+  });
+  const worker = async () => context.serviceWorkers().find((one) => one.url().startsWith("chrome-extension:")) ?? context.waitForEvent("serviceworker");
+  const id = new URL((await worker()).url()).host;
+
+  const page = async (address: string) => {
+    const tab = await context.newPage();
+    // A redirect to the block page looks like an aborted visit to the test tool.
+    await tab.goto(address).catch(() => undefined);
+    return tab;
+  };
+  // Values are written from a page of the extension, because its worker may be asleep.
+  const inside = async <T, A>(run: (argument: A) => Promise<T>, argument: A): Promise<T> => {
+    const tab = await context.newPage();
+    await tab.goto(`chrome-extension://${id}/options.html`);
+    const result = await tab.evaluate(run as never, argument as never);
+    await tab.close();
+    return result as T;
+  };
+  return {
+    context,
+    id,
+    worker,
+    restart,
+    save: (values) => inside(async (saved) => void (await chrome.storage.local.set(saved)), values as Record<string, unknown>),
+    read: (key) => inside(async (name) => (await chrome.storage.local.get(name))[name] as never, key as string),
+    open: (screen) => page(`chrome-extension://${id}/${screen}`),
+    visit: page,
+  };
+}
+
+export { expect } from "@playwright/test";
