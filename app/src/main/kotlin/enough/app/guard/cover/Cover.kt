@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager.LayoutParams
@@ -19,13 +18,8 @@ import enough.app.ui.MainActivity
  */
 class Cover(private val service: AccessibilityService) {
     private val handler = Handler(Looper.getMainLooper())
-    private val view: View = LayoutInflater.from(service).inflate(R.layout.cover, null).apply {
-        isFocusableInTouchMode = true
-        setOnKeyListener { _, key, event ->
-            if (key == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) hide()
-            key == KeyEvent.KEYCODE_BACK
-        }
-    }
+    private val view: View =
+        LayoutInflater.from(service).inflate(R.layout.cover, BackKeyFrame(service, onBack = ::hide))
     private val overlay = Overlay(service, view)
     private var coveredApp: String? = null
 
