@@ -23,11 +23,12 @@ data class DayStart(val minute: Int, val change: DayStartChange? = null) {
 
         val oldEnd = Instant.ofEpochSecond(change.todayEndsAt).atZone(now.zone)
         val firstNewStart = regularWindow(oldEnd.minusSeconds(1), minute).end
+        val dayOfChange = regularWindow(oldEnd.minusSeconds(1), change.previousMinute)
         val gapIsShort = Duration.between(oldEnd, firstNewStart) < HALF_DAY
 
         return when {
             now >= firstNewStart -> regularWindow(now, minute)
-            gapIsShort -> regularWindow(oldEnd.minusSeconds(1), change.previousMinute).copy(end = firstNewStart)
+            gapIsShort && now >= dayOfChange.start -> dayOfChange.copy(end = firstNewStart)
             now >= oldEnd -> DayWindow(oldEnd, firstNewStart)
             else -> regularWindow(now, change.previousMinute)
         }

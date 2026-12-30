@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the first frame, so that opening the app at night doesn't flash. -->
+    <color name="ground">#0A2226</color>
+</resources>

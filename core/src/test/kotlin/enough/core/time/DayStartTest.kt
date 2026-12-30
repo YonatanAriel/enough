@@ -65,6 +65,14 @@ class DayStartTest {
     }
 
     @Test
+    fun `days before a change keep their old hours`() {
+        val moved = DayStart(0).movedTo(3 * 60, at("22:00"))
+        val yesterday = moved.windowAt(at("12:00", "2026-12-29"))
+        assertEquals(at("00:00", "2026-12-29"), yesterday.start)
+        assertEquals(at("00:00"), yesterday.end)
+    }
+
+    @Test
     fun `changing back and forth never ends today early`() {
         val now = at("22:59")
         var start = DayStart(0)
