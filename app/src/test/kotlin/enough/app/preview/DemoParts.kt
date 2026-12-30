@@ -1,14 +1,15 @@
 package enough.app.preview
 
 import enough.app.data.AppSettings
+import enough.app.health.Disclosure
 import enough.app.health.GuardHealth
 import enough.app.health.SetupStep
+import enough.app.sync.ConnectResult
+import enough.app.sync.DeleteResult
+import enough.app.sync.ServerStatus
 import enough.app.ui.contract.AboutInfo
 import enough.app.ui.contract.BackupActions
-import enough.app.ui.contract.ConnectResult
 import enough.app.ui.contract.ConnectionActions
-import enough.app.ui.contract.ConnectionState
-import enough.app.ui.contract.DeletedData
 import enough.app.ui.contract.FilePicker
 import enough.app.ui.contract.FoundBackup
 import enough.app.ui.contract.GuardSource
@@ -35,17 +36,18 @@ class DemoParts(
     steps: List<SetupStep> = emptyList(),
     days: List<DayReport>? = demoDays(),
     observations: List<Observation> = emptyList(),
-    connection: ConnectionState = ConnectionState.Off,
+    server: ServerStatus? = null,
 ) : ScreenParts {
     override val rules = DemoRulesActions(rules)
     override val settings = DemoSettings(settings)
     override val guard = object : GuardSource {
-        override val health = MutableStateFlow(health)
+        override val health = MutableStateFlow<GuardHealth?>(health)
     }
     override val setup = object : SetupSource {
-        override val steps = MutableStateFlow(steps)
+        override val steps = MutableStateFlow<List<SetupStep>?>(steps)
         override fun open(step: SetupStep) = Unit
         override fun confirm(step: SetupStep) = Unit
+        override fun agree(disclosure: Disclosure) = Unit
     }
     override val insights = object : InsightsSource {
         override val days = MutableStateFlow(days)
@@ -53,7 +55,7 @@ class DemoParts(
         override val observations = MutableStateFlow(observations)
     }
     override val apps = DemoApps
-    override val connection = DemoConnection(connection)
+    override val connection = DemoConnection(server)
     override val backup = DemoBackup
     override val about = object : AboutInfo {
         override val version = "1.0.7"
@@ -70,38 +72,35 @@ class DemoParts(
 class DemoRulesActions(rules: RuleSet) : RulesActions {
     override val current = MutableStateFlow(rules)
 
-    override fun save(after: RuleSet): SaveResult {
+    override suspend fun save(after: RuleSet): SaveResult {
         if (Strictness.isLooser(current.value, after)) return SaveResult.NEEDS_TEXT
         current.value = after
         return SaveResult.SAVED
     }
 
-    override fun saveTyped(after: RuleSet): SaveResult {
+    override suspend fun saveTyped(after: RuleSet): SaveResult {
         current.value = after
         return SaveResult.SAVED
-    }
-
-    override fun moveDayStart(minute: Int) {
-        current.value = current.value.copy(dayStartMinute = minute)
     }
 }
 
 class DemoSettings(settings: AppSettings) : SettingsActions {
     override val current = MutableStateFlow(settings)
 
-    override fun update(change: (AppSettings) -> AppSettings) {
+    override suspend fun update(change: (AppSettings) -> AppSettings): Boolean {
         current.value = change(current.value)
+        return true
     }
 }
 
-class DemoConnection(state: ConnectionState) : ConnectionActions {
-    override val state: StateFlow<ConnectionState> = MutableStateFlow(state)
+class DemoConnection(server: ServerStatus?) : ConnectionActions {
+    override val status: StateFlow<ServerStatus?> = MutableStateFlow(server)
 
     override suspend fun connect(code: String) = ConnectResult.WRONG_CODE
 
     override suspend fun disconnect() = Unit
 
-    override suspend fun deleteMyData() = DeletedData.ALL
+    override suspend fun deleteMyData() = DeleteResult.DONE
 }
 
 object DemoBackup : BackupActions {

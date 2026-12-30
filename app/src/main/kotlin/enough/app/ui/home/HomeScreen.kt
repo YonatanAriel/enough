@@ -30,7 +30,7 @@ import enough.core.usage.DayUsage
 
 /** Is blocking on, how does the day look, and what is left. */
 @Composable
-fun HomeScreen(rules: RuleSet, health: GuardHealth, today: DayReport?, actions: HomeActions) {
+fun HomeScreen(rules: RuleSet, health: GuardHealth?, today: DayReport?, actions: HomeActions) {
     Page(stringResource(R.string.app_name)) {
         GuardStatus(health, rules.rules.isNotEmpty(), actions.onTurnOn, actions.onSetUp)
         Today(rules, today)

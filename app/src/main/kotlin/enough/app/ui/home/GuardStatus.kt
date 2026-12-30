@@ -22,10 +22,14 @@ import enough.app.ui.theme.palette
 import enough.app.ui.words.detail
 import enough.app.ui.words.title
 
-/** One quiet line while all is well. Anything else is the strongest thing on the screen, with the way to fix it. */
+/**
+ * One quiet line while all is well. Anything else is the strongest thing on the screen, with the way to fix it.
+ * Says nothing until [health] is known, because a wrong alarm is worse than a short wait.
+ */
 @Composable
-fun GuardStatus(health: GuardHealth, hasRules: Boolean, onTurnOn: () -> Unit, onSetUp: () -> Unit) {
+fun GuardStatus(health: GuardHealth?, hasRules: Boolean, onTurnOn: () -> Unit, onSetUp: () -> Unit) {
     when (health) {
+        null -> Unit
         GuardHealth.RUNNING -> if (hasRules) Text(stringResource(health.title), Modifier.pageMargin())
         GuardHealth.PAUSED -> Problem(health, R.string.guard_turn_on, onTurnOn)
         GuardHealth.OFF_BY_OWNER -> Problem(health, R.string.guard_turn_on, onSetUp)
