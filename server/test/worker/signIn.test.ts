@@ -47,6 +47,7 @@ describe("the page", () => {
     const text = await page.text();
     expect(text).toContain('<bdi class="host" dir="ltr">localhost:3118</bdi>');
     expect(text).toContain("This is a program on this computer");
+    expect(text).toContain("Never continue from a link someone sent you");
     expect(text).toContain("“<bdi>Test assistant</bdi>”");
     expect(page.headers.get("Content-Security-Policy")).toMatch(
       /default-src 'none'.*form-action 'self'.*frame-ancestors 'none'/,
@@ -55,7 +56,9 @@ describe("the page", () => {
 
   it("speaks Hebrew, by the browser's language or by choice", async () => {
     const byBrowser = await assistant.openPage({}, { "Accept-Language": "he-IL,he;q=0.9,en;q=0.8" });
-    expect(await byBrowser.text()).toContain('<html lang="he" dir="rtl">');
+    const hebrew = await byBrowser.text();
+    expect(hebrew).toContain('<html lang="he" dir="rtl">');
+    expect(hebrew).toContain("אין להמשיך מקישור שמישהו שלח");
     const byChoice = await assistant.openPage({ ui_locales: "en" }, { "Accept-Language": "he" });
     expect(await byChoice.text()).toContain('<html lang="en" dir="ltr">');
   });

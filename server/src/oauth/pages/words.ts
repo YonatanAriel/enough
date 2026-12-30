@@ -9,6 +9,7 @@ interface Words {
   canRead: string;
   cantChange: string;
   onlyIfYou: string;
+  neverFromLink: string;
   ownerKey: string;
   ownerKeyHint: string;
   allow: string;
@@ -31,6 +32,7 @@ export const WORDS: Record<Language, Words> = {
     canRead: "It can read your time per app and website, unlocks, blocks and rules.",
     cantChange: "It can't change anything or loosen a rule.",
     onlyIfYou: "Continue only if you started this yourself, just now.",
+    neverFromLink: "Never continue from a link someone sent you, and never copy the address afterwards.",
     ownerKey: "Owner key",
     ownerKeyHint: "The key you saved when you set up this server",
     allow: "Allow reading",
@@ -51,6 +53,7 @@ export const WORDS: Record<Language, Words> = {
     canRead: "תינתן גישת קריאה לזמן בכל אפליקציה ואתר, לפתיחות הטלפון, לחסימות ולכללים.",
     cantChange: "אין אפשרות לשנות דבר, גם לא להקל על חסימה.",
     onlyIfYou: "כדאי להמשיך רק אם הבקשה התחילה ממך, ממש עכשיו.",
+    neverFromLink: "אין להמשיך מקישור שמישהו שלח, ואין להעתיק את הכתובת אחר כך.",
     ownerKey: "מפתח הבעלים",
     ownerKeyHint: "המפתח שנשמר בזמן הקמת השרת",
     allow: "אישור קריאה",

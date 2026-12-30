@@ -45,7 +45,7 @@ export function signInPage({
     ${isLoopback(target) ? html`<p class="notice">${words.ownComputer}</p>` : ""}
     ${client.name === "" ? "" : html`<p class="quiet">${beforeName}<bdi>${client.name}</bdi>${afterName}</p>`}
     <p>${words.canRead} ${words.cantChange}</p>
-    <p><strong>${words.onlyIfYou}</strong></p>
+    <p><strong>${words.onlyIfYou}</strong> ${words.neverFromLink}</p>
     <form method="post" action="/oauth/authorize" autocomplete="off">
       ${carried}${hidden("ui_locales", language)}
       <label for="owner-key">${words.ownerKey}</label>
