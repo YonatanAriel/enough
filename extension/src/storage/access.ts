@@ -1,5 +1,5 @@
 import { sectionsById } from "../core/sections";
-import type { RuleSet } from "../core/types";
+import type { Policy, RuleSet } from "../core/types";
 
 /**
  * Access to sites. The extension starts with none and asks for each site when it is added,
@@ -15,7 +15,12 @@ export function sitesOf(...sets: (Pick<RuleSet, "rules" | "sections"> | null | u
   return [...new Set([...present.flatMap((set) => set.rules.flatMap((rule) => rule.sites)), ...sections.map(({ site }) => site)])];
 }
 
-export async function missingAccess(sites: string[]): Promise<string[]> {
+/** Sites that should be blocked or counted now, but that Chrome keeps from us. Rules that are off don't matter yet. */
+export async function missingAccess(policy: Policy): Promise<string[]> {
+  return withoutAccess(sitesOf({ ...policy, rules: policy.rules.filter((rule) => rule.enabled) }));
+}
+
+async function withoutAccess(sites: string[]): Promise<string[]> {
   const allowed = await Promise.all(sites.map((site) => chrome.permissions.contains({ origins: [patternFor(site)] })));
   return sites.filter((_, index) => !allowed[index]);
 }

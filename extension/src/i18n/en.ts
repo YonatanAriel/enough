@@ -126,7 +126,7 @@ export const en: Messages = {
     warnHint: "A small note on the page, for four seconds.",
     privateWindows: "Private windows",
     privateOff: "Blocking doesn't work in private windows. To change that, open this extension's page in Chrome and turn on “Allow in Incognito”.",
-    privateOn: "Blocking also works in private windows.",
+    privateOn: "Blocking also works in private windows. There you see a clean tab or Chrome's own page instead of ours.",
     openChromePage: "Open the Chrome page",
     sees: "What this extension can see",
     seesHint: "Only the sites you added. Chrome keeps every other address from it. The time you spend is saved on this computer for two days and is never sent anywhere.",

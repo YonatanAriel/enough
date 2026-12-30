@@ -3,7 +3,7 @@ import type { Facts } from "../core/decide";
 import { joinPolicy } from "../core/policy";
 import { HOUR, MINUTE } from "../core/time";
 import { forgetBefore } from "../core/usage";
-import { missingAccess, sitesOf } from "../storage/access";
+import { missingAccess } from "../storage/access";
 import type { Counting, Saved } from "../storage/keys";
 import { read, readCounting, save, saveCounting } from "../storage/store";
 import { setHeartbeat, wakeAt } from "./alarms";
@@ -65,7 +65,7 @@ async function standDown(saved: Pick<Saved, "language">): Promise<void> {
 }
 
 async function updateToolbar(front: OpenTab | null, ending: Ending | null, facts: Facts, saved: Pick<Saved, "language">) {
-  const missing = await missingAccess(sitesOf(facts.policy));
+  const missing = await missingAccess(facts.policy);
   const msLeft = ending ? ending.at - facts.now : null;
   await showInToolbar(
     missing.length > 0 ? { state: "needsAccess" } : { state: "on", tabId: front?.id ?? null, msLeft },

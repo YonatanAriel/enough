@@ -1,5 +1,5 @@
 import type { Facts } from "../../core/decide";
-import { askAccess, sitesOf } from "../../storage/access";
+import { askAccess } from "../../storage/access";
 import { useTexts } from "../shared/texts";
 import { useMissingAccess } from "../shared/use-access";
 import { RuleItem } from "./RuleItem";
@@ -12,7 +12,7 @@ interface Props {
 export function RuleList({ facts, onEdit }: Props) {
   const { rules: texts, popup } = useTexts();
   const { rules } = facts.policy;
-  const missing = useMissingAccess(sitesOf(facts.policy));
+  const missing = useMissingAccess(facts.policy);
   return (
     <section>
       <div class="section-head">

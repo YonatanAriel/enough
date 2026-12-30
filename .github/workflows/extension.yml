@@ -3,6 +3,7 @@ name: Chrome extension
 on:
   push:
     paths: ["extension/**", ".github/workflows/extension.yml"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,6 +18,8 @@ defaults:
 
 jobs:
   test:
+    # Test machines are free only for public repositories, so a private one runs this by hand.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

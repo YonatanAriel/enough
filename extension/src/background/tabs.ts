@@ -25,7 +25,7 @@ export async function openTabs(): Promise<OpenTab[]> {
 /** Replaces blocked tabs with the block page. Returns the tabs that stay open. */
 export async function closeBlocked(tabs: OpenTab[], facts: Facts): Promise<OpenTab[]> {
   const blocked = tabs.filter(({ page }) => blockOf(page, facts) !== null);
-  await Promise.all(blocked.map(({ id, address }) => showBlockPage(id, address)));
+  await Promise.all(blocked.map(showBlockPage));
   return tabs.filter((tab) => !blocked.includes(tab));
 }
 
@@ -40,7 +40,9 @@ export async function tabsInUse(tabs: OpenTab[]): Promise<{ front: OpenTab | nul
   return { front, inUse: tabs.filter((tab) => tab === front || tab.tab.audible) };
 }
 
-async function showBlockPage(tabId: number, address: string): Promise<void> {
+async function showBlockPage({ id, address, tab }: OpenTab): Promise<void> {
+  // Chrome never shows an extension's page in a private window, so those get a clean tab.
+  const url = tab.incognito ? "chrome://newtab/" : `${chrome.runtime.getURL("blocked.html")}#${address}`;
   // The tab may have been closed a moment ago; then there is nothing left to do.
-  await chrome.tabs.update(tabId, { url: `${chrome.runtime.getURL("blocked.html")}#${address}` }).catch(() => undefined);
+  await chrome.tabs.update(id, { url }).catch(() => undefined);
 }

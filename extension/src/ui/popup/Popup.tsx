@@ -1,5 +1,4 @@
 import { joinPolicy } from "../../core/policy";
-import { sitesOf } from "../../storage/access";
 import { DayBand } from "../shared/DayBand";
 import { openSettings } from "../shared/links";
 import { LanguageButton, TextsProvider, useTexts } from "../shared/texts";
@@ -13,7 +12,7 @@ export function Popup() {
   const saved = useSaved("on", "language", "laptopRules", "phone", "usage");
   const now = useNow(5_000);
   const policy = saved && joinPolicy(saved.laptopRules, saved.phone?.rules ?? null);
-  const missing = useMissingAccess(policy ? sitesOf(policy) : []);
+  const missing = useMissingAccess(policy);
   if (!saved || !policy) return null;
 
   const facts = { policy, usage: saved.usage, now };
