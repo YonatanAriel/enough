@@ -8,24 +8,24 @@ import java.util.UUID
 class RuleEditor(newId: () -> String = { UUID.randomUUID().toString() }) {
     private val tidy = TidyRules(newId)
 
-    fun edit(present: RuleSet, change: RuleChange, now: ZonedDateTime): EditedRules {
-        val wanted = present.with(change, now)
-        val tidied = wanted.copy(rules = tidy(wanted.rules), updatedAt = present.updatedAt)
+    /** Goes from [present] to [wanted]. The start of the day moves in its own way, so that no time can be won. */
+    fun edit(present: RuleSet, wanted: RuleSet, now: ZonedDateTime): EditedRules {
+        val dayStart = present.dayStartMovedTo(wanted.dayStartMinute, now)
+        val tidied = wanted.copy(
+            updatedAt = present.updatedAt,
+            dayStartMinute = dayStart.minute,
+            dayStartChange = dayStart.change,
+            rules = tidy(wanted.rules),
+        )
         val result = if (tidied == present) present else tidied.copy(updatedAt = now.toInstant().toString())
-        return if (Strictness.isLooser(present, result)) EditedRules.NeedsText(result) else EditedRules.Free(result)
+        val excess = RuleLimits.excessOf(result)
+        return when {
+            // Rules that are too many already can still be changed. Otherwise blocking could never be turned off.
+            excess != null && excess != RuleLimits.excessOf(present) -> EditedRules.TooMuch(excess)
+            Strictness.isLooser(present, result) -> EditedRules.NeedsText(result)
+            else -> EditedRules.Free(result)
+        }
     }
-
-    private fun RuleSet.with(change: RuleChange, now: ZonedDateTime): RuleSet = when (change) {
-        is RuleChange.SaveRule -> withRule(change.rule)
-        is RuleChange.RemoveRule -> withoutRule(change.id)
-        is RuleChange.SwitchSection ->
-            copy(sections = if (change.isBlocked) sections + change.section else sections - change.section)
-        is RuleChange.Pause -> copy(paused = change.isPaused)
-        is RuleChange.MoveDayStart -> startingAt(dayStartMovedTo(change.minute, now))
-        is RuleChange.ReplaceAll -> change.rules.startingAt(dayStartMovedTo(change.rules.dayStartMinute, now))
-    }
-
-    private fun RuleSet.startingAt(start: DayStart) = copy(dayStartMinute = start.minute, dayStartChange = start.change)
 
     /** Without daily limits there is no time to win, so the new start applies at once. */
     private fun RuleSet.dayStartMovedTo(minute: Int, now: ZonedDateTime): DayStart = when {
