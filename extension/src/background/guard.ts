@@ -1,8 +1,8 @@
 import { closesAt, countedSites, nextClockChange, type Ending } from "../core/ahead";
-import type { Facts } from "../core/decide";
+import { ruleSite, type Facts } from "../core/decide";
 import { joinPolicy } from "../core/policy";
 import { HOUR, MINUTE } from "../core/time";
-import { forgetBefore } from "../core/usage";
+import { forgetBefore, oldestUse } from "../core/usage";
 import { missingAccess } from "../storage/access";
 import type { Counting, Saved } from "../storage/keys";
 import { read, readCounting, save, saveCounting } from "../storage/store";
@@ -11,11 +11,13 @@ import { settle } from "./counter";
 import { clearNetRules, updateNetRules } from "./net-rules";
 import { oneAtATime } from "./one-at-a-time";
 import { closeBlocked, openTabs, tabsInUse, type OpenTab } from "./tabs";
+import { siteName } from "../site-name/site-name";
 import { showInToolbar } from "./toolbar";
 import { warn, warningDue } from "./warning";
 
 /** The longest own day is under 36 hours; nothing older is needed. */
 const KEEP_USE_MS = 48 * HOUR;
+const CHECK_CLOSED_MS = 10_000;
 
 /**
  * The heart of the extension. Every event ends up here: it looks at how things are now and makes
@@ -25,13 +27,14 @@ const KEEP_USE_MS = 48 * HOUR;
 export const guard = oneAtATime(async () => {
   const saved = await read("on", "language", "warn", "laptopRules", "phone", "usage");
   const counting = await readCounting();
-  if (!saved.on) return standDown(saved);
-
   const now = Date.now();
+  if (!saved.on) return standDown(saved, now);
+
   const usage = forgetBefore(settle(saved.usage, counting, now), now - KEEP_USE_MS);
   const facts: Facts = { policy: joinPolicy(saved.laptopRules, saved.phone?.rules ?? null), usage, now };
 
-  const open = await closeBlocked(await openTabs(), facts);
+  const tabs = await openTabs();
+  const open = await closeBlocked(tabs, facts);
   const { front, inUse } = await tabsInUse(open);
   const ending = front && closesAt(front.page.host, facts);
   const next: Counting = {
@@ -45,21 +48,24 @@ export const guard = oneAtATime(async () => {
     save({ usage }),
     saveCounting(next),
     setHeartbeat(next.sites.length > 0),
-    wakeAt(nextMoment(inUse, facts), () => void guard()),
+    wakeAt(nextMoment(inUse, facts, open.length < tabs.length), () => void guard()),
     updateToolbar(front, ending, facts, saved),
   ]);
   if (saved.warn && front && ending && warningDue(counting, front.page.host, ending, now)) {
-    await warn(front.id, front.page.host.replace(/^www\./, ""), ending, saved.language);
+    warn(front.id, siteName(ruleSite(front.page.host, facts.policy.rules) ?? front.page.host), ending, saved.language);
   }
 });
 
-/** Off means off: nothing is blocked and nothing is counted. */
-async function standDown(saved: Pick<Saved, "language">): Promise<void> {
+/** Off means off: nothing is blocked and nothing is counted. Only old use is still cleared away. */
+async function standDown(saved: Pick<Saved, "language" | "usage">, now: number): Promise<void> {
+  const usage = forgetBefore(saved.usage, now - KEEP_USE_MS);
+  const oldest = oldestUse(usage);
   await Promise.all([
     clearNetRules(),
     saveCounting(null),
     setHeartbeat(false),
-    wakeAt(null, () => undefined),
+    save({ usage }),
+    wakeAt(oldest === null ? null : oldest + KEEP_USE_MS + MINUTE, () => void guard()),
     showInToolbar({ state: "off" }, saved.language),
   ]);
 }
@@ -74,9 +80,11 @@ async function updateToolbar(front: OpenTab | null, ending: Ending | null, facts
 }
 
 /** The next time to look again: a change by the clock, a site in use that closes, or its warning. */
-function nextMoment(inUse: OpenTab[], facts: Facts): number | null {
+function nextMoment(inUse: OpenTab[], facts: Facts, closedSome: boolean): number | null {
   const endings = inUse.flatMap((tab) => closesAt(tab.page.host, facts)?.at ?? []);
-  const moments = [nextClockChange(facts) ?? 0, ...endings, ...endings.map((end) => end - MINUTE)];
+  // A page can hold on to its tab with "Leave site?", so check that the closed ones are really gone.
+  const checkClosed = closedSome ? facts.now + CHECK_CLOSED_MS : 0;
+  const moments = [checkClosed, nextClockChange(facts) ?? 0, ...endings, ...endings.map((end) => end - MINUTE)];
   const future = moments.filter((moment) => moment > facts.now);
   return future.length > 0 ? Math.min(...future) : null;
 }

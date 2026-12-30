@@ -16,7 +16,8 @@ export interface OpenTab {
 export async function openTabs(): Promise<OpenTab[]> {
   const tabs = await chrome.tabs.query({ discarded: false });
   return tabs.flatMap((tab) => {
-    const address = tab.pendingUrl ?? tab.url;
+    // The page that is on the screen, or the coming one in a tab that shows nothing yet.
+    const address = tab.url || tab.pendingUrl;
     const page = parsePage(address);
     return page && address && tab.id !== undefined ? [{ id: tab.id, address, page, tab }] : [];
   });
@@ -41,6 +42,8 @@ export async function tabsInUse(tabs: OpenTab[]): Promise<{ front: OpenTab | nul
 }
 
 async function showBlockPage({ id, address, tab }: OpenTab): Promise<void> {
+  // Chrome may still be asking "Leave site?". Sending the tab away again would ask twice.
+  if (tab.pendingUrl?.startsWith(chrome.runtime.getURL("blocked.html"))) return;
   // Chrome never shows an extension's page in a private window, so those get a clean tab.
   const url = tab.incognito ? "chrome://newtab/" : `${chrome.runtime.getURL("blocked.html")}#${address}`;
   // The tab may have been closed a moment ago; then there is nothing left to do.

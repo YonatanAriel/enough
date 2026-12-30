@@ -34,7 +34,9 @@ beforeEach(async () => {
   fake.access.add("*://*.instagram.com/*");
   await startWorker();
 });
-afterEach(() => {
+afterEach(async () => {
+  fake.close();
+  await settleDown();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -165,6 +167,31 @@ describe("daily limit", () => {
   });
 });
 
+describe("pages that don't cooperate", () => {
+  it("can't stop the blocking by never answering the warning", async () => {
+    fake.inject = () => new Promise(() => undefined);
+    await save(rules([limit(5)]));
+    const tab = fake.open(SITE);
+    await pass(6);
+    expect(fake.pills).toHaveLength(1);
+    expect(tab.url).toBe(BLOCKED + SITE);
+    await save({ on: false });
+    expect(fake.netRules).toEqual([]);
+  });
+
+  it("are asked to leave once, and again when the owner chose to stay", async () => {
+    await save(rules([limit(5)]));
+    const tab = fake.open(SITE);
+    fake.holding.add(tab.id);
+    await pass(5.5);
+    expect(tab.pendingUrl).toBe(BLOCKED + SITE);
+    delete tab.pendingUrl;
+    fake.holding.clear();
+    await pass(0.5);
+    expect(tab.url).toBe(BLOCKED + SITE);
+  });
+});
+
 describe("ways around", () => {
   beforeEach(() => save(rules([limit(0)])));
 
@@ -236,6 +263,28 @@ describe("the off switch", () => {
   });
 });
 
+it("deletes old use while it is off too", async () => {
+  await save({ on: false, usage: used("2027-01-03 10:00", "instagram.com", 5) });
+  await pass(24 * 60);
+  expect(minutesUsed()).toBe(5);
+  await pass(24 * 60);
+  expect(minutesUsed()).toBe(0);
+});
+
+it("shows in the toolbar when blocking fails", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  await save({ laptopRules: { ...emptyRuleSet(), rules: "broken" } });
+  expect(fake.badge.text).toBe("!");
+});
+
+it("falls back to an ordinary value where a saved one is missing", async () => {
+  fake.local.data.usage = null;
+  await save(rules([limit(0)]));
+  expect(fake.open(SITE).url).toBe(BLOCKED + SITE);
+});
+
+it("keeps saved values away from code inside web pages", () => expect(fake.local.openTo).toBe("TRUSTED_CONTEXTS"));
+
 describe("restart", () => {
   it("still blocks before the extension has even started", async () => {
     await save(rules([limit(0)]));
@@ -298,6 +347,14 @@ describe("the phone's rules", () => {
     await pass(5.1);
     expect(fake.local.data.phone).toMatchObject({ problem: "unreachable", rules: { rules: [{ id: "l" }] } });
     expect(fake.open(SITE).url).toBe(BLOCKED + SITE);
+  });
+
+  it("give back access to a site that the phone dropped", async () => {
+    fake.access.add("https://server.example/*").add("*://*.facebook.com/*");
+    respond(() => Response.json({ ...emptyRuleSet(), rules: [limit(0)] }));
+    await save({ phone: { ...phone, rules: { ...emptyRuleSet(), rules: [{ ...limit(0), sites: ["facebook.com"] }] } }, phoneKey: "k" });
+    await pass(5.1);
+    expect([...fake.access].sort()).toEqual(["*://*.instagram.com/*", "https://server.example/*"]);
   });
 
   it("don't come back when the owner disconnects during a check", async () => {

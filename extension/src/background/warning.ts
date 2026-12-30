@@ -12,11 +12,12 @@ export function warningDue(before: Counting | null, host: string, ending: Ending
   return leftNow > 0 && leftNow <= MINUTE && leftBefore > MINUTE;
 }
 
-export async function warn(tabId: number, site: string, ending: Ending, language: Language): Promise<void> {
+/** Not waited for: a page that never finishes loading would otherwise hold up all the blocking. */
+export function warn(tabId: number, site: string, ending: Ending, language: Language): void {
   const messages = messagesFor(language);
   const text = messages.warning[ending.kind](site);
-  // The page may refuse or may be gone. A missed warning must never stop the blocking.
-  await chrome.scripting
-    .executeScript({ target: { tabId }, func: showPill, args: [text, messages.direction] })
+  // The page may refuse or may be gone; then there is no warning.
+  chrome.scripting
+    .executeScript({ target: { tabId }, injectImmediately: true, func: showPill, args: [text, messages.direction] })
     .catch(() => undefined);
 }
