@@ -1,0 +1,50 @@
+# What the tests ask of the phone. Sourced, not run.
+
+# shellcheck disable=SC2034  # other files use these names
+{
+  APP=enough.app
+  SERVICE=$APP/enough.app.guard.GuardService
+  PLAIN=enough.testing.plain
+  FLOATING=enough.testing.floating
+  REELS=com.instagram.android
+  REELS_CODE=enough.testing.reels
+}
+
+# Reads everything first: a reader that stops early would make adb fail.
+shell() { adb shell "$@" </dev/null | tr -d '\r'; }
+
+wait_for_phone() {
+  adb wait-for-device
+  wait_until 240 phone_has_started || fail "the phone didn't start"
+}
+
+phone_has_started() { [[ $(shell getprop sys.boot_completed) == 1 ]]; }
+
+go_home() { shell input keyevent KEYCODE_HOME; }
+
+open_app() { shell am start -n "$1/$1.MainActivity" "${@:2}" >/dev/null; }
+
+open_reels_app() { shell am start -n "$REELS/$REELS_CODE.MainActivity" >/dev/null; }
+
+open_viewer() { shell am start -n "$REELS/$REELS_CODE.ViewerActivity" --es viewer "$1" >/dev/null; }
+
+# The activity in front, as in "u0 com.example/.MainActivity t12".
+front() {
+  local all
+  all=$(shell dumpsys activity activities)
+  grep -m1 -E 'topResumedActivity|mResumedActivity|ResumedActivity:' <<<"$all" || true
+}
+
+is_in_front() { [[ $(front) == *" $1/"* ]]; }
+
+window_list() { shell dumpsys window windows; }
+
+cover_is_up() { [[ $(window_list) == *" EnoughCover}"* ]]; }
+
+is_floating() {
+  local all
+  all=$(shell dumpsys activity activities)
+  grep -A12 'mode=pinned\|windowingMode=pinned' <<<"$all" | grep "$1/" >/dev/null
+}
+
+android_version() { shell getprop ro.build.version.sdk; }
