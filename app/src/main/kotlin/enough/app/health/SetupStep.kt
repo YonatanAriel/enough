@@ -16,6 +16,8 @@ data class SetupStep(
     val intents: List<Intent>,
     val state: State,
     val isRequired: Boolean,
+    /** What the permission lets the app see and what it keeps. Shown, and agreed to, before the page is opened. */
+    val disclosure: Int? = null,
 ) {
     enum class State {
         DONE,
