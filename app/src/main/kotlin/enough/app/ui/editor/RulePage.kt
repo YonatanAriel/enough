@@ -20,6 +20,7 @@ import enough.app.ui.components.WayBack
 import enough.app.ui.components.pageMargin
 import enough.app.ui.words.durationWords
 import enough.core.rules.DailyLimit
+import enough.core.rules.EditedRules
 import enough.core.rules.Rule
 
 /** Above this text size the footer would leave no room to edit, so it scrolls along instead. */
@@ -31,7 +32,7 @@ internal fun RulePage(
     draft: RuleDraft,
     dayStart: Int,
     suggestedName: String,
-    loosens: Boolean,
+    edited: EditedRules,
     onPickApps: () -> Unit,
     onPickSites: () -> Unit,
     onSave: () -> Unit,
@@ -40,7 +41,7 @@ internal fun RulePage(
 ) {
     val rule = draft.rule
     val change = { new: Rule -> draft.rule = new }
-    val footer = @Composable { EditorFooter(draft, loosens, onSave) }
+    val footer = @Composable { EditorFooter(draft, edited, onSave) }
     val isPinned = LocalDensity.current.fontScale < LARGE_TEXT
 
     Page(
