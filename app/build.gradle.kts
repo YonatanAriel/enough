@@ -50,6 +50,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        // Lets the tests on the computer read the app's texts and layouts.
+        unitTests.isIncludeAndroidResources = true
+    }
+
     androidResources { localeFilters += listOf("en", "iw") }
 }
 
@@ -66,6 +71,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

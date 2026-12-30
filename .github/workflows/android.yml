@@ -24,8 +24,10 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v5
+      - name: Both languages say the same
+        run: python3 .github/scripts/check-texts.py
       - name: Unit tests and APKs
-        run: bash .github/scripts/build.sh :core:test :app:assembleRelease :app:assembleDebug
+        run: bash .github/scripts/build.sh :core:test :app:testDebugUnitTest :app:assembleRelease :app:assembleDebug
       - name: Stand-in apps for the emulator tests
         run: >-
           bash .github/scripts/build.sh -Pstandins
