@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Enough</string>
+    <string name="guard_summary">Closes the apps and sites you chose to limit</string>
+    <string name="guard_description">Enough sees which app or website is open, counts its time and closes it when your own limit is reached. It keeps app names, site names and times on this phone. It never keeps what you type or read.</string>
+
+    <string name="cover_limit_title">That\'s enough %1$s for today</string>
+    <string name="cover_hours_title">%1$s is closed right now</string>
+    <string name="cover_rule_limit">Rule: %1$s, %2$s a day</string>
+    <string name="cover_rule_hours">Rule: %1$s</string>
+    <string name="cover_reopens_today">Opens at %1$s</string>
+    <string name="cover_reopens_tomorrow">Opens tomorrow at %1$s</string>
+    <string name="cover_reopens_later">Opens on %1$s at %2$s</string>
+    <string name="cover_reopens_never">Opens when you change the rule</string>
+    <string name="cover_go_home">Home screen</string>
+    <string name="cover_keep_browsing">Keep browsing</string>
+    <string name="cover_change_rule">Change the rule</string>
+    <string name="section_blocked">%1$s are switched off</string>
+    <string name="section_instagram_reels">Instagram Reels</string>
+    <string name="section_instagram_stories">Instagram Stories</string>
+    <string name="section_facebook_reels">Facebook Reels</string>
+    <string name="section_facebook_stories">Facebook Stories</string>
+    <string name="section_youtube_shorts">YouTube Shorts</string>
+    <string name="warning_one_minute">One more minute of %1$s</string>
+
+    <string name="status_channel">Time left</string>
+    <string name="status_title">Blocking is on</string>
+
+    <plurals name="minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+</resources>

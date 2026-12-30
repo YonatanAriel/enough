@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">די</string>
+    <string name="guard_summary">סוגר אפליקציות ואתרים שבחרת להגביל</string>
+    <string name="guard_description">די רואה איזו אפליקציה או איזה אתר פתוחים, סופר את הזמן וסוגר אותם כשמגיעים למגבלה שהגדרת. שמות האפליקציות, שמות האתרים והזמנים נשמרים בטלפון הזה בלבד. מה שמקלידים או קוראים לא נשמר אף פעם.</string>
+
+    <string name="cover_limit_title">די עם %1$s להיום</string>
+    <string name="cover_hours_title">%1$s בהפסקה עכשיו</string>
+    <string name="cover_rule_limit">הכלל: %1$s, %2$s ביום</string>
+    <string name="cover_rule_hours">הכלל: %1$s</string>
+    <string name="cover_reopens_today">נפתח בשעה %1$s</string>
+    <string name="cover_reopens_tomorrow">נפתח מחר בשעה %1$s</string>
+    <string name="cover_reopens_later">נפתח ב%1$s בשעה %2$s</string>
+    <string name="cover_reopens_never">ייפתח רק אחרי שינוי הכלל</string>
+    <string name="cover_go_home">למסך הבית</string>
+    <string name="cover_keep_browsing">להמשיך לגלוש</string>
+    <string name="cover_change_rule">שינוי הכלל</string>
+    <string name="section_blocked">החסימה של %1$s פעילה</string>
+    <string name="section_instagram_reels">Reels באינסטגרם</string>
+    <string name="section_instagram_stories">סטוריז באינסטגרם</string>
+    <string name="section_facebook_reels">Reels בפייסבוק</string>
+    <string name="section_facebook_stories">סטוריז בפייסבוק</string>
+    <string name="section_youtube_shorts">Shorts ביוטיוב</string>
+    <string name="warning_one_minute">נשארה דקה אחת של %1$s</string>
+
+    <string name="status_channel">הזמן שנשאר</string>
+    <string name="status_title">החסימה פעילה</string>
+
+    <plurals name="minutes">
+        <item quantity="one">דקה אחת</item>
+        <item quantity="two">%1$d דקות</item>
+        <item quantity="other">%1$d דקות</item>
+    </plurals>
+</resources>

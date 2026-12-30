@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#E9EFF0</color>
+    <color name="cover">#0E3A40</color>
+    <color name="cover_text">#F2F7F7</color>
+    <color name="cover_quiet_text">#A9C4C6</color>
+    <color name="marigold">#EDA420</color>
+    <color name="ink">#10262A</color>
+</resources>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cover"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cover"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <TextView
+        android:id="@+id/cover_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:textAlignment="viewStart"
+        android:textColor="@color/cover_text"
+        android:textSize="34sp" />
+
+    <TextView
+        android:id="@+id/cover_reopens"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textAlignment="viewStart"
+        android:textColor="@color/marigold"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/cover_rule"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textAlignment="viewStart"
+        android:textColor="@color/cover_quiet_text"
+        android:textSize="16sp" />
+
+    <Button
+        android:id="@+id/cover_leave"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:background="@drawable/cover_button"
+        android:minHeight="56dp"
+        android:textAllCaps="false"
+        android:textColor="@color/ink"
+        android:textSize="18sp" />
+
+    <Button
+        android:id="@+id/cover_change"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:textAllCaps="false"
+        android:textColor="@color/cover_quiet_text"
+        android:textSize="16sp" />
+</LinearLayout>

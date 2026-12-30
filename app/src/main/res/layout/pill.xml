@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pill"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:accessibilityLiveRegion="polite"
+    android:background="@drawable/pill"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="12dp"
+    android:textColor="@color/cover_text"
+    android:textSize="16sp" />
