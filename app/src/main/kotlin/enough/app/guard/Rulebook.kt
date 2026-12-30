@@ -13,6 +13,7 @@ import enough.core.rules.Visit
 import enough.core.screen.LookInside
 import enough.core.screen.ProtectedApps
 import enough.core.usage.UsageKey
+import enough.core.web.CleanPage
 import enough.core.web.SiteRecord
 
 /** The rules and settings now in force, with everything worked out that doesn't change between two looks. */
@@ -26,6 +27,7 @@ class Rulebook(
     val decider = Decider(rules)
     val lookInside = LookInside(rules, settings.recordSites)
     private val ruleSites = rules.activeRules.flatMap { it.allSites }.toSet()
+    val cleanPage = CleanPage.outside(ruleSites)
 
     /** The names under which the time of [visit] is kept. */
     fun usageKeys(visit: Visit, isPrivate: Boolean): Set<String> =

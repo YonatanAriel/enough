@@ -24,12 +24,12 @@ class Exits(private val service: AccessibilityService) {
     }
 
     /**
-     * Opens an empty search page in the same browser. Leaving by Home instead would bring the blocked page back each
+     * Opens the harmless [page] in a tab of its own. Leaving by Home instead would bring the blocked page back each
      * time the browser is opened, and make the whole browser unusable. The name of this app comes along because
      * browsers reuse the last tab opened under the same name, so clean tabs don't pile up.
      */
-    fun openCleanTab(browser: String) = start(
-        Intent(Intent.ACTION_VIEW, Uri.parse(CLEAN_PAGE))
+    fun openCleanTab(browser: String, page: String) = start(
+        Intent(Intent.ACTION_VIEW, Uri.parse(page))
             .setPackage(browser)
             .putExtra(Browser.EXTRA_APPLICATION_ID, service.packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -56,9 +56,5 @@ class Exits(private val service: AccessibilityService) {
         if (intent != null) service.startActivity(intent) else goHome()
     } catch (_: ActivityNotFoundException) {
         goHome()
-    }
-
-    private companion object {
-        const val CLEAN_PAGE = "https://www.google.com/"
     }
 }
