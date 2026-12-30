@@ -1,0 +1,31 @@
+{
+  "name": "enough-extension",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Chrome extension that blocks your own chosen sites at your own chosen times",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "zip": "node scripts/zip.mjs"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans-hebrew": "^6.0.0",
+    "@fontsource/karantina": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
