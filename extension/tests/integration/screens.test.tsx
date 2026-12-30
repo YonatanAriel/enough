@@ -18,7 +18,7 @@ const withRules = (...rules: Rule[]) => ({ ...emptyRuleSet(), rules });
 /** The stand-in page announces a new "#…" address by the real clock, everything else runs on the pretend one. */
 const realTimeout = setTimeout;
 const soon = async () => {
-  await new Promise((done) => realTimeout(done, 2));
+  await new Promise((done) => realTimeout(done, 25));
   await vi.advanceTimersByTimeAsync(120);
 };
 const show = async (screen: ComponentChild) => {
