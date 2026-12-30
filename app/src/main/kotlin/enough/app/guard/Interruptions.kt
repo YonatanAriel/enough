@@ -14,18 +14,19 @@ import android.os.Looper
  */
 class Interruptions(private val context: Context, private val onChange: () -> Unit) {
     private val audio = context.getSystemService(AudioManager::class.java)
-    private var isSounding = false
+    private var sounding = emptySet<Int>()
 
-    val isInCall: Boolean get() = audio.mode != AudioManager.MODE_NORMAL
+    /** A phone or internet call runs or rings. Apps that ring by themselves only play a sound, without a call mode. */
+    val isCall: Boolean get() = audio.mode != AudioManager.MODE_NORMAL || sounding.any { it in CALLS }
 
     /** Something that must stay visible is going on. */
-    val isActive: Boolean get() = isSounding || isInCall
+    val isActive: Boolean get() = sounding.isNotEmpty() || isCall
 
     private val sounds = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(playing: List<AudioPlaybackConfiguration>) {
-            val sounds = playing.any { it.audioAttributes.usage in URGENT }
-            if (sounds == isSounding) return
-            isSounding = sounds
+            val sounds = playing.urgent()
+            if (sounds == sounding) return
+            sounding = sounds
             safely("sound changed", onChange)
         }
     }
@@ -33,7 +34,7 @@ class Interruptions(private val context: Context, private val onChange: () -> Un
     private var modes: AutoCloseable? = null
 
     fun start() {
-        isSounding = audio.activePlaybackConfigurations.any { it.audioAttributes.usage in URGENT }
+        sounding = audio.activePlaybackConfigurations.urgent()
         audio.registerAudioPlaybackCallback(sounds, Handler(Looper.getMainLooper()))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val listener = AudioManager.OnModeChangedListener { safely("call changed", onChange) }
@@ -48,11 +49,11 @@ class Interruptions(private val context: Context, private val onChange: () -> Un
         modes = null
     }
 
+    private fun List<AudioPlaybackConfiguration>.urgent(): Set<Int> =
+        map { it.audioAttributes.usage }.filterTo(HashSet()) { it in URGENT }
+
     private companion object {
-        val URGENT = setOf(
-            AudioAttributes.USAGE_ALARM,
-            AudioAttributes.USAGE_NOTIFICATION_RINGTONE,
-            AudioAttributes.USAGE_VOICE_COMMUNICATION,
-        )
+        val CALLS = setOf(AudioAttributes.USAGE_NOTIFICATION_RINGTONE, AudioAttributes.USAGE_VOICE_COMMUNICATION)
+        val URGENT = CALLS + AudioAttributes.USAGE_ALARM
     }
 }
