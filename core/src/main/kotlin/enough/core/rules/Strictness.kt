@@ -13,6 +13,9 @@ object Strictness {
         !after.activeSections.containsAll(before.activeSections) ||
             before.activeRules.any { hoursAreLooser(it, before, after) || limitIsLooser(it, after) }
 
+    /** A longer text is chosen freely. A shorter one makes loosening easier, so the present one has to be typed first. */
+    fun isShorterText(before: Int, after: Int): Boolean = after < before
+
     private fun hoursAreLooser(rule: Rule, before: RuleSet, after: RuleSet): Boolean {
         if (rule.blockedHours.isEmpty()) return false
         val visits = rule.apps.map { Visit(it) } + rule.allSites.map { Visit(app = "", host = it) }
