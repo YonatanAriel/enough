@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "enough",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+
+  // One address, no public copies of older versions, and no stored request logs.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "enough",
+      // Replace with the id printed by `npx wrangler d1 create enough`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Once a night: drops history older than 400 days and everything that has expired.
+  "triggers": { "crons": ["23 2 * * *"] },
+
+  "vars": {
+    // Where a finished sign-in may be sent. Programs on your own computer (http://localhost) are always possible.
+    "ALLOWED_REDIRECT_URIS": [
+      "https://claude.ai/api/mcp/auth_callback",
+      "https://claude.com/api/mcp/auth_callback"
+    ]
+  }
+}
