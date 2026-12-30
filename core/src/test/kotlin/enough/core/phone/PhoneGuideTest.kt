@@ -92,7 +92,10 @@ class PhoneGuideTest {
 
     @Test
     fun `Samsung differs from plain Android only where it is known to`() {
-        assertEquals(listOf("Settings", "Accessibility", "Installed apps", "Enough"), english(PhoneSystem.ONE_UI, ACCESSIBILITY))
+        assertEquals(
+            listOf("Settings", "Accessibility", "Installed apps", "Enough"),
+            english(PhoneSystem.ONE_UI, ACCESSIBILITY),
+        )
         assertEquals(english(PhoneSystem.GENERAL, USAGE_ACCESS), english(PhoneSystem.ONE_UI, USAGE_ACCESS))
     }
 

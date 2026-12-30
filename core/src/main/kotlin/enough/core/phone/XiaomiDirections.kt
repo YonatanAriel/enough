@@ -23,7 +23,7 @@ internal class XiaomiDirections(private val system: PhoneSystem, private val app
         PhoneSetting.NOTIFICATIONS -> sure(REPORTED, SettingNames.APP_INFO, SettingNames.NOTIFICATIONS)
         PhoneSetting.AUTOSTART -> autostart()
         PhoneSetting.BATTERY -> battery()
-        PhoneSetting.LOCK_IN_RECENTS -> sure(REPORTED, names.SECURITY, SettingNames.GEAR, names.BOOST_SPEED, names.LOCK_APPS)
+        PhoneSetting.LOCK_IN_RECENTS -> lockInRecents()
         PhoneSetting.PAUSE_IF_UNUSED -> sure(REPORTED, SettingNames.APP_INFO, names.PAUSE)
     }
 
@@ -39,7 +39,8 @@ internal class XiaomiDirections(private val system: PhoneSystem, private val app
         val start = SettingNames.APP_INFO
         val other = when (system) {
             HYPEROS_1, MIUI -> path(REPORTED, start, names.ALLOW_RESTRICTED)
-            HYPEROS_3, HYPEROS_NEWER -> path(REPORTED, start, names.PERMISSIONS, SettingNames.MORE, names.ALLOW_RESTRICTED)
+            HYPEROS_3, HYPEROS_NEWER ->
+                path(REPORTED, start, names.PERMISSIONS, SettingNames.MORE, names.ALLOW_RESTRICTED)
             else -> null
         }
         return sure(REPORTED, start, SettingNames.MORE, names.ALLOW_RESTRICTED).copy(others = listOfNotNull(other))
@@ -62,9 +63,14 @@ internal class XiaomiDirections(private val system: PhoneSystem, private val app
         return inOrder(old, new).copy(searchWord = names.AUTOSTART)
     }
 
+    /** The long way. The short one is the padlock on the app's card. */
+    private fun lockInRecents() =
+        sure(REPORTED, names.SECURITY, SettingNames.GEAR, names.BOOST_SPEED, names.LOCK_APPS)
+
     private fun battery(): Directions = when (system) {
         HYPEROS_1, MIUI -> sure(
-            REPORTED, SettingNames.SETTINGS, names.APPS, names.MANAGE_APPS, app, names.BATTERY_SAVER, names.NO_RESTRICTIONS,
+            REPORTED,
+            SettingNames.SETTINGS, names.APPS, names.MANAGE_APPS, app, names.BATTERY_SAVER, names.NO_RESTRICTIONS,
         )
         HYPEROS_2 -> sure(
             REPORTED, SettingNames.SETTINGS, names.APPS, app, names.BATTERY_OR_SAVER, names.NO_RESTRICTIONS,
