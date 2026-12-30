@@ -17,19 +17,10 @@ class UsageMeter(private val tally: UsageTally) {
     fun countUpTo(now: Moment) {
         since?.let { start ->
             val length = (now.steadyMillis - start.steadyMillis).coerceAtLeast(0)
-            running.forEach { key -> spread(key, start.wallMillis, length) }
+            for (piece in Bucket.split(start.wallMillis, start.wallMillis + length)) {
+                running.forEach { key -> tally.add(piece.bucket, key, piece.millis) }
+            }
         }
         since = now
-    }
-
-    private fun spread(key: String, from: Long, length: Long) {
-        var position = from
-        val end = from + length
-        while (position < end) {
-            val bucket = Bucket.at(position)
-            val pieceEnd = minOf(end, (bucket + 1) * Bucket.MILLIS)
-            tally.add(bucket, key, pieceEnd - position)
-            position = pieceEnd
-        }
     }
 }
