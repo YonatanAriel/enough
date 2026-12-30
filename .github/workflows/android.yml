@@ -12,6 +12,10 @@ on:
       - "!**.md"
       - "server/src/sync/limits.ts"
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Emulator tests to run, as a pattern: 40|90. Empty runs all"
+        default: ""
 
 permissions:
   contents: read
@@ -85,6 +89,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Emulator tests
+        env:
+          ONLY: ${{ inputs.only }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
@@ -92,4 +98,4 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/run-tests.sh apks
+          script: bash .github/scripts/run-tests.sh apks "$ONLY"

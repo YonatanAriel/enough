@@ -32,6 +32,12 @@ go_home() { shell input keyevent KEYCODE_HOME; }
 
 open_app() { shell am start -n "$1/$1.MainActivity" "${@:2}" >/dev/null; }
 
+# Also waits until the app has drawn something, which takes long just after the phone started.
+open_app_and_wait() { shell timeout 60 am start -W -n "$1/$1.MainActivity" >/dev/null; }
+
+# When Android opened something, and when it was drawn.
+openings_log() { adb logcat -d -v epoch -b system -s ActivityTaskManager:I </dev/null; }
+
 open_reels_app() { shell am start -n "$REELS/$REELS_CODE.MainActivity" >/dev/null; }
 
 open_viewer() { shell am start -n "$REELS/$REELS_CODE.ViewerActivity" --es viewer "$1" >/dev/null; }
@@ -43,6 +49,13 @@ front() {
   local all
   all=$(shell dumpsys activity activities)
   grep -m1 -E 'topResumedActivity|mResumedActivity|ResumedActivity:' <<<"$all" || true
+}
+
+# Every activity in use. In a split screen that is one for each half.
+in_use() {
+  local all
+  all=$(shell dumpsys activity activities)
+  grep -E '^ *Resumed: ' <<<"$all" || true
 }
 
 is_in_front() { [[ $(front) == *" $1/"* ]]; }

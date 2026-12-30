@@ -6,7 +6,15 @@ import re
 import sys
 
 package, expected = sys.argv[1], int(sys.argv[2])
-delays, missed, opened_at = [], 0, None
+delays, missed, opened_at, since_opening = [], 0, None, []
+
+
+def note_missed():
+    global missed
+    if opened_at is not None:
+        missed += 1
+        print("    missed:", *since_opening, sep="\n      ")
+
 
 for line in sorted(sys.stdin, key=lambda text: float((re.match(r"\s*(\d+\.\d+)", text) or [0, 0])[1])):
     time = re.match(r"\s*(\d+\.\d+)", line)
@@ -14,12 +22,13 @@ for line in sorted(sys.stdin, key=lambda text: float((re.match(r"\s*(\d+\.\d+)",
         continue
     now = float(time[1])
     if "START u0" in line and f"cmp={package}/" in line:
-        missed += opened_at is not None
-        opened_at = now
+        note_missed()
+        opened_at, since_opening = now, []
     elif "step HOME" in line and opened_at is not None:
         delays.append((now - opened_at) * 1000)
         opened_at = None
-missed += opened_at is not None
+    since_opening.append(line.strip()[:200])
+note_missed()
 
 if delays:
     ordered = sorted(delays)

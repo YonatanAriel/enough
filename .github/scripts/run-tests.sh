@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run-tests.sh APK_FOLDER [NAME]   Runs every test in tests/, or only those whose file name holds NAME.
+# run-tests.sh APK_FOLDER [PATTERN]   Runs every test in tests/, or only those whose name matches, such as "40|90".
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 source "$here/lib/check.sh"
@@ -14,8 +14,9 @@ has_crashed() { adb logcat -d -b crash </dev/null | grep -E "enough\.app" >/dev/
 
 has_caught_failure() { adb logcat -d -b main -s Guard:E </dev/null | grep ' failed' >/dev/null; }
 
-for test in "$here"/tests/*"$only"*.sh; do
+for test in "$here"/tests/*.sh; do
   name=$(basename "$test" .sh)
+  [[ $name =~ $only ]] || continue
   echo "== $name"
   go_home
   (no_rules)
@@ -33,7 +34,8 @@ for test in "$here"/tests/*"$only"*.sh; do
       failed+=("$name")
       echo "::error title=Emulator test failed::$name"
       front
-      guard_log | tail -40
+      guard_log | tail -20
+      openings_log | tail -20
       adb logcat -d -b crash </dev/null | tail -40
       ;;
   esac

@@ -9,5 +9,5 @@ wait_for_phone
 shell wm dismiss-keyguard
 wait_until 120 is_bound || fail "the guard didn't start with the phone"
 sleep 10
-open_app "$PLAIN"
-wait_until 10 cover_is_up || fail "the guard started but doesn't block"
+open_app_and_wait "$PLAIN"
+wait_until 3 cover_is_up || fail "the guard started but doesn't block"
