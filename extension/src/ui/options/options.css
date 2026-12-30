@@ -60,6 +60,11 @@
   min-width: 0;
 }
 
+/* Keeps an English address at the reading side of a Hebrew list. */
+.rule-item-text > * {
+  justify-self: start;
+}
+
 .rule-sites {
   color: var(--quiet);
   font-size: 0.875rem;

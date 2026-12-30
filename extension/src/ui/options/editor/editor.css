@@ -9,6 +9,10 @@
   min-width: 0;
 }
 
+.editor fieldset > .link-button {
+  justify-self: start;
+}
+
 .field-title,
 .editor .field {
   font-weight: 600;

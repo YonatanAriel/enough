@@ -108,8 +108,9 @@ test("blocking works while the extension's worker is stopped", async ({ browser_
   await (await browser.worker()).evaluate(() => void Object.assign(globalThis, { mark: true }));
   const screen = await browser.open("popup.html");
   const tools = await browser.context.newCDPSession(screen);
-  await tools.send("ServiceWorker.enable");
-  await tools.send("ServiceWorker.stopAllWorkers");
+  const { targetInfos } = await tools.send("Target.getTargets");
+  const worker = targetInfos.find(({ type }) => type === "service_worker")!;
+  await tools.send("Target.closeTarget", { targetId: worker.targetId });
   await expect.poll(() => browser.context.serviceWorkers().length).toBe(0);
 
   await expect(await browser.visit("https://instagram.com/after")).toHaveURL(blockPage);

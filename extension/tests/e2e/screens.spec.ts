@@ -48,10 +48,10 @@ for (const language of ["he", "en"] as const) {
       await page.screenshot({ path: shot("blocked-narrow") });
 
       await browser.save({ on: false });
-      await show("popup.html", 360, 260);
+      await show("popup.html", 360, 320);
       await page.screenshot({ path: shot("popup-off") });
       await browser.save({ on: true, laptopRules: emptyRuleSet() });
-      await show("popup.html", 360, 320);
+      await show("popup.html", 360, 400);
       await page.screenshot({ path: shot("popup-empty") });
     });
   }
