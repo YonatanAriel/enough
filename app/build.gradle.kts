@@ -11,7 +11,8 @@ val keystore = providers.environmentVariable("ENOUGH_KEYSTORE").orNull?.let(::fi
 
 android {
     namespace = "enough.app"
-    compileSdk = 37
+    // Compose 1.13 asks for 37.1 or newer.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "enough.app"
