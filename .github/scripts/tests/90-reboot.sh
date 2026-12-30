@@ -20,5 +20,6 @@ wait_until 12 not cover_is_up || fail "the cover doesn't go away"
 forget_log
 open_app "$PLAIN"
 wait_until 5 cover_is_up || fail "blocks only right after the start"
-sleep 2
-in_front_log | python3 "$lib/delays.py" "$PLAIN" 1500 || fail "the app stayed open"
+sleep 3
+# Longer than for an app that ran before: Android calls this one "in front" long before it has drawn anything.
+in_front_log | python3 "$lib/delays.py" "$PLAIN" 3000 || fail "the app stayed open"

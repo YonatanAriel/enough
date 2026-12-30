@@ -16,6 +16,9 @@ on:
       only:
         description: "Emulator tests to run, as a pattern: 40|90. Empty runs all"
         default: ""
+      all-versions:
+        description: "Also on the oldest and the newest Android, as on main"
+        type: boolean
 
 permissions:
   contents: read
@@ -72,7 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: ${{ fromJSON(github.ref == 'refs/heads/main' && '[29, 34, 36]' || '[34]') }}
+        api-level: ${{ fromJSON((github.ref == 'refs/heads/main' || inputs.all-versions) && '[29, 34, 36]' || '[34]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
