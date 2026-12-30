@@ -52,11 +52,11 @@ front() {
   grep -m1 -E 'topResumedActivity|mResumedActivity|ResumedActivity:' <<<"$all" || true
 }
 
-# Every activity in use. In a split screen that is one for each half.
+# The activity in use of every task. In a split screen that is one for each half.
 in_use() {
   local all
   all=$(shell dumpsys activity activities)
-  grep -E '^ *Resumed: ' <<<"$all" || true
+  grep -oE 'ResumedActivity[=:].*' <<<"$all" | sort -u || true
 }
 
 is_in_front() { [[ $(front) == *" $1/"* ]]; }

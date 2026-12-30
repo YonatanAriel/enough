@@ -9,6 +9,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import enough.app.data.UsageDatabase
 import enough.app.widget.HomeWidget
 import enough.app.widget.WidgetLimit
@@ -163,15 +164,30 @@ class GuardTest {
     @Test
     fun `a blocked website opens a clean page and leaves the browser open`() {
         start(RuleSet(rules = listOf(rule(sites = setOf("news.example")))))
-        val chrome = "com.android.chrome"
-        val root = phone.node(chrome)
-        shadowOf(root).addChild(phone.node(chrome, "$chrome:id/url_bar").apply { text = "news.example/today" })
-        phone.show(phone.window(chrome, root = root))
+        phone.show(chromeAt("news.example/today"))
         phone.pass(100)
         val opened = shadowOf(phone.service).nextStartedActivity
-        assertEquals(chrome, opened.`package`)
+        assertEquals("com.android.chrome", opened.`package`)
         assertTrue(phone.pressed.isEmpty())
         assertEquals(listOf("EnoughCover"), phone.overlays())
+    }
+
+    @Test
+    fun `a blocked website that a dialog was hiding is closed when the dialog goes`() {
+        start(RuleSet(rules = listOf(rule(sites = setOf("news.example")))))
+        phone.show(phone.window("com.android.chrome"))
+        phone.pass(2_000)
+        assertTrue(phone.overlays().isEmpty())
+        phone.show(chromeAt("news.example"))
+        phone.pass(500)
+        assertEquals(listOf("EnoughCover"), phone.overlays())
+    }
+
+    private fun chromeAt(address: String): AccessibilityWindowInfo {
+        val chrome = "com.android.chrome"
+        val root = phone.node(chrome)
+        shadowOf(root).addChild(phone.node(chrome, "$chrome:id/url_bar").apply { text = address })
+        return phone.window(chrome, root = root)
     }
 
     @Test

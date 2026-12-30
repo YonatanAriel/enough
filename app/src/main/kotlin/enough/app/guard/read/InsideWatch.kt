@@ -28,6 +28,8 @@ class InsideWatch(private val windows: WindowReader, private val onChange: () ->
 
     fun remember(event: AccessibilityEvent) {
         hints.remember(event)
+        // A dialog over the page has opened or closed. This event names no app, and the app itself may send none.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) followed.forEach { lookIn(it, pauseFor(it)) }
         val app = event.packageName?.toString()?.takeIf { it in followed } ?: return
         val isNewScreen = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         lookIn(app, if (isNewScreen) 0 else pauseFor(app))
@@ -71,8 +73,12 @@ class InsideWatch(private val windows: WindowReader, private val onChange: () ->
         worker.ask("read inside", work = { reader.read(app, window, activity, page) }) { answer ->
             underway -= app
             trace { "reads $app: ${answer ?: "no answer"}" }
-            if (answer != null && app in followed) keep(app, answer, startedAt)
-            if (answer == null && app in awaited) lookIn(app, pauseFor(app))
+            when {
+                app !in followed -> Unit
+                answer != null -> keep(app, answer, startedAt)
+                // A page that stands still sends no events, so nothing else would ever ask again.
+                else -> lookIn(app, if (app in awaited) pauseFor(app) else NO_ANSWER_MILLIS)
+            }
         }
     }
 
@@ -84,4 +90,8 @@ class InsideWatch(private val windows: WindowReader, private val onChange: () ->
 
     /** Web pages change all the time while they load, and a new address is worth waiting a moment for. */
     private fun pauseFor(app: String) = if (Browsers.isBrowser(app)) 250L else 120L
+
+    private companion object {
+        const val NO_ANSWER_MILLIS = 1_000L
+    }
 }
