@@ -63,6 +63,13 @@ is_in_front() { [[ $(front) == *" $1/"* ]]; }
 
 window_list() { shell dumpsys window windows; }
 
+# Everything that can be read on the screen. Android stops the guard for a moment for this, so only use it at the end.
+on_screen() {
+  shell uiautomator dump /data/local/tmp/screen.xml >/dev/null 2>&1
+  shell cat /data/local/tmp/screen.xml | grep -oE '(text|content-desc|resource-id|package)="[^"]+"' | sort | uniq -c | head -60
+  window_list | grep -E '^ *Window #' | head -20
+}
+
 cover_is_up() { [[ $(window_list) == *" EnoughCover}"* ]]; }
 
 is_floating() {

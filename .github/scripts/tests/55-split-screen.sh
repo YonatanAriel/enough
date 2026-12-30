@@ -22,7 +22,7 @@ sleep 2
 open_reels_app
 sleep 2
 split moveToSideStage "$(task_of "$PLAIN")" 0
-wait_until 5 both_in_use || skip "split screen didn't start"
+wait_until 5 both_in_use || skip "split screen didn't start: $(in_use)"
 
 load_rules "$(rules "$(limit "$PLAIN" 0)")"
 wait_until 5 cover_is_up || fail "the blocked half stays open"

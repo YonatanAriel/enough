@@ -3,6 +3,7 @@ package enough.app.guard.read
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import enough.app.guard.Worker
+import enough.app.guard.trace
 import enough.core.web.Browsers
 
 /**
@@ -69,6 +70,7 @@ class InsideWatch(private val windows: WindowReader, private val onChange: () ->
         val page = hints.pageIn(window.id)
         worker.ask("read inside", work = { reader.read(app, window, activity, page) }) { answer ->
             underway -= app
+            trace { "reads $app: ${answer ?: "no answer"}" }
             if (answer != null && app in followed) keep(app, answer, startedAt)
             if (answer == null && app in awaited) lookIn(app, pauseFor(app))
         }
