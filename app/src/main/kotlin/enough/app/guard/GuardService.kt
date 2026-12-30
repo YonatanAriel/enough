@@ -3,6 +3,7 @@ package enough.app.guard
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
+import enough.app.health.HealthWatch
 
 /** The door through which Android tells us what is on the screen. All the work is in [Guard]. */
 class GuardService : AccessibilityService() {
@@ -11,6 +12,7 @@ class GuardService : AccessibilityService() {
     override fun onServiceConnected() {
         guard?.stop()
         guard = Guard(this).also(Guard::start)
+        HealthWatch.guardConnected(this)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -21,6 +23,7 @@ class GuardService : AccessibilityService() {
 
     /** Android says goodbye only when the owner switches the service off. A killed service hears nothing. */
     override fun onUnbind(intent: Intent?): Boolean {
+        HealthWatch.guardSwitchedOff(this)
         guard?.stop()
         guard = null
         return false
