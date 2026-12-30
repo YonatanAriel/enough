@@ -6,8 +6,8 @@ import enough.core.rules.Visit
 import enough.core.usage.DayUsage
 import java.time.ZonedDateTime
 
-/** The daily limit with the least time left that hasn't run out yet. */
-data class ClosestLimit(val rule: Rule, val secondsLeft: Long) {
+/** The daily limit with the least time left that hasn't run out yet. While it [isRunning], that time gets shorter. */
+data class ClosestLimit(val rule: Rule, val secondsLeft: Long, val isRunning: Boolean) {
 
     /** Rounded up, so that "1 minute" stays until the last second. */
     val minutesLeft: Int get() = ((secondsLeft + 59) / 60).toInt()
@@ -18,10 +18,9 @@ data class ClosestLimit(val rule: Rule, val secondsLeft: Long) {
             val weekday = rules.dayStart.windowAt(now).weekday
             val open = rules.activeRules.flatMap { rule ->
                 val allowed = (rule.limit ?: return@flatMap emptyList()).minutesOn(weekday) * 60L
-                rule.budgets.map { it to ClosestLimit(rule, allowed - it.usedSeconds(usage)) }
-            }.filter { (_, limit) -> limit.secondsLeft > 0 }
-            val inUse = open.filter { (budget, _) -> visits.any(budget::covers) }
-            return inUse.ifEmpty { open }.map { it.second }.minByOrNull(ClosestLimit::secondsLeft)
+                rule.budgets.map { ClosestLimit(rule, allowed - it.usedSeconds(usage), visits.any(it::covers)) }
+            }.filter { it.secondsLeft > 0 }
+            return open.filter { it.isRunning }.ifEmpty { open }.minByOrNull(ClosestLimit::secondsLeft)
         }
     }
 }

@@ -31,8 +31,11 @@ class ClosestLimitTest {
     }
 
     @Test
-    fun `the app in use comes before a closer limit elsewhere`() =
+    fun `the app in use comes before a closer limit elsewhere`() {
         assertEquals(30, find(CHROME to 55 * 60L, front = INSTAGRAM)?.minutesLeft)
+        assertEquals(true, find(front = INSTAGRAM)?.isRunning)
+        assertEquals(false, find()?.isRunning)
+    }
 
     @Test
     fun `limits that ran out are over`() {

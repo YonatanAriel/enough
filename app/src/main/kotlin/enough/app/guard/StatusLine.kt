@@ -27,6 +27,6 @@ class StatusLine(private val service: Service) {
     fun update(limit: ClosestLimit?, text: CoverText): Long? {
         if (!isWanted) return null
         notification.show(limit?.let(text::timeLeft) ?: blockingIsOn)
-        return limit?.let { (it.secondsLeft - 1) % 60 * 1000 + 1000 }
+        return limit?.takeIf { it.isRunning }?.let { (it.secondsLeft - 1) % 60 * 1000 + 1000 }
     }
 }
