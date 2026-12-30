@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared words -->
+    <string name="back">חזרה</string>
+    <string name="cancel">ביטול</string>
+    <string name="done">סיום</string>
+    <string name="today">היום</string>
+    <string name="tomorrow">מחר</string>
+    <string name="on_day">ביום %1$s</string>
+    <string name="moment">%1$s בשעה %2$s</string>
+    <string name="list_pair">%1$s ו־%2$s</string>
+    <string name="saved">נשמר</string>
+    <string name="not_saved">השמירה לא הצליחה. כדאי לפנות מקום בטלפון ולנסות שוב.</string>
+
+    <!-- Places -->
+    <string name="place_home">בית</string>
+    <string name="place_rules">כללים</string>
+    <string name="place_insights">תובנות</string>
+    <string name="place_settings">הגדרות</string>
+
+    <!-- Is blocking on -->
+    <string name="guard_running">החסימה פעילה</string>
+    <string name="guard_running_detail">הכללים עובדים, גם בלי חיבור לאינטרנט.</string>
+    <string name="guard_paused">החסימה כבויה</string>
+    <string name="guard_paused_detail">שום דבר לא נסגר עד להפעלה מחדש.</string>
+    <string name="guard_off">החסימה כבויה בהגדרות הטלפון</string>
+    <string name="guard_off_detail">היא נשארת כבויה עד להפעלה שם.</string>
+    <string name="guard_not_set_up">החסימה עוד לא מוגדרת</string>
+    <string name="guard_not_set_up_detail">כמה הרשאות בהגדרות הטלפון, אחת בכל פעם.</string>
+    <string name="guard_stopped">החסימה הפסיקה לעבוד</string>
+    <string name="guard_stopped_detail">הטלפון סגר אותה, ולכן שום דבר לא מוגבל כרגע.</string>
+    <string name="guard_turn_on">הפעלת החסימה</string>
+    <string name="guard_set_up">להתחיל בהגדרה</string>
+    <string name="guard_fix">לתיקון</string>
+
+    <!-- Home -->
+    <string name="used_today">%1$s בטלפון היום</string>
+    <string name="left_hours">שעות נשארו</string>
+    <string name="left_of">ל־%1$s</string>
+    <string name="left_of_total">מתוך %1$s</string>
+    <string name="closed_by_limit">הזמן להיום נגמר</string>
+    <string name="closed_by_hours">סגור בשעות האלה</string>
+    <string name="opens_day">נפתח %1$s</string>
+    <string name="closed_until_changed">סגור עד לשינוי הכלל</string>
+    <string name="closes_day">נסגר %1$s</string>
+    <string name="closes_moment">נסגר %1$s</string>
+    <string name="open_rule">פתיחת הכלל</string>
+    <string name="add_rule">כלל חדש</string>
+    <string name="first_rule_title">כמה זה מספיק?</string>
+    <string name="first_rule_detail">בוחרים אפליקציה או אתר, ואז כמה זמן ביום או באילו שעות הם נסגרים. עד אז שום דבר לא מוגבל.</string>
+    <string name="first_rule_button">יצירת הכלל הראשון</string>
+
+    <!-- The day line in words -->
+    <string name="day_words_used">שימוש: %1$s.</string>
+    <string name="day_words_closed">סגור מ־%1$s עד %2$s.</string>
+    <string name="day_words_now">השעה עכשיו %1$s.</string>
+
+    <!-- Rules -->
+    <string name="rules_empty">עוד אין כללים, ולכן שום דבר לא מוגבל.</string>
+    <string name="rule_is_off">כבוי</string>
+    <string name="sections_title">חלקים מתוך אפליקציות</string>
+    <string name="sections_detail">כאן נסגר רק חלק אחד. האפליקציה עצמה ממשיכה לעבוד.</string>
+    <string name="section_instagram_reels_detail">סרטון Reel יחיד שנשלח בצ\'אט עדיין נפתח.</string>
+    <string name="section_instagram_stories_detail">פוסטים והודעות נשארים פתוחים.</string>
+    <string name="section_facebook_reels_detail">הפיד, הקבוצות וההודעות נשארים פתוחים.</string>
+    <string name="section_facebook_stories_detail">הפיד, הקבוצות וההודעות נשארים פתוחים.</string>
+    <string name="section_youtube_shorts_detail">סרטונים רגילים נשארים פתוחים.</string>
+
+    <!-- A rule in words -->
+    <string name="sentence">%1$s: %2$s</string>
+    <string name="sentence_limit">עד %1$s ביום.</string>
+    <string name="sentence_limit_none">סגור כל היום.</string>
+    <string name="sentence_limit_shared">עד %1$s ביום, ביחד.</string>
+    <string name="sentence_limit_each">עד %1$s ביום לכל אחד.</string>
+    <string name="sentence_exceptions">ביום %1$s.</string>
+    <string name="sentence_exception">%1$s %2$s</string>
+    <string name="sentence_closed">סגור %1$s.</string>
+    <string name="sentence_starts_closed">סגור %1$s.</string>
+    <string name="hours_all_day">כל היום, %1$s</string>
+    <string name="hours_from_until">מ־%1$s עד %2$s, %3$s</string>
+    <string name="every_day">בכל יום</string>
+    <string name="days_from_until">%1$s עד %2$s</string>
+
+    <!-- Rule editor -->
+    <string name="new_rule">כלל חדש</string>
+    <string name="edit_rule">שינוי הכלל</string>
+    <string name="close_without_saving">סגירה בלי שמירה</string>
+    <string name="targets_title">מה להגביל</string>
+    <string name="add_apps">אפליקציות</string>
+    <string name="add_sites">אתרים</string>
+    <string name="remove_target">הסרת %1$s</string>
+    <string name="include_sites">לכלול גם את האתר</string>
+    <string name="limit_title">מגבלה יומית</string>
+    <string name="per_day_hours">שעות ביום</string>
+    <string name="less_time">פחות זמן</string>
+    <string name="more_time">יותר זמן</string>
+    <string name="type_exact_time">הקלדת זמן מדויק</string>
+    <string name="duration_title">כמה זמן ביום?</string>
+    <string name="hours_field">שעות</string>
+    <string name="minutes_field">דקות</string>
+    <string name="set_time">אישור</string>
+    <string name="quarter_hours_only">ברבעי שעה, למשל 04:15.</string>
+    <string name="different_days">אחרת בחלק מהימים</string>
+    <string name="shared_title">זמן אחד לכולם</string>
+    <string name="shared_detail">%1$s בסך הכול</string>
+    <string name="separate_title">זמן נפרד לכל אחד</string>
+    <string name="separate_detail">%1$s לכל אחד</string>
+    <string name="hours_title">שעות חסימה</string>
+    <string name="hours_detail">סגור בשעות האלה, גם אם עוד נשאר זמן.</string>
+    <string name="closes_at">נסגר</string>
+    <string name="opens_at">נפתח</string>
+    <string name="earlier">%1$s: מוקדם יותר</string>
+    <string name="later">%1$s: מאוחר יותר</string>
+    <string name="remove_hours">הסרת השעות האלה</string>
+    <string name="preset_night">לילה</string>
+    <string name="preset_morning">בוקר</string>
+    <string name="preset_work">יום עבודה</string>
+    <string name="preset_all_day">כל היום</string>
+    <string name="name_title">שם</string>
+    <string name="rule_enabled">הכלל פעיל</string>
+    <string name="delete_rule">מחיקת הכלל</string>
+    <string name="save_rule">שמירה</string>
+    <string name="loosens">השינוי מאפשר יותר מקודם, ולכן קודם מקלידים טקסט.</string>
+    <string name="continue_to_typing">המשך להקלדה</string>
+    <string name="missing_targets">צריך לבחור אפליקציה או אתר.</string>
+    <string name="missing_limit">צריך לבחור מגבלה יומית, שעות חסימה או שתיהן.</string>
+    <string name="missing_days">צריך לבחור לפחות יום אחד לשעות החסימה.</string>
+    <string name="unsaved_title">לצאת בלי לשמור?</string>
+    <string name="unsaved_detail">השינויים בכלל הזה יימחקו.</string>
+    <string name="unsaved_stay">להמשיך לערוך</string>
+    <string name="unsaved_leave">לצאת</string>
+
+    <!-- Picking apps and websites -->
+    <string name="pick_apps_title">אילו אפליקציות?</string>
+    <string name="search_app">חיפוש אפליקציה</string>
+    <string name="clear_search">ניקוי החיפוש</string>
+    <string name="no_app_found">אין אפליקציה בשם הזה.</string>
+    <string name="usually_a_day">בערך %1$s ביום</string>
+    <string name="pick_sites_title">אילו אתרים?</string>
+    <string name="site_address">כתובת האתר</string>
+    <string name="site_hint">האתר כולו מוגבל, על כל הדפים שלו.</string>
+    <string name="site_wrong">זו לא כתובת של אתר. כתובת נראית כמו example.com.</string>
+    <string name="add_site">הוספת האתר</string>
+    <string name="sites_used_lately">בשימוש לאחרונה</string>
+
+    <!-- Typing before a change -->
+    <string name="typing_title">הקלדה לפני שינוי</string>
+    <string name="typing_detail">מקלידים את האותיות שלמטה. השינוי חל מיד אחרי האות האחרונה.</string>
+    <string name="typing_field">קבוצה %1$d מתוך %2$d: %3$s. האות הבאה: %4$s</string>
+    <string name="typing_progress">%1$d מתוך %2$d אותיות</string>
+    <string name="wrong_letter">הוקלדה %1$s. האות הבאה תחליף אותה: %2$s</string>
+    <string name="keep_as_it_is">להשאיר כמו שזה</string>
+    <string name="change_before">עכשיו: %1$s</string>
+    <string name="change_after">אחרי השינוי: %1$s</string>
+    <string name="change_turn_off">כיבוי החסימה</string>
+    <string name="change_turn_off_after">שום דבר לא נסגר עד להפעלה מחדש.</string>
+    <string name="change_replace_all">החלפת הכללים וההגדרות באלה שבקובץ</string>
+    <string name="change_open_section">פתיחה מחדש: %1$s</string>
+    <string name="change_delete">מחיקת הכלל %1$s</string>
+    <string name="change_switch_off">כיבוי הכלל %1$s</string>
+    <string name="change_raise">הגדלת %1$s מ־%2$s ל־%3$s ביום</string>
+    <string name="change_edit">שינוי הכלל %1$s</string>
+    <string name="change_text_length">קיצור הטקסט להקלדה</string>
+
+    <!-- Insights -->
+    <string name="insights_empty">התמונה מתמלאת תוך כדי שימוש בטלפון. מחר כבר יהיה מה לראות.</string>
+    <string name="today_title">היום</string>
+    <string name="today_so_far">היום, עד עכשיו</string>
+    <string name="weeks_title">השבוע מול השבוע שעבר</string>
+    <string name="this_week">השבוע עד עכשיו: %1$s</string>
+    <string name="last_week">בשבוע שעבר, עד אותו יום ושעה: %1$s</string>
+    <string name="days_title">שבועיים</string>
+    <string name="day_and_time">%1$s: %2$s</string>
+    <string name="hours_chart_title">שעות היום</string>
+    <string name="busiest_hour">השעה העמוסה ביותר: %1$s</string>
+    <string name="apps_title">אפליקציות, ביום ממוצע</string>
+    <string name="sites_title">אתרים, ביום ממוצע</string>
+    <string name="saw_less">השבוע היה %1$d%% פחות זמן בטלפון מאשר בשבוע שעבר.</string>
+    <string name="saw_more">השבוע היה %1$d%% יותר זמן בטלפון מאשר בשבוע שעבר.</string>
+    <string name="saw_busiest_hour">רוב הזמן עובר בין %1$s ל־%2$s.</string>
+    <string name="saw_mostly_one_app">%1$d%% מהזמן הולכים ל־%2$s.</string>
+    <string name="saw_no_limit">%1$s: בערך %2$s ביום, בלי מגבלה.</string>
+    <string name="limit_this_app">הגבלת %1$s</string>
+
+    <!-- Settings -->
+    <string name="day_start_title">יום חדש מתחיל ב־%1$s</string>
+    <string name="day_start_detail">אז המגבלות היומיות מתחילות מחדש.</string>
+    <string name="day_start_question">מתי מתחיל יום חדש?</string>
+    <string name="text_length_title">הטקסט להקלדה</string>
+    <string name="text_length_detail">מקלידים אותו לפני שכלל מאפשר יותר. להאריך אפשר תמיד, ולקצר רק אחרי הקלדה.</string>
+    <string name="messages_title">הודעות</string>
+    <string name="warn_title">אזהרה דקה לפני הסגירה</string>
+    <string name="status_setting">הצגת הזמן שנשאר בהתראות</string>
+    <string name="alert_title">התראה כשהחסימה מפסיקה לעבוד</string>
+    <string name="quiet_night_title">בשקט בלילה</string>
+    <string name="quiet_night_detail">ההתראה עדיין מופיעה, בלי צליל.</string>
+    <string name="weekly_title">סיכום שבועי</string>
+    <string name="nudge_title">תזכורת אחרי זמן רצוף</string>
+    <string name="nudge_detail">הודעה קצרה אחרי זמן כזה באפליקציה אחת.</string>
+    <string name="language_title">שפה</string>
+    <string name="data_title">נתונים</string>
+    <string name="record_sites_title">הצגת אתרים בתובנות</string>
+    <string name="record_sites_detail">נשמר רק שם האתר, בטלפון הזה.</string>
+    <string name="export_rules">שמירת גיבוי לקובץ</string>
+    <string name="export_rules_detail">הכללים, ההגדרות וההיסטוריה, לטלפון חדש או לשחזור.</string>
+    <string name="import_rules">טעינת גיבוי מקובץ</string>
+    <string name="exported">הגיבוי נשמר</string>
+    <string name="export_failed">לא הצלחנו לכתוב את הקובץ. אפשר לנסות תיקייה אחרת.</string>
+    <string name="import_unreadable">הקובץ הזה הוא לא גיבוי שאפשר לקרוא. שום דבר לא השתנה.</string>
+    <string name="blocking_title">החסימה</string>
+    <string name="turn_off">כיבוי החסימה</string>
+    <string name="turn_off_detail">אחרי הקלדת הטקסט. תמיד אפשר לכבות גם בהגדרות הטלפון.</string>
+    <string name="about_title">אודות</string>
+    <string name="about_text">אפליקציה חינמית שסוגרת את מה שבחרת להגביל. בלי פרסומות, בלי חשבון ובלי מעקב, והקוד שלה פתוח.</string>
+    <string name="version">גרסה %1$s</string>
+    <string name="licences_title">נבנה בעזרת</string>
+
+    <!-- Setup and health -->
+    <string name="health_title">מצב החסימה</string>
+    <string name="health_link">האם היא עובדת, ומה הטלפון מאשר</string>
+    <string name="health_steps_title">מה הטלפון צריך לאשר</string>
+    <string name="step_done">מאושר</string>
+    <string name="step_missing">חסר</string>
+    <string name="step_unknown">הטלפון לא מדווח</string>
+    <string name="setup_title">הגדרה</string>
+    <string name="setup_progress">שלב %1$d מתוך %2$d</string>
+    <string name="open_phone_settings">פתיחת הגדרות הטלפון</string>
+    <string name="phone_does_not_say">הטלפון לא מדווח לאפליקציות אם זה פועל, ולכן הסימון כאן ידני.</string>
+    <string name="i_did_it">זה פועל</string>
+    <string name="cannot_find_it">לא מוצאים את זה?</string>
+    <string name="not_now">אחר כך</string>
+    <string name="other_places_title">אולי זה כאן</string>
+    <string name="search_the_settings">או לחפש בהגדרות הטלפון: %1$s</string>
+    <string name="names_may_differ">בטלפון הזה השמות יכולים להיות קצת אחרים.</string>
+    <string name="disclosure_title">מה ההרשאה הזו רואה</string>
+    <string name="disclosure_agree">מקובל, להמשיך</string>
+    <string name="path_words">בהגדרות הטלפון: %1$s</string>
+    <string name="setup_done">הכול מוכן</string>
+    <string name="setup_done_detail">החסימה עובדת מעכשיו, גם אחרי הפעלה מחדש של הטלפון.</string>
+    <string name="setup_incomplete">עוד חסר משהו</string>
+    <string name="setup_incomplete_detail">ייתכן שהחסימה לא תעבוד עד שיאושר השאר. אפשר להמשיך בכל זמן.</string>
+    <string name="back_to_home">לדף הבית</string>
+
+    <!-- The owner's own server -->
+    <string name="connection_title">השרת הפרטי</string>
+    <string name="connection_link">בשביל המחשב הנייד, וכדי לשאול שאלות על הזמן</string>
+    <string name="connection_off">כבוי. האפליקציה עובדת במלואה גם בלעדיו. שרת פרטי מעביר את הכללים למחשב הנייד ומאפשר לשאול שאלות על הזמן.</string>
+    <string name="connection_code">קוד חיבור</string>
+    <string name="connection_code_hint">השרת מציג אותו בסוף ההתקנה שלו.</string>
+    <string name="connect">חיבור</string>
+    <string name="connecting">מתחבר</string>
+    <string name="connect_wrong_code">הקוד לא נכון. צריך להעתיק את כולו ולהדביק שוב.</string>
+    <string name="connect_not_saved">הטלפון לא הצליח לשמור את הקוד. כדאי לפנות מקום ולנסות שוב.</string>
+    <string name="connect_unreachable">השרת לא עונה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</string>
+    <string name="connected_to">מחובר אל %1$s</string>
+    <string name="last_sent">נשלח לאחרונה %1$s</string>
+    <string name="never_sent">עוד לא נשלח כלום</string>
+    <string name="problem_unreachable">השרת לא עונה. השליחה תמשיך לבד כשהוא יחזור.</string>
+    <string name="problem_refused">השרת כבר לא מקבל את הקוד הזה. צריך לנתק ולחבר עם קוד חדש.</string>
+    <string name="problem_full">המכסה החינמית של השרת נגמרה להיום. השליחה תמשיך מחר.</string>
+    <string name="disconnect">ניתוק</string>
+    <string name="sent_title">מה נשלח</string>
+    <string name="sent_yes">הכללים, וכמה זמן כל אפליקציה וכל אתר היו פתוחים, ברבעי שעה.</string>
+    <string name="sent_no">אף פעם לא: כתובות מלאות, מה שמקלידים או מה שקוראים.</string>
+    <string name="delete_data">מחיקת ההיסטוריה</string>
+    <string name="delete_data_question">למחוק את כל ההיסטוריה?</string>
+    <string name="delete_data_here">כל הזמנים שנרשמו בטלפון יימחקו. הכללים יישארו, וגם היום הנוכחי אם יש מגבלה יומית. אי אפשר לבטל את זה.</string>
+    <string name="delete_data_everywhere">כל הזמנים שנרשמו בטלפון ובשרת יימחקו. הכללים יישארו, וגם היום הנוכחי אם יש מגבלה יומית. אי אפשר לבטל את זה.</string>
+    <string name="delete_data_done">ההיסטוריה נמחקה</string>
+    <string name="delete_data_phone_only">נמחק מהטלפון. השרת לא ענה, והבקשה תישלח אליו שוב לבד.</string>
+
+    <!-- Counted things -->
+    <plurals name="hours">
+        <item quantity="one">שעה</item>
+        <item quantity="two">שעתיים</item>
+        <item quantity="other">%1$d שעות</item>
+    </plurals>
+    <plurals name="and_minutes">
+        <item quantity="one">\u0020ודקה</item>
+        <item quantity="two">\u0020ו־%1$d דקות</item>
+        <item quantity="other">\u0020ו־%1$d דקות</item>
+    </plurals>
+    <plurals name="left_minutes">
+        <item quantity="one">דקה נשארה</item>
+        <item quantity="two">דקות נשארו</item>
+        <item quantity="other">דקות נשארו</item>
+    </plurals>
+    <plurals name="per_day_minutes">
+        <item quantity="one">דקה ביום</item>
+        <item quantity="two">דקות ביום</item>
+        <item quantity="other">דקות ביום</item>
+    </plurals>
+    <plurals name="list_and_more">
+        <item quantity="one">%1$s ועוד אחד</item>
+        <item quantity="two">%1$s ועוד %2$d</item>
+        <item quantity="other">%1$s ועוד %2$d</item>
+    </plurals>
+    <plurals name="used_up">
+        <item quantity="one">נגמר להיום: %1$s</item>
+        <item quantity="two">נגמרו להיום: %1$s</item>
+        <item quantity="other">נגמרו להיום: %1$s</item>
+    </plurals>
+    <plurals name="done_with">
+        <item quantity="one">סיום, אפליקציה אחת</item>
+        <item quantity="two">סיום, %1$d אפליקציות</item>
+        <item quantity="other">סיום, %1$d אפליקציות</item>
+    </plurals>
+    <plurals name="letters">
+        <item quantity="one">אות אחת</item>
+        <item quantity="two">%1$d אותיות</item>
+        <item quantity="other">%1$d אותיות</item>
+    </plurals>
+    <plurals name="unlocks">
+        <item quantity="one">נפתח מנעילה פעם אחת</item>
+        <item quantity="two">נפתח מנעילה פעמיים</item>
+        <item quantity="other">נפתח מנעילה %1$d פעמים</item>
+    </plurals>
+    <plurals name="blocks">
+        <item quantity="one">הכללים סגרו משהו פעם אחת</item>
+        <item quantity="two">הכללים סגרו משהו פעמיים</item>
+        <item quantity="other">הכללים סגרו משהו %1$d פעמים</item>
+    </plurals>
+    <plurals name="saw_blocks">
+        <item quantity="one">הכללים עבדו פעם אחת השבוע.</item>
+        <item quantity="two">הכללים עבדו פעמיים השבוע.</item>
+        <item quantity="other">הכללים עבדו %1$d פעמים השבוע.</item>
+    </plurals>
+    <plurals name="hour_and_minutes">
+        <item quantity="one">%1$s עד %2$s: בערך דקה</item>
+        <item quantity="two">%1$s עד %2$s: בערך %3$d דקות</item>
+        <item quantity="other">%1$s עד %2$s: בערך %3$d דקות</item>
+    </plurals>
+</resources>

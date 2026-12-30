@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared words -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="today">today</string>
+    <string name="tomorrow">tomorrow</string>
+    <string name="on_day">on %1$s</string>
+    <string name="moment">%1$s at %2$s</string>
+    <string name="list_pair">%1$s and %2$s</string>
+    <string name="saved">Saved</string>
+    <string name="not_saved">This couldn\'t be saved. Free some space on the phone and try again.</string>
+
+    <!-- Places -->
+    <string name="place_home">Home</string>
+    <string name="place_rules">Rules</string>
+    <string name="place_insights">Insights</string>
+    <string name="place_settings">Settings</string>
+
+    <!-- Is blocking on -->
+    <string name="guard_running">Blocking is on</string>
+    <string name="guard_running_detail">Your rules work, also without a connection.</string>
+    <string name="guard_paused">Blocking is off</string>
+    <string name="guard_paused_detail">Nothing is closed until you turn it on again.</string>
+    <string name="guard_off">Blocking is off in the phone\'s settings</string>
+    <string name="guard_off_detail">It stays off until you turn it on there.</string>
+    <string name="guard_not_set_up">Blocking isn\'t set up yet</string>
+    <string name="guard_not_set_up_detail">A few permissions in the phone\'s settings, one at a time.</string>
+    <string name="guard_stopped">Blocking stopped</string>
+    <string name="guard_stopped_detail">The phone closed it, so nothing is limited right now.</string>
+    <string name="guard_turn_on">Turn blocking on</string>
+    <string name="guard_set_up">Set it up</string>
+    <string name="guard_fix">Fix it</string>
+
+    <!-- Home -->
+    <string name="used_today">%1$s on the phone today</string>
+    <string name="left_hours">hours left</string>
+    <string name="left_of">for %1$s</string>
+    <string name="left_of_total">of %1$s</string>
+    <string name="closed_by_limit">time is up for today</string>
+    <string name="closed_by_hours">closed at these hours</string>
+    <string name="opens_day">opens %1$s</string>
+    <string name="closed_until_changed">Closed until you change the rule</string>
+    <string name="closes_day">closes %1$s</string>
+    <string name="closes_moment">Closes %1$s</string>
+    <string name="open_rule">open the rule</string>
+    <string name="add_rule">Add a rule</string>
+    <string name="first_rule_title">What is enough for you?</string>
+    <string name="first_rule_detail">Pick an app or a website, then choose how long a day or at which hours it closes. Nothing is limited until you do.</string>
+    <string name="first_rule_button">Make the first rule</string>
+
+    <!-- The day line in words -->
+    <string name="day_words_used">%1$s used.</string>
+    <string name="day_words_closed">Closed from %1$s to %2$s.</string>
+    <string name="day_words_now">It is %1$s now.</string>
+
+    <!-- Rules -->
+    <string name="rules_empty">There are no rules yet, so nothing is limited.</string>
+    <string name="rule_is_off">Switched off</string>
+    <string name="sections_title">Parts of apps</string>
+    <string name="sections_detail">These close only one part. The app itself keeps working.</string>
+    <string name="section_instagram_reels_detail">A single Reel that someone sent you still opens.</string>
+    <string name="section_instagram_stories_detail">Posts and messages stay open.</string>
+    <string name="section_facebook_reels_detail">The feed, groups and messages stay open.</string>
+    <string name="section_facebook_stories_detail">The feed, groups and messages stay open.</string>
+    <string name="section_youtube_shorts_detail">Regular videos stay open.</string>
+
+    <!-- A rule in words -->
+    <string name="sentence">%1$s: %2$s</string>
+    <string name="sentence_limit">up to %1$s a day.</string>
+    <string name="sentence_limit_none">closed all day.</string>
+    <string name="sentence_limit_shared">up to %1$s a day together.</string>
+    <string name="sentence_limit_each">up to %1$s a day each.</string>
+    <string name="sentence_exceptions">On %1$s.</string>
+    <string name="sentence_exception">%1$s %2$s</string>
+    <string name="sentence_closed">Closed %1$s.</string>
+    <string name="sentence_starts_closed">closed %1$s.</string>
+    <string name="hours_all_day">all day, %1$s</string>
+    <string name="hours_from_until">from %1$s to %2$s, %3$s</string>
+    <string name="every_day">every day</string>
+    <string name="days_from_until">%1$s to %2$s</string>
+
+    <!-- Rule editor -->
+    <string name="new_rule">New rule</string>
+    <string name="edit_rule">Change the rule</string>
+    <string name="close_without_saving">Close without saving</string>
+    <string name="targets_title">What to limit</string>
+    <string name="add_apps">Apps</string>
+    <string name="add_sites">Websites</string>
+    <string name="remove_target">Remove %1$s</string>
+    <string name="include_sites">Include the website too</string>
+    <string name="limit_title">Daily limit</string>
+    <string name="per_day_hours">hours a day</string>
+    <string name="less_time">Less time</string>
+    <string name="more_time">More time</string>
+    <string name="type_exact_time">type an exact time</string>
+    <string name="duration_title">How long a day?</string>
+    <string name="hours_field">Hours</string>
+    <string name="minutes_field">Minutes</string>
+    <string name="set_time">Set</string>
+    <string name="quarter_hours_only">In quarter hours, for example 04:15.</string>
+    <string name="different_days">Different on some days</string>
+    <string name="shared_title">One time for all of them</string>
+    <string name="shared_detail">%1$s in total</string>
+    <string name="separate_title">A time for each one</string>
+    <string name="separate_detail">%1$s each</string>
+    <string name="hours_title">Blocked hours</string>
+    <string name="hours_detail">Closed at these hours, however little was used.</string>
+    <string name="closes_at">Closes</string>
+    <string name="opens_at">Opens</string>
+    <string name="earlier">%1$s: earlier</string>
+    <string name="later">%1$s: later</string>
+    <string name="remove_hours">Remove these hours</string>
+    <string name="preset_night">Night</string>
+    <string name="preset_morning">Morning</string>
+    <string name="preset_work">Work day</string>
+    <string name="preset_all_day">All day</string>
+    <string name="name_title">Name</string>
+    <string name="rule_enabled">The rule is on</string>
+    <string name="delete_rule">Delete the rule</string>
+    <string name="save_rule">Save</string>
+    <string name="loosens">This allows more than before, so there is a text to type first.</string>
+    <string name="continue_to_typing">Continue to typing</string>
+    <string name="missing_targets">Pick an app or a website to limit.</string>
+    <string name="missing_limit">Choose a daily limit, blocked hours, or both.</string>
+    <string name="missing_days">Choose at least one day for the blocked hours.</string>
+    <string name="unsaved_title">Leave without saving?</string>
+    <string name="unsaved_detail">The changes to this rule will be lost.</string>
+    <string name="unsaved_stay">Keep editing</string>
+    <string name="unsaved_leave">Leave</string>
+
+    <!-- Picking apps and websites -->
+    <string name="pick_apps_title">Which apps?</string>
+    <string name="search_app">Search for an app</string>
+    <string name="clear_search">Clear the search</string>
+    <string name="no_app_found">No app with that name.</string>
+    <string name="usually_a_day">about %1$s a day</string>
+    <string name="pick_sites_title">Which websites?</string>
+    <string name="site_address">Website address</string>
+    <string name="site_hint">The whole website is limited, with all of its pages.</string>
+    <string name="site_wrong">This isn\'t a website address. It looks like example.com.</string>
+    <string name="add_site">Add the website</string>
+    <string name="sites_used_lately">Used lately</string>
+
+    <!-- Typing before a change -->
+    <string name="typing_title">Type to change</string>
+    <string name="typing_detail">Type the letters below. The change applies right after the last one.</string>
+    <string name="typing_field">Group %1$d of %2$d: %3$s. Next letter: %4$s</string>
+    <string name="typing_progress">%1$d of %2$d letters</string>
+    <string name="wrong_letter">That was %1$s. The next letter replaces it: %2$s</string>
+    <string name="keep_as_it_is">Keep it as it is</string>
+    <string name="change_before">Now: %1$s</string>
+    <string name="change_after">After: %1$s</string>
+    <string name="change_turn_off">Turn blocking off</string>
+    <string name="change_turn_off_after">nothing is closed until you turn it on again.</string>
+    <string name="change_replace_all">Replace your rules and settings with the ones from the file</string>
+    <string name="change_open_section">Open again: %1$s</string>
+    <string name="change_delete">Delete the rule %1$s</string>
+    <string name="change_switch_off">Switch off the rule %1$s</string>
+    <string name="change_raise">Raise %1$s from %2$s to %3$s a day</string>
+    <string name="change_edit">Change the rule %1$s</string>
+    <string name="change_text_length">Make the text shorter</string>
+
+    <!-- Insights -->
+    <string name="insights_empty">The picture fills up as the phone is used. There will be something to see tomorrow.</string>
+    <string name="today_title">Today</string>
+    <string name="today_so_far">Today so far</string>
+    <string name="weeks_title">This week and last week</string>
+    <string name="this_week">This week so far: %1$s</string>
+    <string name="last_week">Last week up to the same day and hour: %1$s</string>
+    <string name="days_title">Two weeks</string>
+    <string name="day_and_time">%1$s: %2$s</string>
+    <string name="hours_chart_title">Hours of the day</string>
+    <string name="busiest_hour">Busiest hour: %1$s</string>
+    <string name="apps_title">Apps, on an average day</string>
+    <string name="sites_title">Websites, on an average day</string>
+    <string name="saw_less">This week you used the phone %1$d%% less than last week.</string>
+    <string name="saw_more">This week you used the phone %1$d%% more than last week.</string>
+    <string name="saw_busiest_hour">Most of the time goes between %1$s and %2$s.</string>
+    <string name="saw_mostly_one_app">%1$d%% of the time goes to %2$s.</string>
+    <string name="saw_no_limit">%1$s takes %2$s a day and has no limit.</string>
+    <string name="limit_this_app">Limit %1$s</string>
+
+    <!-- Settings -->
+    <string name="day_start_title">A new day starts at %1$s</string>
+    <string name="day_start_detail">Daily limits start over then.</string>
+    <string name="day_start_question">When does a new day start?</string>
+    <string name="text_length_title">Text to type</string>
+    <string name="text_length_detail">Typed before a rule allows more. Making it longer is free, making it shorter needs the text.</string>
+    <string name="messages_title">Messages</string>
+    <string name="warn_title">Warn one minute before closing</string>
+    <string name="status_setting">Show the time left in the notifications</string>
+    <string name="alert_title">Alert when blocking stops</string>
+    <string name="quiet_night_title">Silent at night</string>
+    <string name="quiet_night_detail">The alert still appears, without a sound.</string>
+    <string name="weekly_title">Weekly summary</string>
+    <string name="nudge_title">Remind me after a long stretch</string>
+    <string name="nudge_detail">A short message after this long in one app.</string>
+    <string name="language_title">Language</string>
+    <string name="data_title">Data</string>
+    <string name="record_sites_title">Show websites in the insights</string>
+    <string name="record_sites_detail">Only the name of the website is kept, on this phone.</string>
+    <string name="export_rules">Save a backup file</string>
+    <string name="export_rules_detail">Rules, settings and history, for a new phone or to go back to.</string>
+    <string name="import_rules">Load a backup file</string>
+    <string name="exported">The backup is saved</string>
+    <string name="export_failed">The file couldn\'t be written. Try another folder.</string>
+    <string name="import_unreadable">This file isn\'t a backup that can be read. Nothing was changed.</string>
+    <string name="blocking_title">Blocking</string>
+    <string name="turn_off">Turn blocking off</string>
+    <string name="turn_off_detail">Needs the text. It can always be turned off in the phone\'s settings too.</string>
+    <string name="about_title">About</string>
+    <string name="about_text">A free app that closes what you decided to limit. It has no ads, no accounts and no trackers, and its source code is open.</string>
+    <string name="version">Version %1$s</string>
+    <string name="licences_title">Made with</string>
+
+    <!-- Setup and health -->
+    <string name="health_title">Blocking status</string>
+    <string name="health_link">Is it working, and what the phone allows</string>
+    <string name="health_steps_title">What the phone has to allow</string>
+    <string name="step_done">Done</string>
+    <string name="step_missing">Missing</string>
+    <string name="step_unknown">The phone doesn\'t say</string>
+    <string name="setup_title">Setup</string>
+    <string name="setup_progress">Step %1$d of %2$d</string>
+    <string name="open_phone_settings">Open the phone\'s settings</string>
+    <string name="phone_does_not_say">The phone doesn\'t tell apps whether this is on, so the tick is yours.</string>
+    <string name="i_did_it">It\'s on</string>
+    <string name="cannot_find_it">I can\'t find it</string>
+    <string name="not_now">Later</string>
+    <string name="other_places_title">It may also be here</string>
+    <string name="search_the_settings">Or search the phone\'s settings for: %1$s</string>
+    <string name="names_may_differ">The names may be a little different on this phone.</string>
+    <string name="disclosure_title">What this permission sees</string>
+    <string name="disclosure_agree">I agree, go on</string>
+    <string name="path_words">In the phone\'s settings, tap: %1$s</string>
+    <string name="setup_done">Everything is ready</string>
+    <string name="setup_done_detail">Blocking works from now on, also after a restart.</string>
+    <string name="setup_incomplete">Something is still missing</string>
+    <string name="setup_incomplete_detail">Blocking may not work until the rest is allowed. You can go on at any time.</string>
+    <string name="back_to_home">To the home page</string>
+
+    <!-- The owner's own server -->
+    <string name="connection_title">Your own server</string>
+    <string name="connection_link">For the laptop, and for asking about your time</string>
+    <string name="connection_off">Off. The app works fully without it. A server of your own passes the rules on to your laptop and lets you ask questions about your time.</string>
+    <string name="connection_code">Connection code</string>
+    <string name="connection_code_hint">The server shows it at the end of its setup.</string>
+    <string name="connect">Connect</string>
+    <string name="connecting">Connecting</string>
+    <string name="connect_wrong_code">This code isn\'t right. Copy all of it and paste it again.</string>
+    <string name="connect_not_saved">The phone couldn\'t keep the code. Free some space and try again.</string>
+    <string name="connect_unreachable">The server doesn\'t answer. Check the internet connection and try again.</string>
+    <string name="connected_to">Connected to %1$s</string>
+    <string name="last_sent">Last sent %1$s</string>
+    <string name="never_sent">Nothing was sent yet</string>
+    <string name="problem_unreachable">The server doesn\'t answer. Sending goes on by itself when it does.</string>
+    <string name="problem_refused">The server doesn\'t accept this code any more. Disconnect, then connect with a new one.</string>
+    <string name="problem_full">The server\'s free quota is used up for today. Sending goes on tomorrow.</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="sent_title">What is sent</string>
+    <string name="sent_yes">Your rules, and how long each app and website was open, in quarter hours.</string>
+    <string name="sent_no">Never: full web addresses, what you type, or what you read.</string>
+    <string name="delete_data">Delete my history</string>
+    <string name="delete_data_question">Delete the whole history?</string>
+    <string name="delete_data_here">All times recorded on this phone are deleted. The rules stay, and so does today while there is a daily limit. This can\'t be undone.</string>
+    <string name="delete_data_everywhere">All times recorded on this phone and on your server are deleted. The rules stay, and so does today while there is a daily limit. This can\'t be undone.</string>
+    <string name="delete_data_done">The history is deleted</string>
+    <string name="delete_data_phone_only">Deleted on this phone. The server didn\'t answer, and is asked again by itself.</string>
+
+    <!-- Counted things -->
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="and_minutes">
+        <item quantity="one">\u0020and %1$d minute</item>
+        <item quantity="other">\u0020and %1$d minutes</item>
+    </plurals>
+    <plurals name="left_minutes">
+        <item quantity="one">minute left</item>
+        <item quantity="other">minutes left</item>
+    </plurals>
+    <plurals name="per_day_minutes">
+        <item quantity="one">minute a day</item>
+        <item quantity="other">minutes a day</item>
+    </plurals>
+    <plurals name="list_and_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <plurals name="used_up">
+        <item quantity="one">Used up for today: %1$s</item>
+        <item quantity="other">Used up for today: %1$s</item>
+    </plurals>
+    <plurals name="done_with">
+        <item quantity="one">Done, %1$d app</item>
+        <item quantity="other">Done, %1$d apps</item>
+    </plurals>
+    <plurals name="letters">
+        <item quantity="one">%1$d letter</item>
+        <item quantity="other">%1$d letters</item>
+    </plurals>
+    <plurals name="unlocks">
+        <item quantity="one">Unlocked %1$d time</item>
+        <item quantity="other">Unlocked %1$d times</item>
+    </plurals>
+    <plurals name="blocks">
+        <item quantity="one">Your rules closed something %1$d time</item>
+        <item quantity="other">Your rules closed something %1$d times</item>
+    </plurals>
+    <plurals name="saw_blocks">
+        <item quantity="one">Your rules held %1$d time this week.</item>
+        <item quantity="other">Your rules held %1$d times this week.</item>
+    </plurals>
+    <plurals name="hour_and_minutes">
+        <item quantity="one">%1$s to %2$s: about %3$d minute</item>
+        <item quantity="other">%1$s to %2$s: about %3$d minutes</item>
+    </plurals>
+</resources>
