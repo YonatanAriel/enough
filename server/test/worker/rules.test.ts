@@ -11,21 +11,25 @@ const sync = (body: unknown) => server.send("/v1/sync", asJson("POST", server.ke
 const getRules = (key: string | null, headers: Record<string, string> = {}) =>
   server.send("/v1/rules", { headers: { ...(key === null ? {} : { Authorization: `Bearer ${key}` }), ...headers } });
 
+const withSites = (sites: string[]) => {
+  const { rules, ...others } = sampleRules();
+  return { ...others, rules: rules.map((rule) => ({ ...rule, apps: [], sites })) };
+};
+
 describe("the rules for the extension", () => {
-  it("hold the sites that belong to the apps", async () => {
+  it("hold the sites that belong to the apps, but not the apps", async () => {
     await sync(sampleSync());
     const response = await getRules(server.keys.extension);
     expect(response.status).toBe(200);
-    const expected = sampleRules();
-    expected.rules[0]?.sites.push("instagram.com");
-    expect(await response.json()).toEqual(expected);
+    expect(await response.json()).toEqual(withSites(["news.example", "instagram.com"]));
   });
 
   it("leave those sites out when the rule says so", async () => {
     const rules = sampleRules();
     rules.rules = rules.rules.map((rule) => ({ ...rule, includeCompanionSites: false }));
     await sync({ ...sampleSync(), rules });
-    expect(await (await getRules(server.keys.extension)).json()).toEqual(rules);
+    const expected = withSites(["news.example"]).rules.map((rule) => ({ ...rule, includeCompanionSites: false }));
+    expect(await (await getRules(server.keys.extension)).json()).toEqual({ ...rules, rules: expected });
   });
 
   it("are only sent again after a change", async () => {

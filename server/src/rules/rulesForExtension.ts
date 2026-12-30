@@ -1,12 +1,12 @@
 import { companionSitesOf } from "./companionSites.ts";
 import type { Rule, RuleSet } from "./ruleSet.ts";
 
-/** A browser only knows websites, so each rule gets the sites of its apps. */
+/** A browser only knows websites, so each rule gets the sites of its apps. The apps themselves stay here. */
 export function rulesForExtension(ruleSet: RuleSet): RuleSet {
-  return { ...ruleSet, rules: ruleSet.rules.map(withCompanionSites) };
+  return { ...ruleSet, rules: ruleSet.rules.map((rule) => ({ ...rule, apps: [], sites: allSitesOf(rule) })) };
 }
 
-function withCompanionSites(rule: Rule): Rule {
-  if (!rule.includeCompanionSites) return rule;
-  return { ...rule, sites: [...new Set([...rule.sites, ...rule.apps.flatMap(companionSitesOf)])] };
+/** The sites of a rule together with those that belong to its apps. */
+export function allSitesOf({ sites, apps, includeCompanionSites }: Rule): string[] {
+  return includeCompanionSites ? [...new Set([...sites, ...apps.flatMap(companionSitesOf)])] : sites;
 }
