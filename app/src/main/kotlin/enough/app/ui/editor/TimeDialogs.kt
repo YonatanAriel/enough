@@ -3,6 +3,7 @@ package enough.app.ui.editor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,11 +64,20 @@ private fun HoursAndMinutes(
             LaunchedEffect(Unit) { focus.requestFocus() }
             if (step > 1) QuietText(stringResource(R.string.quarter_hours_only))
             LeftToRight {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
                     val field = Modifier.weight(1f)
                     val isWrong = total == null
-                    NumberField(hours, { hours = it }, stringResource(R.string.hours_field), field.focusRequester(focus), isWrong)
-                    Text(":", style = TimeType.large)
+                    NumberField(
+                        hours,
+                        { hours = it },
+                        stringResource(R.string.hours_field),
+                        field.focusRequester(focus),
+                        isWrong,
+                    )
+                    Text(":", Modifier.padding(bottom = 8.dp), style = TimeType.large)
                     NumberField(minutes, { minutes = it }, stringResource(R.string.minutes_field), field, isWrong)
                 }
             }
