@@ -51,8 +51,12 @@ android {
     }
 
     testOptions {
-        // Lets the tests on the computer read the app's texts and layouts.
-        unitTests.isIncludeAndroidResources = true
+        unitTests {
+            // Lets the tests on the computer read the app's texts and layouts.
+            isIncludeAndroidResources = true
+            // Robolectric reaches into Java's files, which newer versions of Java close off.
+            all { it.jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED") }
+        }
     }
 
     androidResources { localeFilters += listOf("en", "iw") }
