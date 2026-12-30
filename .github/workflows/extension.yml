@@ -62,27 +62,3 @@ jobs:
           name: screens
           path: extension/pictures
           retention-days: 7
-
-  pictures:
-    # Holds the only right to write, and runs none of the installed packages.
-    needs: chrome
-    if: always() && needs.chrome.result != 'skipped'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: write
-    defaults:
-      run:
-        working-directory: .
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: screens
-          path: screens
-      - env:
-          TOKEN: ${{ github.token }}
-        run: |
-          cd screens && git init -q -b extension-pictures
-          git config user.name "$GITHUB_REPOSITORY_OWNER" && git config user.email "130170936+YonatanAriel@users.noreply.github.com"
-          git add . && git commit -qm "Pictures of the extension's screens"
-          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" extension-pictures
