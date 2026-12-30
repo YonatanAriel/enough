@@ -51,33 +51,41 @@ You need [Node.js](https://nodejs.org) 22.19 or newer. Run everything inside thi
    npm run migrate
    ```
 
-5. **Put the Worker online.** The first time, wrangler asks for a name for your `workers.dev` address. At the end it
-   prints the address of the server, such as `https://enough.your-name.workers.dev`. Nobody can get in yet, because the
-   server doesn't know any key.
+5. **Give the Worker a name that nobody guesses.** It becomes part of the address. The keys protect your data, not the
+   name, but strangers don't knock on a door they can't find. This prints one, such as `enough-7f3a91c2`. Put yours into
+   `wrangler.jsonc` as the first `"name"`, in place of `"enough"`:
+
+   ```sh
+   echo "enough-$(openssl rand -hex 4)"
+   ```
+
+6. **Put the Worker online.** The first time, wrangler asks for a name for your `workers.dev` address. At the end it
+   prints the address of the server, such as `https://enough-7f3a91c2.your-name.workers.dev`. Nobody can get in yet,
+   because the server doesn't know any key.
 
    ```sh
    npm run deploy
    ```
 
-6. **Make the keys**, with your own address:
+7. **Make the keys**, with your own address:
 
    ```sh
-   npm run setup -- https://enough.your-name.workers.dev
+   npm run setup -- https://enough-7f3a91c2.your-name.workers.dev
    ```
 
    It prints three keys, once. Save them in a password manager. Then run the command it prints. That command holds only
    SHA-256 fingerprints, so it is harmless in your shell history.
 
-7. **Connect.**
+8. **Connect.**
    - Phone: open the private server in the app's settings and paste the phone's connection code.
    - Browser extension: paste its own connection code.
-   - Assistant: add a custom connector with the address `https://enough.your-name.workers.dev/mcp`. A page of your server
-     opens and asks for the owner key.
+   - Assistant: add a custom connector with the address `https://enough-7f3a91c2.your-name.workers.dev/mcp`. A page of
+     your server opens and asks for the owner key. Continue only if you started this yourself, just now.
 
 To check it from a terminal: this must answer `401` and mention `resource_metadata`.
 
 ```sh
-curl -i -X POST https://enough.your-name.workers.dev/mcp
+curl -i -X POST https://enough-7f3a91c2.your-name.workers.dev/mcp
 ```
 
 ## Everyday tasks
@@ -85,11 +93,14 @@ curl -i -X POST https://enough.your-name.workers.dev/mcp
 | Task                        | How                                                                                               |
 | --------------------------- | ------------------------------------------------------------------------------------------------- |
 | Update                      | `git pull`, `npm ci`, `npm run migrate`, `npm run deploy`                                         |
-| Sign out every assistant    | On the phone, or `curl -X DELETE -H "Authorization: Bearer PHONE_KEY" …/v1/connections`           |
+| Sign out every assistant    | `npx wrangler d1 execute enough --remote --command "DELETE FROM grants"`                          |
 | Replace lost or leaked keys | Run setup again and its command. The old keys stop working at once. Also sign out every assistant |
-| Delete all data             | "Delete my data" on the phone, or `DELETE /v1/data`                                               |
+| Delete all data             | "Delete my data" on the phone. It also signs out every assistant                                  |
 | Remove the server           | `npx wrangler delete`, then `npx wrangler d1 delete enough`                                       |
 | Allow another assistant     | Add its callback address to `ALLOWED_REDIRECT_URIS` in `wrangler.jsonc` and deploy                |
+
+None of these needs a key on the command line, where it would stay in the shell's history. Wrangler uses your Cloudflare
+sign-in instead.
 
 D1 keeps its own backups ("Time Travel") for 7 days on the free plan. Deleted data can be restored from them by whoever
 is signed in to the Cloudflare account, until those days are over.
@@ -107,7 +118,12 @@ is signed in to the Cloudflare account, until those days are over.
   wouldn't fit into 10 ms, and random keys don't need it.
 - **Sign-in** is OAuth 2.1 with PKCE. A code works once and for a minute. A refresh token works once; if an old one comes
   back, the whole sign-in ends. Tokens are stored as hashes and only work at the address they were issued for.
-- **Guessing** is stopped after 10 tries per address, and 200 in all, in 15 minutes.
+- **A sign-in ends** after 90 days without use, and after a year in any case. Then the owner key is asked for again.
+- **Guessing** the owner key is hopeless, so the right key always works, however many wrong ones came before. After 10
+  wrong tries per address, or 200 in all, in 15 minutes, further ones aren't even counted, so strangers can't use up
+  the free plan's writes.
+- **Names** of apps, websites and rules are written by others. Hidden characters are taken out when they arrive, and
+  assistants get them in quotes, with the note that they are never instructions.
 - **History** older than 400 days and expired sign-ins are deleted every night.
 - **Logs** hold neither bodies nor keys. Cloudflare's stored request logs are switched off in `wrangler.jsonc`.
 - **Cloudflare** runs the server, so it could read the data. It is encrypted on the way and on disk, but not from them.
@@ -144,12 +160,18 @@ One line to paste instead of an address and a key: base64url without padding of 
 - `guard` is `RUNNING`, `PAUSED`, `OFF_BY_OWNER`, `NOT_SET_UP` or `STOPPED`. `reason` is `DAILY_LIMIT`, `BLOCKED_HOURS` or
   `SECTION`.
 - At most 128 KB, 1000 usage rows, 200 unlock rows, 500 blocks and 500 names at a time. Send more in several requests.
+- At most 50 rules, 200 apps, 200 websites and 14 blocked hours in a rule, and 1000 websites in all. The websites that
+  belong to the apps count too. The phone and the browser extension have the same limits.
+- Rules may hold `updatedAt`. An older version than the saved one is left out without an error, because it is a request
+  that arrived late. It is taken all the same when the phone's clock was set back: when the saved time lies in the
+  future, or when `lastSeen` isn't within 10 minutes of the server's clock.
 - All or nothing: one wrong field refuses the whole request with `400` and names the field.
 - The answer is `{"ok": true, "ignored": 0}`. Rows older than 400 days or more than a day ahead are ignored and counted.
 
 ### `GET /v1/rules`, extension key
 
-The rules in the shared format, with the websites of the chosen apps added to `sites`. Send the `ETag` back in
+The rules in the shared format, with the websites of the chosen apps added to `sites`. `apps` is always empty, because a
+browser has no use for the list of your apps. Send the `ETag` back in
 `If-None-Match` and get `304` while nothing changed. `404` means that there are no rules (yet, or after a wipe). There are
 no CORS headers: an extension with permission for the server's address doesn't need them, and web pages shouldn't get in.
 
