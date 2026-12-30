@@ -20,6 +20,7 @@ done
 shell svc power stayon true
 shell wm dismiss-keyguard
 
+be_talkative
 shell appops set "$APP" GET_USAGE_STATS allow
 if (($(android_version) >= 33)); then
   shell pm grant "$APP" android.permission.POST_NOTIFICATIONS

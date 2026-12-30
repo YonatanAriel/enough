@@ -67,6 +67,7 @@ class Guard(private val service: AccessibilityService) {
     /** Also runs at every unlock, because home screens and keyboards come and go. */
     private fun reload() = files.ask("read the rules", work = { Rulebook.read(service) }) { read ->
         book = read ?: return@ask
+        Log.i(TAG, "rules read")
         status.follow(read.settings, read.rules)
         look()
     }
@@ -98,6 +99,7 @@ class Guard(private val service: AccessibilityService) {
 
     private fun look(book: Rulebook) {
         val open = eyes.look(book)
+        trace { "sees ${eyes.visible}" + if (eyes.isWaitingForName) ", and something without a name yet" else "" }
         time.switchTo(open.flatMap { book.usageKeys(it.visit, it.isPrivate) }.toSet())
 
         val now = ZonedDateTime.now()
