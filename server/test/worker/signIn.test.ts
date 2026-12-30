@@ -12,6 +12,7 @@ beforeEach(async () => {
   await assistant.register();
 });
 
+const tries = async () => (await server.db.prepare("SELECT * FROM attempts ORDER BY who").all()).results;
 const getJson = async (path: string) => (await server.send(path)).json() as Promise<Record<string, unknown>>;
 
 describe("finding the way in", () => {
@@ -113,11 +114,26 @@ describe("the owner's key", () => {
     }
   });
 
-  it("can't be guessed: after ten tries even the right one waits", async () => {
+  it("still opens the door after strangers tried too often", async () => {
     for (let i = 0; i < 10; i++) expect((await assistant.allow("wrong")).status).toBe(403);
-    expect((await assistant.allow(server.keys.owner)).status).toBe(429);
-    await server.db.exec("UPDATE attempts SET window_ends_at = 1");
+    expect((await assistant.allow("wrong")).status).toBe(429);
     expect((await assistant.allow(server.keys.owner)).status).toBe(200);
+    await server.db.exec("UPDATE attempts SET window_ends_at = 1");
+    expect((await assistant.allow("wrong")).status).toBe(403);
+  });
+
+  it("is counted for everyone together too, and over the limit nothing more is written", async () => {
+    await assistant.allow("wrong");
+    await server.db.exec("UPDATE attempts SET count = 200 WHERE who = 'everyone'");
+    const before = await tries();
+    expect((await assistant.allow("wrong")).status).toBe(429);
+    expect(await tries()).toEqual(before);
+  });
+
+  it("is only looked at in a request from a known app", async () => {
+    expect((await assistant.allow("wrong", {}, { client_id: "app.made-up" })).status).toBe(400);
+    expect((await assistant.allow("wrong", {}, { response_type: "token" })).status).toBe(302);
+    expect(await tries()).toEqual([]);
   });
 
   it("isn't accepted from another site's form", async () => {

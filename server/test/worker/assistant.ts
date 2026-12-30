@@ -50,8 +50,12 @@ export class Assistant {
   }
 
   /** Sends the form as a browser would after the owner typed [ownerKey]. */
-  async allow(ownerKey: string, headers: Record<string, string> = {}): Promise<Response> {
-    const body = await this.request();
+  async allow(
+    ownerKey: string,
+    headers: Record<string, string> = {},
+    changes: Record<string, string | null> = {},
+  ): Promise<Response> {
+    const body = await this.request(changes);
     body.set("owner_key", ownerKey);
     return this.server.send("/oauth/authorize", { method: "POST", headers: { Origin: ORIGIN, ...headers }, body });
   }
