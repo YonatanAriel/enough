@@ -2,21 +2,20 @@ package enough.app.guard.read
 
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent
-import enough.core.rules.RuleSet
-import enough.core.web.Browsers
 
 /**
- * Asks Android for as little as possible. Changes inside an app are reported only while a browser, or an app with a
- * switched-off section, is in front. Everything else stays silent and costs no battery.
+ * Asks Android for as little as possible. Changes inside an app are reported only while an app that has to be read is
+ * open. Everything else stays silent and costs no battery.
  */
 class EventFilter(private val service: AccessibilityService) {
-    private var looksInside = false
+    private var hearsInside = false
 
-    fun follow(front: String?, rules: RuleSet) {
-        val shouldLook = front != null && (Browsers.isBrowser(front) || rules.activeSections.any { it.app == front })
-        if (shouldLook == looksInside) return
-        looksInside = shouldLook
-        service.serviceInfo = service.serviceInfo.apply { eventTypes = if (shouldLook) WINDOWS or INSIDE else WINDOWS }
+    fun hearInside(isNeeded: Boolean) {
+        if (isNeeded == hearsInside) return
+        val info = service.serviceInfo ?: return
+        info.eventTypes = if (isNeeded) WINDOWS or INSIDE else WINDOWS
+        service.serviceInfo = info
+        hearsInside = isNeeded
     }
 
     private companion object {
