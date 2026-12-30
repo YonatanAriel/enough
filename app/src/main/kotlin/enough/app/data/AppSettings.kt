@@ -16,6 +16,8 @@ data class AppSettings(
     val nudgeMinutes: Int? = null,
     val weeklySummary: Boolean = true,
     val recordSites: Boolean = true,
+    /** Whether times on websites are sent to the owner's own server, when one is connected. */
+    val syncSites: Boolean = true,
 )
 
 @Serializable
