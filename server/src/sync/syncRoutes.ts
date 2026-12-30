@@ -1,9 +1,11 @@
+import { loadPhone } from "../history/phone.ts";
 import { oldestKept } from "../history/retention.ts";
 import { storeSync } from "../history/storeSync.ts";
 import { endAllGrants, wipeAll } from "../history/wipe.ts";
 import { readJson } from "../http/body.ts";
 import type { Visit } from "../http/route.ts";
 import { requireKey } from "../keys/deviceKeys.ts";
+import { isLateCopy } from "../rules/lateCopy.ts";
 import { bucketAt } from "../time/bucket.ts";
 import { MAX_BODY_BYTES } from "./limits.ts";
 import { parseSync } from "./parseSync.ts";
@@ -17,7 +19,7 @@ export async function postSync({ request, env, now }: Visit): Promise<Response> 
   await requireKey("phone", request, env);
   const sent = parseSync(await readJson(request, MAX_BODY_BYTES));
   const kept = withinHistory(sent, now);
-  await storeSync(env.DB, kept, now);
+  await storeSync(env.DB, await withoutLateRules(kept, env.DB, now), now);
   return Response.json({ ok: true, ignored: countRows(sent) - countRows(kept) });
 }
 
@@ -33,6 +35,13 @@ export async function deleteConnections({ request, env }: Visit): Promise<Respon
   await requireKey("phone", request, env);
   await endAllGrants(env.DB);
   return Response.json({ ok: true });
+}
+
+async function withoutLateRules(sync: Sync, db: D1Database, now: number): Promise<Sync> {
+  if (sync.rules === undefined) return sync;
+  const stored = (await loadPhone(db))?.rules;
+  const isLate = stored !== undefined && isLateCopy(sync.rules, sync.health, stored, now);
+  return isLate ? { ...sync, rules: undefined } : sync;
 }
 
 function withinHistory(sync: Sync, now: number): Sync {
