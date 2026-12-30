@@ -28,13 +28,6 @@ wait_for_phone() {
 
 phone_has_started() { [[ $(shell getprop sys.boot_completed) == 1 ]]; }
 
-# Fewer programs want to run than there are processors.
-is_calm() {
-  local load
-  load=$(shell cat /proc/loadavg)
-  ((${load%%.*} < $(shell nproc)))
-}
-
 go_home() { shell input keyevent KEYCODE_HOME; }
 
 open_app() { shell am start -n "$1/$1.MainActivity" "${@:2}" >/dev/null; }

@@ -5,7 +5,7 @@ source "$(dirname "$0")/../lib/all.sh"
 load_rules "$(rules "$(limit "$PLAIN" 0)")"
 before=$(guard_process)
 [[ -n $before ]] || fail "the guard wasn't running"
-shell run-as "$APP" kill -9 "$before"
+shell su 0 kill -9 "$before"
 
 is_new_process() {
   local now

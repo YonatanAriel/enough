@@ -9,6 +9,8 @@ go_home
 wait_until 5 is_floating "$FLOATING" || skip "this emulator doesn't float windows"
 load_rules "$(rules "$(limit "$FLOATING" 0)")"
 wait_until 5 not is_floating "$FLOATING" || fail "the floating window stays"
+# Android is still closing it. Opened now, it would be closed by that and not by us.
+sleep 3
 
 open_app "$FLOATING"
 wait_until 3 cover_is_up || fail "no cover"

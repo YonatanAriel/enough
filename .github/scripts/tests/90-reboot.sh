@@ -15,7 +15,7 @@ wait_until 60 cover_is_up || fail "the guard started but doesn't block"
 wait_until 10 not is_in_front "$PLAIN" || fail "the app is still open"
 in_front_log | python3 "$lib/delays.py" "$PLAIN" 20000 || fail "the app stayed open too long"
 
-wait_until 180 is_calm || skip "the phone stays busy"
+sleep 60
 wait_until 12 not cover_is_up || fail "the cover doesn't go away"
 forget_log
 open_app "$PLAIN"
