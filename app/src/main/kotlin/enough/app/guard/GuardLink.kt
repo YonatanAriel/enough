@@ -23,11 +23,14 @@ object GuardLink {
         context.sendOrderedBroadcast(message(context, PING), null, answer, null, Activity.RESULT_CANCELED, null, null)
     }
 
-    /** Listens on the guard's side. Undo with [Context.unregisterReceiver]. */
-    fun listen(context: Context, onRulesChanged: () -> Unit): BroadcastReceiver {
+    /** For the guard, which answers a ping only while it [isWorking]. Undo with [Context.unregisterReceiver]. */
+    fun listen(context: Context, isWorking: () -> Boolean, onRulesChanged: () -> Unit): BroadcastReceiver {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action == RULES_CHANGED) onRulesChanged() else if (isOrderedBroadcast) resultCode = Activity.RESULT_OK
+                when {
+                    intent.action == RULES_CHANGED -> safely("rules changed", onRulesChanged)
+                    isOrderedBroadcast && isWorking() -> resultCode = Activity.RESULT_OK
+                }
             }
         }
         val filter = IntentFilter(RULES_CHANGED).apply { addAction(PING) }
@@ -38,11 +41,14 @@ object GuardLink {
     private fun message(context: Context, action: String) = Intent(action).setPackage(context.packageName)
 }
 
-/** Registers a receiver that other apps can't reach. */
+/**
+ * Registers a receiver that other apps can't reach. Older Android versions have no flag for that, so they get a
+ * permission that only this app holds. The androidx.core library declares it under this name in every app.
+ */
 internal fun Context.registerPrivately(receiver: BroadcastReceiver, filter: IntentFilter) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
     } else {
-        registerReceiver(receiver, filter, "$packageName.PRIVATE", null)
+        registerReceiver(receiver, filter, "$packageName.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", null)
     }
 }
