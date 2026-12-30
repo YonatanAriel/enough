@@ -16,6 +16,9 @@ for (const [font, cuts] of Object.entries(FONTS)) {
   await cp(`${from}/LICENSE`, `${OUT}/fonts/${font}-LICENSE.txt`);
 }
 
+await cp("node_modules/preact/LICENSE", `${OUT}/preact-LICENSE.txt`);
+await cp("../LICENSE", `${OUT}/LICENSE.txt`);
+
 const shared = { bundle: true, target: "chrome125", logLevel: "warning" };
 // Not minified: anyone may open the built files and see that they match the source.
 await build({

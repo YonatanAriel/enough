@@ -36,6 +36,7 @@ export async function startWeb(): Promise<Web> {
     if (path === "/worker.js") return send(200, "text/javascript", WORKER);
     if (path === "/favicon.ico") return send(404, "text/plain", "");
     web.visits.push(host + path);
+    if (path === "/endless") return void response.writeHead(200, { "content-type": "text/html" }).write("<title>endless</title><p>".padEnd(2000, "x"));
     send(200, "text/html", PAGES[path] ?? page(host + path));
 
     function send(status: number, type: string, body: string) {

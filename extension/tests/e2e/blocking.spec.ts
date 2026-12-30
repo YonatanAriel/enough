@@ -131,3 +131,19 @@ test("twenty visits in a row, none gets through", async ({ browser_: browser, we
   }
   expect(web.visits.filter((visit) => visit.includes("instagram"))).toEqual([]);
 });
+
+test("a page that never finishes loading can't stop the blocking", async ({ browser_: browser }) => {
+  await browser.save(almostOver(63));
+  const page = await browser.context.newPage();
+  await page.goto("https://www.instagram.com/endless", { waitUntil: "commit" });
+  await page.waitForTimeout(6_000);
+  await browser.save({ laptopRules: ruleSet([{ ...blockedNow(), sites: ["facebook.com"] }]) });
+  await expect(await browser.visit("https://facebook.com/")).toHaveURL(blockPage);
+});
+
+test("a very long made-up name doesn't freeze the block page", async ({ browser_: browser }) => {
+  await browser.save({ laptopRules: ruleSet([blockedNow()]) });
+  const page = await browser.visit("https://example.com/");
+  await page.evaluate(() => void (location.href = `https://xn--${"9".repeat(310)}b.instagram.com/`)).catch(() => undefined);
+  await expect(page.locator("h1")).toContainText("instagram.com");
+});

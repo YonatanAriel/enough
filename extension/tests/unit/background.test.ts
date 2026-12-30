@@ -61,7 +61,7 @@ describe("rules for Chrome", () => {
   });
   it("matches a section and not its neighbours", () => {
     const reels = new RegExp(sectionPattern(SECTIONS[0]!));
-    for (const path of ["reels", "reels/", "reels/abc/?x=1", "reels?x"]) expect(`https://www.instagram.com/${path}`).toMatch(reels);
+    for (const path of ["reels", "reels/", "reels/abc/?x=1", "reels?x", "reels#x", "/reels/abc"]) expect(`https://www.instagram.com/${path}`).toMatch(reels);
     for (const path of ["", "reel/abc", "reelsy", "p/reels", "?next=/reels"]) expect(`https://www.instagram.com/${path}`).not.toMatch(reels);
   });
 });
@@ -105,6 +105,7 @@ describe("the server", () => {
     ["no network", () => { throw new TypeError("offline"); }, "unreachable"],
     ["a page instead of rules", () => new Response("<html>"), "badAnswer"],
     ["a newer format", () => new Response('{"version":2}'), "newerVersion"],
+    ["an answer that says it is huge", () => new Response("{}", { headers: { "content-length": "9000000" } }), "badAnswer"],
     ["a huge answer", () => new Response("1".repeat(1_000_001)), "badAnswer"],
   ])("names the problem: %s", async (_, response, problem) => {
     answer(response);
