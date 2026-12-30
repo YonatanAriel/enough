@@ -4,7 +4,6 @@ import android.content.Context
 import enough.app.system.InstalledApps
 import enough.core.insights.DayReport
 import enough.core.insights.DayReports
-import enough.core.insights.HourPattern
 import enough.core.insights.Observation
 import enough.core.insights.Observations
 import enough.core.insights.TwoWeeks
@@ -36,10 +35,6 @@ class History(
         if (seen.usage.isNotEmpty() && database.add(seen)) database.setFilledUntil(end)
     }
 
-    suspend fun day(window: DayWindow): DayReport = onDisk { reports(listOf(window)).of(window) }
-
-    suspend fun today(now: ZonedDateTime = ZonedDateTime.now()): DayReport = day(dayStart.windowAt(now))
-
     /** The last [count] days, oldest first. The last one is today. */
     suspend fun days(count: Int = TWO_WEEKS, now: ZonedDateTime = ZonedDateTime.now()): List<DayReport> = onDisk {
         val windows = dayStart.lastDays(count, now)
@@ -51,9 +46,6 @@ class History(
         val weeks = TwoWeeks.at(now, dayStart)
         WeekComparison.of(reports(weeks.lastWeek + weeks.thisWeek), weeks, now, database.firstBucket())
     }
-
-    /** An average day by the clock, over the last fourteen days before today. */
-    suspend fun hours(now: ZonedDateTime = ZonedDateTime.now()): HourPattern = HourPattern.of(wholeDays(now))
 
     /** At most three things worth saying, most useful first. */
     suspend fun observations(now: ZonedDateTime = ZonedDateTime.now()): List<Observation> =
