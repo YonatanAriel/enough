@@ -26,16 +26,12 @@ import enough.app.ui.components.QuietText
 import enough.app.ui.components.StrongButton
 import enough.app.ui.components.WayBack
 import enough.app.ui.components.pageMargin
+import enough.app.ui.contract.SetupSource
+import enough.app.ui.words.words
 
 /** One thing at a time. A step that the phone reports as done makes room for the next one by itself. */
 @Composable
-fun SetupScreen(
-    steps: List<SetupStep>,
-    startAt: String?,
-    onOpen: (SetupStep) -> Unit,
-    onConfirm: (SetupStep) -> Unit,
-    onLeave: () -> Unit,
-) {
+fun SetupScreen(steps: List<SetupStep>, startAt: String?, actions: SetupSource, onLeave: () -> Unit) {
     var skipped by rememberSaveable { mutableStateOf(listOf<String>()) }
     var asked by rememberSaveable { mutableStateOf(startAt) }
     val missing = steps.filter { it.state != State.DONE }
@@ -50,7 +46,12 @@ fun SetupScreen(
                 stringResource(R.string.setup_progress, steps.indexOf(step) + 1, steps.size),
                 Modifier.pageMargin(),
             )
-            StepPage(step, { onOpen(step) }, { onConfirm(step); skip(step.id) }, { skip(step.id) })
+            val disclosure = step.disclosure
+            if (disclosure == null) {
+                StepPage(step, { actions.open(step) }, { actions.confirm(step); asked = null }, { skip(step.id) })
+            } else {
+                Disclosure(disclosure.text, onAgree = { actions.agree(disclosure) }, onSkip = { skip(step.id) })
+            }
         }
     }
 }
@@ -58,11 +59,6 @@ fun SetupScreen(
 @Composable
 private fun StepPage(step: SetupStep, onOpen: () -> Unit, onConfirm: () -> Unit, onSkip: () -> Unit) {
     var isLost by rememberSaveable(step.id) { mutableStateOf(false) }
-    var hasAgreed by rememberSaveable(step.id) { mutableStateOf(step.disclosure == null) }
-    if (!hasAgreed && step.disclosure != null) {
-        Disclosure(step.disclosure, onAgree = { hasAgreed = true }, onSkip)
-        return
-    }
     Column(Modifier.pageMargin(), Arrangement.spacedBy(16.dp)) {
         Text(
             stringResource(step.title),
@@ -71,6 +67,7 @@ private fun StepPage(step: SetupStep, onOpen: () -> Unit, onConfirm: () -> Unit,
         )
         Text(stringResource(step.why))
         if (step.path.isNotEmpty()) PathDrawing(step.path)
+        step.certainty.words?.let { QuietText(stringResource(it)) }
         if (step.intents.isNotEmpty()) {
             StrongButton(
                 stringResource(R.string.open_phone_settings),
