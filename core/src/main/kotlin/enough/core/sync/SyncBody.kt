@@ -21,9 +21,9 @@ data class SyncBody(
     }
 }
 
-/** [state] is a name from GuardHealth, [lastSeen] is in milliseconds since 1970. */
+/** [guard] is a name from GuardHealth, [lastSeen] is in Unix seconds. */
 @Serializable
-data class SyncHealth(val state: String, val lastSeen: Long)
+data class SyncHealth(val guard: String, val lastSeen: Long)
 
 /** Sending the same bucket and target again replaces the earlier value. */
 @Serializable
@@ -32,7 +32,7 @@ data class SyncUsage(val bucket: Long, val target: String, val seconds: Long)
 @Serializable
 data class SyncUnlocks(val bucket: Long, val count: Int)
 
-/** [at] is in milliseconds since 1970. */
+/** [at] is in Unix seconds. */
 @Serializable
 data class SyncBlock(val at: Long, val target: String, val reason: String)
 

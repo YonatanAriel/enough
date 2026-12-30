@@ -17,27 +17,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SyncBodiesTest {
-    private val health = SyncHealth("RUNNING", 1_798_600_000_000)
+    private val health = SyncHealth("RUNNING", 1_798_600_000)
     private val record = UsageRecord(
         usage = listOf(
             UsageEntry(1983456, "app:$INSTAGRAM", 412_900),
             UsageEntry(1983456, "site:news.example", 2_000_000),
         ),
         unlocks = mapOf(1983456L to 3),
-        blocks = listOf(BlockEntry(1_785_110_400_000, "site:news.example", "DAILY_LIMIT")),
+        blocks = listOf(BlockEntry(1_785_110_400_999, "site:news.example", "DAILY_LIMIT")),
     )
 
     private fun body(rules: RuleSet? = null, zone: String = "Asia/Jerusalem", name: String = "Instagram") =
-        SyncBodies.of(record, rules, health, ZoneId.of(zone)) { name }
+        SyncBodies.piece(record, rules, health, ZoneId.of(zone)) { name }.body
 
     @Test
     fun `the body has the agreed shape`() {
         val expected = """
-            {"version":1,"timeZone":"Asia/Jerusalem","health":{"state":"RUNNING","lastSeen":1798600000000},
+            {"version":1,"timeZone":"Asia/Jerusalem","health":{"guard":"RUNNING","lastSeen":1798600000},
              "usage":[{"bucket":1983456,"target":"app:$INSTAGRAM","seconds":412},
                       {"bucket":1983456,"target":"site:news.example","seconds":900}],
              "unlocks":[{"bucket":1983456,"count":3}],
-             "blocks":[{"at":1785110400000,"target":"site:news.example","reason":"DAILY_LIMIT"}],
+             "blocks":[{"at":1785110400,"target":"site:news.example","reason":"DAILY_LIMIT"}],
              "appNames":{"$INSTAGRAM":"Instagram"}}
         """
         assertEquals(Json.parseToJsonElement(expected), Json.parseToJsonElement(SyncJson.encode(body())))
