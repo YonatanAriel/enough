@@ -1,6 +1,7 @@
 import { useEffect } from "preact/hooks";
 import type { Rule } from "../../core/types";
 import { ask } from "../../messages";
+import { askAccess } from "../../storage/access";
 import { ruleName } from "../shared/rule-text";
 import { useTexts } from "../shared/texts";
 import { putRule } from "./edit-rules";
@@ -17,6 +18,8 @@ export function DeletedNote({ rule, onDone }: { rule: Rule; onDone: () => void }
   }, [rule]);
 
   const undo = () => {
+    // Access may have been given back already. Chrome doesn't ask again for what it allowed before.
+    void askAccess(rule.sites);
     void putRule(rule);
     onDone();
   };

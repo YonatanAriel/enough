@@ -19,6 +19,7 @@ export async function connect(typedAddress: string, typedKey: string): Promise<C
     await returnUnusedAccess();
     return answer.problem;
   }
+  if (!(await chrome.permissions.contains({ origins: [serverPattern(address)] }))) return "noAccess";
   await save({ phone: { address, rules: answer.ruleSet, checkedAt: Date.now(), problem: null }, phoneKey: key });
   return null;
 }

@@ -21,6 +21,8 @@ export async function missingAccess(policy: Policy): Promise<string[]> {
 }
 
 async function withoutAccess(sites: string[]): Promise<string[]> {
+  // Nearly always everything is allowed, and then one question to Chrome is enough.
+  if (await chrome.permissions.contains({ origins: sites.map(patternFor) })) return [];
   const allowed = await Promise.all(sites.map((site) => chrome.permissions.contains({ origins: [patternFor(site)] })));
   return sites.filter((_, index) => !allowed[index]);
 }

@@ -9,6 +9,7 @@ export type RuleSetResult = { ruleSet: RuleSet } | { problem: RuleSetProblem };
 export const MAX_SITES = 200;
 export const MAX_HOURS = 14;
 const MAX_RULES = 50;
+const MAX_ALL_SITES = 1000;
 const MAX_TEXT = 200;
 
 /**
@@ -36,6 +37,7 @@ export function readRuleSet(value: unknown): RuleSetResult {
 function readRules(value: unknown): Rule[] {
   const rules = list(value, MAX_RULES).map(readRule);
   if (new Set(rules.map(({ id }) => id)).size !== rules.length) throw new TypeError("two rules with one id");
+  if (rules.flatMap(({ sites }) => sites).length > MAX_ALL_SITES) throw new TypeError("too many sites");
   return rules;
 }
 

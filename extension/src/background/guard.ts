@@ -25,6 +25,16 @@ const CHECK_CLOSED_MS = 10_000;
  * restart repairs itself on the next one.
  */
 export const guard = oneAtATime(async () => {
+  try {
+    await makeItSo();
+  } catch (error) {
+    console.error(error);
+    const { language } = await read("language");
+    await showInToolbar({ state: "failed" }, language);
+  }
+});
+
+async function makeItSo(): Promise<void> {
   const saved = await read("on", "language", "warn", "laptopRules", "phone", "usage");
   const counting = await readCounting();
   const now = Date.now();
@@ -49,12 +59,12 @@ export const guard = oneAtATime(async () => {
     saveCounting(next),
     setHeartbeat(next.sites.length > 0),
     wakeAt(nextMoment(inUse, facts, open.length < tabs.length), () => void guard()),
-    updateToolbar(front, ending, facts, saved),
   ]);
+  await updateToolbar(front, ending, facts, saved);
   if (saved.warn && front && ending && warningDue(counting, front.page.host, ending, now)) {
     warn(front.id, siteName(ruleSite(front.page.host, facts.policy.rules) ?? front.page.host), ending, saved.language);
   }
-});
+}
 
 /** Off means off: nothing is blocked and nothing is counted. Only old use is still cleared away. */
 async function standDown(saved: Pick<Saved, "language" | "usage">, now: number): Promise<void> {

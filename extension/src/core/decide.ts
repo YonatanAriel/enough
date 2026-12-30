@@ -35,7 +35,7 @@ export function blockedSites(facts: Facts): string[] {
   return [...new Set(blocks.map(({ site }) => site))].sort();
 }
 
-interface SiteBlock {
+export interface SiteBlock {
   kind: "hours" | "limit";
   rule: PolicyRule;
   site: string;
@@ -43,7 +43,7 @@ interface SiteBlock {
 }
 
 /** The blocks that one rule puts on these sites of its own. */
-function blocksOf(rule: PolicyRule, sites: string[], facts: Facts): SiteBlock[] {
+export function blocksOf(rule: PolicyRule, sites: string[], facts: Facts): SiteBlock[] {
   if (!rule.enabled || sites.length === 0) return [];
   const hours = hoursEnd(rule.blockedHours ?? [], facts.now);
   const day = ownDay(facts.now, facts.policy.dayStartMinute);

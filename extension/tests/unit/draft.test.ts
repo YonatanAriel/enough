@@ -14,6 +14,7 @@ describe("ruleOf", () => {
     ["no site", { pending: "" }, "noSites"],
     ["a bad address", { pending: "hello" }, "invalid"],
     ["a shared ending", { pending: "co.il" }, "tooBroad"],
+    ["a pasted list that is too long", { pending: Array.from({ length: 201 }, (_, id) => `a${id}.com`).join(" ") }, "tooManySites"],
     ["neither limit nor hours", { limitOn: false }, "noTimes"],
     ["hours without days", { hoursOn: true }, "noDays"],
     ["an empty limit", { minutes: "" }, "badMinutes"],

@@ -5,19 +5,13 @@ import { ALARMS, returnAccessSoon, setSyncAlarm } from "./alarms";
 import { guard } from "./guard";
 import { syncPhone } from "../phone/sync";
 import { AWAY_AFTER_S } from "./tabs";
-import { showInToolbar } from "./toolbar";
 
 // Listeners must be set here, at the top level: Chrome wakes the worker for an event only if
 // the listener is already there when this file has run.
 
 void lockStorage();
 
-const look = () =>
-  void guard().catch(async (error) => {
-    console.error(error);
-    const { language } = await read("language");
-    await showInToolbar({ state: "failed" }, language);
-  });
+const look = () => void guard();
 
 const sync = async () => {
   await syncPhone();

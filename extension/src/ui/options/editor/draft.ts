@@ -48,6 +48,7 @@ export function draftOf(rule: Rule | null): Draft {
 /** Moves what was typed into the list. One bad address keeps all of them in the field, to be fixed. */
 export function addPending(draft: Draft): Draft | { problem: DraftProblem } {
   const typed = draft.pending.split(/[\s,;]+/).filter(Boolean);
+  if (typed.length > MAX_SITES) return { problem: { kind: "tooManySites" } };
   const sites = [...draft.sites];
   for (const text of typed) {
     const result = parseSite(text);
