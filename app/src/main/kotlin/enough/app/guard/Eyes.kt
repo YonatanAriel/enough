@@ -53,7 +53,7 @@ class Eyes(private val service: AccessibilityService, onChange: () -> Unit) {
 
     /** When it's worth looking again because two apps are changing places, or one still has to say its name. */
     fun millisToNextLook(): Long? = listOfNotNull(
-        BesideWatch.SETTLE_MILLIS.takeIf { beside.isUnsettled },
+        beside.millisToSettle,
         windows.millisToNextQuestion(),
     ).minOrNull()
 

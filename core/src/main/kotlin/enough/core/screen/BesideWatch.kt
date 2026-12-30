@@ -8,21 +8,21 @@ package enough.core.screen
 class BesideWatch {
     private val since = HashMap<String, Long>()
 
-    /** True when an app was left out for now and it's worth looking again after [SETTLE_MILLIS]. */
-    var isUnsettled = false
+    /** How long after the last look an app that was left out for now will count. Null when none was. */
+    var millisToSettle: Long? = null
         private set
 
     fun settle(seen: VisibleApps, homeScreens: Set<String>, nowMillis: Long): VisibleApps {
         since.keys.retainAll(seen.beside)
         seen.beside.forEach { since.putIfAbsent(it, nowMillis) }
-        if (seen.front == null || seen.front in homeScreens) return seen.also { isUnsettled = false }
+        if (seen.front == null || seen.front in homeScreens) return seen.also { millisToSettle = null }
 
-        val settled = seen.beside.filterTo(HashSet()) { nowMillis - since.getValue(it) >= SETTLE_MILLIS }
-        isUnsettled = settled.size < seen.beside.size
-        return seen.copy(beside = settled)
+        val (settled, unsettled) = seen.beside.partition { nowMillis - since.getValue(it) >= SETTLE_MILLIS }
+        millisToSettle = unsettled.minOfOrNull { since.getValue(it) + SETTLE_MILLIS - nowMillis }
+        return seen.copy(beside = settled.toSet())
     }
 
-    companion object {
+    private companion object {
         const val SETTLE_MILLIS = 700L
     }
 }
