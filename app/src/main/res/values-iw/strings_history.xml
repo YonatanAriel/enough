@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weekly_title">השבוע שעבר: %1$s ביום</string>
+    <string name="weekly_less">%1$d%% פחות מהשבוע שלפניו.</string>
+    <string name="weekly_more">%1$d%% יותר מהשבוע שלפניו.</string>
+    <string name="weekly_same">אותו דבר כמו בשבוע שלפניו.</string>
+    <string name="weekly_most_used">הכי הרבה זמן: %1$s, %2$s.</string>
+    <plurals name="weekly_blocks">
+        <item quantity="one">החסימה פעלה פעם אחת.</item>
+        <item quantity="two">החסימה פעלה פעמיים.</item>
+        <item quantity="other">החסימה פעלה %1$d פעמים.</item>
+    </plurals>
+
+    <string name="weekly_hours">%1$d ש׳ %2$d דק׳</string>
+    <string name="weekly_minutes">%1$d דק׳</string>
+</resources>

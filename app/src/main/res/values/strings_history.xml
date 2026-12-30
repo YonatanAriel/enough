@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weekly_title">Last week: %1$s a day</string>
+    <string name="weekly_less">%1$d%% less than the week before.</string>
+    <string name="weekly_more">%1$d%% more than the week before.</string>
+    <string name="weekly_same">The same as the week before.</string>
+    <string name="weekly_most_used">Most time: %1$s, %2$s.</string>
+    <plurals name="weekly_blocks">
+        <item quantity="one">Blocking stepped in once.</item>
+        <item quantity="other">Blocking stepped in %1$d times.</item>
+    </plurals>
+
+    <string name="weekly_hours">%1$d h %2$d min</string>
+    <string name="weekly_minutes">%1$d min</string>
+</resources>
