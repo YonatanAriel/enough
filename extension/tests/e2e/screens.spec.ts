@@ -16,7 +16,7 @@ for (const language of ["he", "en"] as const) {
           [
             rule({ id: "a", name: he ? "לילות" : "Nights", sites: ["facebook.com", "xn--6dbbec0c.co.il"], blockedHours: [hoursAround(-60, 400)] }),
             rule({ id: "b", limit: { minutes: 30, shared: true } }),
-            rule({ id: "c", name: he ? "חדשות" : "News", sites: ["news.example"], enabled: false, blockedHours: [hoursAround(60, 90)] }),
+            rule({ id: "c", sites: ["xn--6dbbec0c.co.il"], enabled: false, blockedHours: [hoursAround(60, 90)] }),
           ],
           { dayStartMinute: half.laptopRules.dayStartMinute, sections: ["INSTAGRAM_REELS"] },
         ),
@@ -42,6 +42,8 @@ for (const language of ["he", "en"] as const) {
       await page.screenshot({ path: shot("editor-narrow"), fullPage: true });
       await show("blocked.html#https://www.facebook.com/", 1280, 800);
       await page.screenshot({ path: shot("blocked") });
+      await show("blocked.html#https://xn--6dbbec0c.co.il/", 1280, 800);
+      await page.screenshot({ path: shot("blocked-hebrew-name") });
       await show("blocked.html#https://www.instagram.com/reels/", 1280, 800);
       await page.screenshot({ path: shot("blocked-reels") });
       await show("blocked.html#https://www.facebook.com/", 420, 760);

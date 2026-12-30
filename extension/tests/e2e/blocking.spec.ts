@@ -106,12 +106,14 @@ test("blocking works while the extension's worker is stopped", async ({ browser_
 
   // A mark in the worker's memory is lost only when Chrome really stops it.
   await (await browser.worker()).evaluate(() => void Object.assign(globalThis, { mark: true }));
-  const screen = await browser.open("popup.html");
-  const tools = await browser.context.newCDPSession(screen);
-  const { targetInfos } = await tools.send("Target.getTargets");
-  const worker = targetInfos.find(({ type }) => type === "service_worker")!;
-  await tools.send("Target.closeTarget", { targetId: worker.targetId });
-  await expect.poll(() => browser.context.serviceWorkers().length).toBe(0);
+  // An empty page, because a page of the extension would wake the worker again.
+  const tools = await browser.context.newCDPSession(await browser.context.newPage());
+  const workers = async () => {
+    const { targetInfos } = await tools.send("Target.getTargets");
+    return targetInfos.filter(({ type, url }) => type === "service_worker" && url.includes(browser.id)).map(({ targetId }) => targetId);
+  };
+  for (const targetId of await workers()) await tools.send("Target.closeTarget", { targetId });
+  await expect.poll(workers).toEqual([]);
 
   await expect(await browser.visit("https://instagram.com/after")).toHaveURL(blockPage);
   expect(await (await browser.worker()).evaluate(() => "mark" in globalThis)).toBe(false);
