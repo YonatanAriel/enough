@@ -1,0 +1,35 @@
+/* Deep water, mist, marigold for time that is left, plum for blocked. Red is never used for blocking. */
+:root {
+  color-scheme: light;
+  --ground: #e9eff0;
+  --sheet: #fafcfc;
+  --ink: #10262a;
+  --quiet: #4a6266;
+  --line: #c4d1d3;
+  --track: #cfdadc;
+  --action: #0e3a40;
+  --on-action: #fafcfc;
+  --marigold: #eda420;
+  --left-text: #7a4f00;
+  --plum: #6a2c5b;
+  --problem: #8a2f12;
+  --focus: #0e3a40;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #0a2226;
+    --sheet: #123238;
+    --ink: #dce8e8;
+    --quiet: #9db5b8;
+    --line: #2b4f55;
+    --track: #1d434a;
+    --action: #dce8e8;
+    --on-action: #0a2226;
+    --left-text: #f3bb55;
+    --plum: #c678b1;
+    --problem: #ffb59c;
+    --focus: #eda420;
+  }
+}

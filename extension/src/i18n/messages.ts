@@ -6,6 +6,7 @@ type With = (value: string) => string;
 /** Every text the extension shows. A missing translation is a type error. */
 export interface Messages {
   direction: "rtl" | "ltr";
+  locale: string;
   otherLanguage: string;
   appName: string;
   shortDuration: (hours: number, minutes: number) => string;
@@ -19,7 +20,7 @@ export interface Messages {
   popup: Record<"empty" | "addSite" | "settings" | "approve" | "phoneProblem", string> & { needsAccess: (count: number) => string };
   dayBand: string;
   blocked: Record<"opensAt" | "always" | "fromPhone" | "cleanTab" | "changeRule" | "nothing", string> &
-    Record<"byHours" | "byLimit" | "bySharedLimit" | "bySection" | "sectionHint" | "byRule" | "backTo" | "openNow" | "openSite", With>;
+    Record<"opensOn" | "byHours" | "byLimit" | "bySharedLimit" | "bySection" | "sectionHint" | "byRule" | "backTo" | "openNow" | "openSite", With>;
   sections: Record<"title" | "hint" | "fromPhone", string> & { names: Record<SectionId, string> };
   rules: Record<"title" | "empty" | "add" | "edit" | "fromPhone" | "undo" | "approve", string> & Record<"deleted" | "toggle", With>;
   editor: Record<

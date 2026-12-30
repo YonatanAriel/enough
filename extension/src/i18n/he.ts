@@ -4,6 +4,7 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? one 
 
 export const he: Messages = {
   direction: "rtl",
+  locale: "he-IL",
   otherLanguage: "English",
   appName: "די",
   shortDuration: (hours, minutes) => {
@@ -33,7 +34,7 @@ export const he: Messages = {
     blockedUntil: (time) => `חסום עד ${time}`,
     alwaysBlocked: "חסום תמיד",
     left: (duration) => `נשארו היום ${duration}`,
-    blocksAt: (time) => `נחסם ב־${time}`,
+    blocksAt: (time) => (/^\d/.test(time) ? `נחסם ב־${time}` : `נחסם ב${time}`),
     open: "פתוח",
     needsAccess: "עדיין לא נחסם: צריך אישור ב־Chrome",
   },
@@ -53,6 +54,7 @@ export const he: Messages = {
     bySection: (section) => `${section} חסומים`,
     sectionHint: (site) => `שאר ${site} פתוח.`,
     opensAt: "נפתח שוב",
+    opensOn: (day) => `נפתח שוב ב${day}`,
     always: "חסום בכל שעות היממה",
     byRule: (rule) => `לפי הכלל: ${rule}`,
     fromPhone: "הכלל הזה מוגדר בטלפון.",

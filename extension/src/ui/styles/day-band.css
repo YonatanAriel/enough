@@ -1,0 +1,46 @@
+/* The owner's whole day. Always left to right, in both languages. */
+.day-band {
+  position: relative;
+  padding-block: 6px 26px;
+  --band-height: 28px;
+}
+
+.day-band-track {
+  position: relative;
+  height: var(--band-height);
+  overflow: hidden;
+  background: var(--track);
+}
+
+.day-band-blocked,
+.day-band-used {
+  position: absolute;
+  bottom: 0;
+}
+
+.day-band-blocked {
+  height: 100%;
+  background: var(--plum);
+}
+
+.day-band-used {
+  background: var(--marigold);
+}
+
+.day-band-now {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: calc(var(--band-height) + 12px);
+  margin-left: -2px;
+  background: var(--ink);
+}
+
+.day-band-tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  color: var(--quiet);
+  font-size: 0.75rem;
+  line-height: 16px;
+}

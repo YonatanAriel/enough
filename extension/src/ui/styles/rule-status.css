@@ -1,0 +1,23 @@
+.rule-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rule-status {
+  font-size: 0.9375rem;
+}
+
+.tone-quiet {
+  color: var(--quiet);
+}
+
+.tone-left,
+.tone-attention {
+  color: var(--left-text);
+  font-weight: 600;
+}
+
+.tone-blocked {
+  color: var(--plum);
+  font-weight: 600;
+}

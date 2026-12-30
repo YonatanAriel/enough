@@ -4,6 +4,7 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? one 
 
 export const en: Messages = {
   direction: "ltr",
+  locale: "en-GB",
   otherLanguage: "עברית",
   appName: "Enough",
   shortDuration: (hours, minutes) => (hours ? `${hours} h ${minutes ? `${minutes} min` : ""}`.trim() : `${minutes} min`),
@@ -50,6 +51,7 @@ export const en: Messages = {
     bySection: (section) => `${section} are blocked`,
     sectionHint: (site) => `The rest of ${site} is open.`,
     opensAt: "Opens at",
+    opensOn: (day) => `Opens on ${day} at`,
     always: "Blocked at all times",
     byRule: (rule) => `Your rule: ${rule}`,
     fromPhone: "This rule is set on your phone.",
