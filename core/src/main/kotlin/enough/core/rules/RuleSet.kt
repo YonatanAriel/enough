@@ -1,0 +1,36 @@
+package enough.core.rules
+
+import enough.core.time.DayStart
+import enough.core.time.DayStartChange
+import kotlinx.serialization.Serializable
+
+/** Everything that decides what is blocked. This is also the format shared with the server and the browser extension. */
+@Serializable
+data class RuleSet(
+    val version: Int = FORMAT_VERSION,
+    val updatedAt: String? = null,
+    val dayStartMinute: Int = 0,
+    val dayStartChange: DayStartChange? = null,
+    val paused: Boolean = false,
+    val sections: Set<Section> = emptySet(),
+    val rules: List<Rule> = emptyList(),
+) {
+    val dayStart: DayStart get() = DayStart(dayStartMinute, dayStartChange)
+
+    val activeRules: List<Rule> get() = if (paused) emptyList() else rules.filter(Rule::enabled)
+
+    val activeSections: Set<Section> get() = if (paused) emptySet() else sections
+
+    fun withRule(rule: Rule): RuleSet =
+        if (rules.any { it.id == rule.id }) {
+            copy(rules = rules.map { if (it.id == rule.id) rule else it })
+        } else {
+            copy(rules = rules + rule)
+        }
+
+    fun withoutRule(id: String): RuleSet = copy(rules = rules.filterNot { it.id == id })
+
+    companion object {
+        const val FORMAT_VERSION = 1
+    }
+}
