@@ -19,8 +19,8 @@ block" helps most with the name of the app or browser and its version. Security 
    ```
 
    The emulator tests run on GitHub, or against your own emulator: build the [stand-in apps](testing/README.md), put all
-   APKs into one folder, and run `bash .github/scripts/run-tests.sh FOLDER`. Use an emulator, not your phone: they
-   change its settings.
+   APKs into one folder, and run `bash .github/scripts/run-tests.sh FOLDER`. They change settings and rules, so
+   they stop at once on anything that isn't an emulator.
 
 **Style**
 
