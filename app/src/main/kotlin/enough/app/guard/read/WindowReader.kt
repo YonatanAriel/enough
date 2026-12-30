@@ -10,10 +10,14 @@ import enough.core.screen.ScreenWindow.Kind
 import enough.core.screen.VisibleApps
 
 /** Asks Android which windows are on the screen. */
-class WindowReader(private val service: AccessibilityService, onOwnerFound: () -> Unit) {
-    private val owners = OwnerNames(onOwnerFound)
+class WindowReader(private val service: AccessibilityService, onOwnerAnswer: () -> Unit) {
+    private val owners = OwnerNames(onOwnerAnswer)
     private val display = ScreenSize(service)
     private var windows: List<AccessibilityWindowInfo> = emptyList()
+
+    val isNameOnItsWay: Boolean get() = owners.isNameOnItsWay
+
+    fun millisToNextQuestion(): Long? = owners.millisToNextQuestion()
 
     fun remember(event: AccessibilityEvent) = owners.remember(event)
 

@@ -11,6 +11,8 @@ data class VisibleApps(
     val beside: Set<String> = emptySet(),
     val floating: Set<String> = emptySet(),
     val small: Set<String> = emptySet(),
+    /** Something is in front, but which app it belongs to isn't known (yet). */
+    val isFrontUnknown: Boolean = false,
 ) {
     val all: Set<String> get() = setOfNotNull(front) + beside + floating
 
@@ -25,19 +27,19 @@ data class VisibleApps(
          * the notification shade is reported. The caller then keeps what it knew before.
          */
         fun from(windows: List<ScreenWindow>, screen: Box? = null): VisibleApps? {
-            val apps = windows.filter { it.kind == Kind.APP && it.packageName != null }
-            val (floating, normal) = apps.partition { it.isFloatingVideo }
+            val (floating, normal) = windows.filter { it.kind == Kind.APP }.partition { it.isFloatingVideo }
             val front = normal.firstOrNull { it.isFocused }
                 ?: normal.firstOrNull { it.isActive }
                 ?: normal.firstOrNull()
             if (front == null && floating.isEmpty()) return null
 
-            val shown = normal.groupBy { it.packageName!! }
+            val shown = normal.filter { it.packageName != null }.groupBy { it.packageName!! }
             return VisibleApps(
                 front = front?.packageName,
                 beside = shown.keys - setOfNotNull(front?.packageName),
                 floating = floating.mapNotNull { it.packageName }.toSet(),
                 small = shown.filterValues { all -> screen != null && all.all { it.isSmallOn(screen) } }.keys,
+                isFrontUnknown = front != null && front.packageName == null,
             )
         }
 
