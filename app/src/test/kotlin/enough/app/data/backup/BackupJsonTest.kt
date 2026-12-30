@@ -58,6 +58,21 @@ class BackupJsonTest {
     }
 
     @Test
+    fun `rules of another version are refused, whatever the file around them says`() {
+        val rules = backup.rules
+        assertEquals(ReadBackup.Newer, read(written(backup.copy(rules = rules.copy(version = 2)))))
+        assertEquals(ReadBackup.Damaged, read(written(backup.copy(rules = rules.copy(version = 0)))))
+    }
+
+    @Test
+    fun `a file with millions of tiny entries is refused while it is read`() {
+        val entries = (1L..500_001L).associateWith { 1L }
+        val bytes = written(backup.copy(usage = mapOf("app:a" to entries)))
+        assertTrue("${bytes.size} bytes", bytes.size < 10 * 1024 * 1024)
+        assertEquals(ReadBackup.TooLarge, read(bytes))
+    }
+
+    @Test
     fun `a file that stops answering isn't called damaged`() {
         val broken = object : InputStream() {
             override fun read(): Int = throw IOException("gone")
