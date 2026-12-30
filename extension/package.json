@@ -13,6 +13,7 @@
     "check": "tsc",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "test:question": "QUESTION=1 playwright test question",
     "zip": "node scripts/zip.mjs"
   },
   "dependencies": {

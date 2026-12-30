@@ -68,7 +68,7 @@ test("one warning appears when the last minute begins", async ({ browser_: brows
   const page = await browser.visit("https://www.instagram.com/");
   const pill = page.getByRole("status");
   await expect(pill).toHaveText("One minute left on instagram.com", { timeout: 12_000 });
-  await page.screenshot({ path: "test-results/shots/warning-en.png" });
+  await page.screenshot({ path: "pictures/warning-en.png" });
   await expect(pill).toHaveCount(0, { timeout: 6_000 });
   await page.waitForTimeout(3_000);
   await expect(pill).toHaveCount(0);
@@ -104,10 +104,16 @@ test("blocking works while the extension's worker is stopped", async ({ browser_
   await browser.save({ laptopRules: ruleSet([blockedNow()]) });
   await expect(await browser.visit("https://instagram.com/")).toHaveURL(blockPage);
 
-  const internals = await browser.visit("chrome://serviceworker-internals");
-  await internals.locator("button.stop").first().click();
-  await expect(internals.locator("button.stop").first()).toBeHidden();
+  // A mark in the worker's memory is lost only when Chrome really stops it.
+  await (await browser.worker()).evaluate(() => void Object.assign(globalThis, { mark: true }));
+  const screen = await browser.open("popup.html");
+  const tools = await browser.context.newCDPSession(screen);
+  await tools.send("ServiceWorker.enable");
+  await tools.send("ServiceWorker.stopAllWorkers");
+  await expect.poll(() => browser.context.serviceWorkers().length).toBe(0);
+
   await expect(await browser.visit("https://instagram.com/after")).toHaveURL(blockPage);
+  expect(await (await browser.worker()).evaluate(() => "mark" in globalThis)).toBe(false);
 });
 
 test("rules and use survive a restart of Chrome", async ({ browser_: browser }) => {

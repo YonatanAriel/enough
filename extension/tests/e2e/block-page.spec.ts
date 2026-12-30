@@ -19,7 +19,10 @@ test("a website can't put the block page in a frame", async ({ browser_: browser
     document.body.append(frame);
   }, `chrome-extension://${browser.id}/blocked.html#https://instagram.com/`);
   await page.waitForTimeout(1_000);
-  for (const frame of page.frames().slice(1)) expect(await frame.locator("h1").count().catch(() => 0)).toBe(0);
+  // Chrome puts its own "blocked" page in the frame, which has a heading too. Ours must not be there.
+  const [frame] = page.frames().slice(1);
+  expect(await frame!.locator(".blocked, .blocked-text").count()).toBe(0);
+  expect(await frame!.locator("body").innerText()).not.toContain("instagram.com");
 });
 
 test("other screens can't be opened by a website", async ({ browser_: browser }) => {

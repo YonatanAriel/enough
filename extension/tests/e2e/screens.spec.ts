@@ -7,7 +7,7 @@ for (const language of ["he", "en"] as const) {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`pictures: ${language}, ${colorScheme}`, async ({ browser_: browser }) => {
       const he = language === "he";
-      const shot = (name: string) => `test-results/shots/${name}-${language}-${colorScheme}.png`;
+      const shot = (name: string) => `pictures/${name}-${language}-${colorScheme}.png`;
       const half = almostOver(12 * 60);
       await browser.save({
         language,

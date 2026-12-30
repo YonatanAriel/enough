@@ -16,18 +16,19 @@ export interface Browser {
   restart: () => Promise<Browser>;
 }
 
-export const test = base.extend<{ build: string; web: Web; browser_: Browser }>({
+export const test = base.extend<{ build: string; window_: boolean; web: Web; browser_: Browser }>({
   build: [".test/allowed", { option: true }],
+  window_: [false, { option: true }],
   web: async ({}, use) => {
     const web = await startWeb();
     await use(web);
     web.close();
   },
-  browser_: async ({ web, build }, use) => {
+  browser_: async ({ web, build, window_ }, use) => {
     const profile = mkdtempSync(join(tmpdir(), "enough-"));
     const started: Browser[] = [];
     const start = async (): Promise<Browser> => {
-      const browser = await launch(profile, resolve(build), web, async () => {
+      const browser = await launch(profile, resolve(build), web, !window_, async () => {
         await started.at(-1)!.context.close();
         return start();
       });
@@ -39,9 +40,10 @@ export const test = base.extend<{ build: string; web: Web; browser_: Browser }>(
   },
 });
 
-async function launch(profile: string, extension: string, web: Web, restart: Browser["restart"]): Promise<Browser> {
+async function launch(profile: string, extension: string, web: Web, headless: boolean, restart: Browser["restart"]): Promise<Browser> {
   const context = await chromium.launchPersistentContext(profile, {
     channel: "chromium",
+    headless,
     ignoreHTTPSErrors: true,
     viewport: { width: 1280, height: 800 },
     args: [
