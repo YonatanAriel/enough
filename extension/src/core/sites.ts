@@ -31,9 +31,14 @@ export function siteCovers(site: string, host: string): boolean {
 
 /** Drops sites that a broader one in the same list already covers, so shared time isn't counted twice. */
 export function withoutCovered(sites: string[]): string[] {
-  return sites.filter(
-    (site) => !sites.some((other) => other !== site && siteCovers(other, site)),
-  );
+  const all = new Set(sites);
+  return sites.filter((site) => !parentsOf(site).some((parent) => all.has(parent)));
+}
+
+/** "a.b.com" lies under "b.com" and "com". */
+function parentsOf(site: string): string[] {
+  const labels = site.split(".");
+  return labels.slice(1).map((_, index) => labels.slice(index + 1).join("."));
 }
 
 function hostOf(address: string): string | null {

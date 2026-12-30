@@ -32,3 +32,8 @@ export function secondsUsed(usage: Usage, sites: string[], span: Span): number {
 export function forgetBefore(usage: Usage, oldest: number): Usage {
   return Object.fromEntries(Object.entries(usage).filter(([bucket]) => Number(bucket) * BUCKET >= oldest));
 }
+
+export function oldestUse(usage: Usage): number | null {
+  const buckets = Object.keys(usage).map(Number);
+  return buckets.length > 0 ? Math.min(...buckets) * BUCKET : null;
+}

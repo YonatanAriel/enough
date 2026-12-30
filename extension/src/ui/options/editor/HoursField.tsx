@@ -1,4 +1,5 @@
 import type { BlockedHours } from "../../../core/types";
+import { MAX_HOURS } from "../../../core/validate";
 import { Switch } from "../../shared/Switch";
 import { useTexts } from "../../shared/texts";
 import { newHours, type Draft } from "./draft";
@@ -31,9 +32,11 @@ export function HoursField({ draft, edit, dayStartMinute }: Props) {
               onRemove={hours.length > 1 ? () => edit({ hours: hours.filter((_, i) => i !== index) }) : null}
             />
           ))}
-          <button type="button" class="link-button" onClick={() => edit({ hours: [...hours, newHours()] })}>
-            {editor.addHours}
-          </button>
+          {hours.length < MAX_HOURS && (
+            <button type="button" class="link-button" onClick={() => edit({ hours: [...hours, newHours()] })}>
+              {editor.addHours}
+            </button>
+          )}
         </>
       )}
     </fieldset>

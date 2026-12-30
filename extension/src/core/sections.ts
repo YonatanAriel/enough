@@ -18,8 +18,18 @@ export const SECTIONS: Section[] = [
 ];
 
 export function sectionOf(page: Page): Section | undefined {
-  const folder = page.path.split("/")[1]?.toLowerCase() ?? "";
+  const folder = firstFolder(page.path);
   return SECTIONS.find((section) => siteCovers(section.site, page.host) && section.folders.includes(folder));
+}
+
+/** Also for "//shorts" and "/%73horts": servers read those the same way. */
+function firstFolder(path: string): string {
+  const folder = path.split("/").find((part) => part !== "") ?? "";
+  try {
+    return decodeURIComponent(folder).toLowerCase();
+  } catch {
+    return folder.toLowerCase();
+  }
 }
 
 export function sectionsById(ids: SectionId[]): Section[] {

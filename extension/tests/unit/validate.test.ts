@@ -50,7 +50,11 @@ describe("readRuleSet", () => {
     ["an hour past midnight", (v) => (v.rules[0].blockedHours[0].endMinute = 1440)],
     ["an unknown weekday", (v) => (v.rules[0].blockedHours[0].days = ["FUNDAY"])],
     ["a huge name", (v) => (v.rules[0].name = "x".repeat(10_000))],
-    ["too many rules", (v) => (v.rules = Array(201).fill(v.rules[0]))],
+    ["too many rules", (v) => (v.rules = Array.from({ length: 51 }, (_, id) => ({ ...v.rules[0], id: String(id) })))],
+    ["two rules with one id", (v) => v.rules.push(v.rules[0])],
+    ["too many sites", (v) => (v.rules[0].sites = Array.from({ length: 201 }, (_, id) => `a${id}.com`))],
+    ["too many hours", (v) => (v.rules[0].blockedHours = Array(15).fill(v.rules[0].blockedHours[0]))],
+    ["days that are not a table", (v) => (v.rules[0].limit.byDay = "FRIDAY")],
   ])("refuses %s", (_, edit) => expect(change(edit)).toEqual({ problem: "badAnswer" }));
 
   it.each([null, undefined, "text", 5, []])("refuses %j", (value) => expect(readRuleSet(value)).toEqual({ problem: "badAnswer" }));

@@ -1,4 +1,4 @@
-import { siteName } from "../../shared/site-name";
+import { siteName } from "../../../site-name/site-name";
 import { useTexts } from "../../shared/texts";
 import { addPending, type Draft, type DraftProblem } from "./draft";
 

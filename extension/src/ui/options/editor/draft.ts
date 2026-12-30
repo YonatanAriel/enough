@@ -1,5 +1,6 @@
 import { parseSite, type SiteProblem } from "../../../core/sites";
 import { DAY_MINUTES } from "../../../core/time";
+import { MAX_SITES } from "../../../core/validate";
 import { WEEKDAYS, type BlockedHours, type Rule, type Weekday } from "../../../core/types";
 
 /** A rule while it is being edited: numbers are still text, and switched-off parts keep what was typed. */
@@ -21,7 +22,7 @@ export interface Draft {
 
 export type DraftProblem =
   | { kind: SiteProblem; text: string }
-  | { kind: "noSites" | "noTimes" | "noDays" | "badMinutes" };
+  | { kind: "noSites" | "tooManySites" | "noTimes" | "noDays" | "badMinutes" };
 
 /** Days are left for the owner to choose; the hours are only where the handles start. */
 export const newHours = (): BlockedHours => ({ days: [], startMinute: 22 * 60, endMinute: 7 * 60 });
@@ -60,6 +61,7 @@ export function ruleOf(typed: Draft): { rule: Rule } | { problem: DraftProblem }
   const draft = addPending(typed);
   if ("problem" in draft) return draft;
   if (draft.sites.length === 0) return { problem: { kind: "noSites" } };
+  if (draft.sites.length > MAX_SITES) return { problem: { kind: "tooManySites" } };
   if (!draft.limitOn && !draft.hoursOn) return { problem: { kind: "noTimes" } };
   if (draft.hoursOn && draft.hours.some(({ days }) => days.length === 0)) return { problem: { kind: "noDays" } };
 

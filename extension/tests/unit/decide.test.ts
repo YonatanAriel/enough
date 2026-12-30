@@ -110,6 +110,9 @@ describe("sections", () => {
   it.each([
     ["www.instagram.com", "/reels/abc", true],
     ["instagram.com", "/Reels", true],
+    ["www.youtube.com", "/%73horts/x", true],
+    ["www.youtube.com", "//shorts/x", true],
+    ["www.youtube.com", "/%zz/x", false],
     ["www.instagram.com", "/reel/abc", false],
     ["www.instagram.com", "/stories/x", false],
     ["m.youtube.com", "/shorts/x", true],

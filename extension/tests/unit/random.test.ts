@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { blockOf } from "../../src/core/decide";
+import { blockedSites, blockOf } from "../../src/core/decide";
 import { nextClockChange } from "../../src/core/ahead";
 import { WEEKDAYS, type PolicyRule } from "../../src/core/types";
 import { at, facts, rule } from "./helpers";
@@ -50,4 +50,21 @@ it("agrees with a minute-by-minute reading for random rules", () => {
       for (let moment = start; moment < change; moment += 60_000) expect(plainlyBlocked(rules, moment)).toBe(false);
     }
   }
+});
+
+it("decides quickly for the largest rules it accepts", () => {
+  const rules = Array.from({ length: 50 }, (_, id) =>
+    rule({
+      id: String(id),
+      sites: ["example.com", ...Array.from({ length: 199 }, (_, site) => `a${site}.r${id}.com`)],
+      limit: { minutes: 30, shared: true },
+      blockedHours: Array.from({ length: 14 }, (_, hour) => ({ days: [...WEEKDAYS], startMinute: (id * 14 + hour) * 2, endMinute: ((id * 14 + hour) * 2 + 3) % 1440 })),
+    }),
+  );
+  const now = facts("2027-01-03 00:01", rules);
+  const start = performance.now();
+  blockOf({ host: "example.com", path: "/" }, now);
+  blockedSites(now);
+  nextClockChange(now);
+  expect(performance.now() - start).toBeLessThan(1_500);
 });
