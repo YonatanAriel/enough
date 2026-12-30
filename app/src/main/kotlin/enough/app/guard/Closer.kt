@@ -45,7 +45,9 @@ class Closer(
                 messages.explain(visit, refused.getValue(visit), target, current, book.text, day, isInterrupted)
             }
             step?.let { safely("$it") { take(it, target, book.cleanPage) } }
-            if (current == ExitStep.COVER_WINDOW) safely("cover window") { coverWindow(target, book.text.closed(visit)) }
+            if (current == ExitStep.COVER_WINDOW) {
+                safely("cover window") { coverWindow(target, book.text.closed(visit)) }
+            }
         }
         if (targets.values.none { exiting.current(it) == ExitStep.COVER_WINDOW }) messages.uncoverWindow()
     }

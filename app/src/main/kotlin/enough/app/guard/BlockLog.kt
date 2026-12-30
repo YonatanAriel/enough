@@ -11,8 +11,10 @@ class BlockLog(private val time: TimeKeeper) {
 
     fun note(open: OpenThing, verdict: Verdict, book: Rulebook) = when (verdict) {
         is Verdict.Allowed -> Unit
-        is Verdict.SectionBlocked ->
-            book.sectionBlockKey(open.visit, verdict.section, open.isPrivate)?.let { note(it, BlockReason.SECTION) } ?: Unit
+        is Verdict.SectionBlocked -> {
+            val key = book.sectionBlockKey(open.visit, verdict.section, open.isPrivate)
+            if (key != null) note(key, BlockReason.SECTION) else Unit
+        }
         is Verdict.Blocked -> {
             val key = book.blockKey(open.visit, open.visit.isSiteOf(verdict), open.isPrivate)
             note(key, verdict.reason, verdict.rule.id)

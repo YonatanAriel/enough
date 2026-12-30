@@ -33,7 +33,8 @@ class Eyes(private val service: AccessibilityService, onChange: () -> Unit) {
     fun look(book: Rulebook): List<OpenThing> {
         val seen = windows.visibleApps()
         isWaitingForName = seen?.isFrontUnknown == true && windows.isNameOnItsWay
-        visible = beside.settle(seen?.takeUnless { isWaitingForName } ?: visible, book.homeScreens, SystemClock.uptimeMillis())
+        val usable = seen?.takeUnless { isWaitingForName } ?: visible
+        visible = beside.settle(usable, book.homeScreens, SystemClock.uptimeMillis())
         val apps = visible.all - book.homeScreens - service.packageName
         val readable = apps.filterTo(HashSet()) { it !in visible.floating && book.lookInside.isNeeded(it) }
         inside.follow(readable)

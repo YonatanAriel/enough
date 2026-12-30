@@ -29,7 +29,10 @@ class WindowOwnerTest {
     private val phone = FakePhone()
 
     @Before
-    fun block() = phone.start(RuleSet(rules = listOf(Rule("r", "Evening", apps = setOf("test.game"), limit = DailyLimit(0)))))
+    fun block() {
+        val rule = Rule("r", "Evening", apps = setOf("test.game"), limit = DailyLimit(0))
+        phone.start(RuleSet(rules = listOf(rule)))
+    }
 
     private fun silentWindow(app: String) = phone.window(app).also { it.answerWith(null) }
 
