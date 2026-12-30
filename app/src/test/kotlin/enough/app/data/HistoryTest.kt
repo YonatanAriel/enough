@@ -88,11 +88,15 @@ class HistoryTest {
         val today = Slot(bucket(now.minusHours(1)), "app:app.a")
         database.save(mapOf(yesterday to 60_000L, today to 60_000L))
         stores.rules = RuleSet(rules = listOf(Rule("a", "", apps = setOf("app.a"), limit = DailyLimit(5))))
+        val tomorrow = Slot(bucket(now.plusDays(1)), "app:app.a")
+        database.save(mapOf(tomorrow to 60_000L))
         assertTrue(history.delete(now))
-        assertEquals(today.bucket, database.firstBucket())
+        assertEquals("not even from a clock that was ahead", listOf(today.bucket), storedBuckets())
 
         stores.rules = RuleSet()
         assertTrue(history.delete(now))
         assertNull(database.firstBucket())
     }
+
+    private fun storedBuckets() = database.usage(0..Long.MAX_VALUE).map { it.bucket }
 }

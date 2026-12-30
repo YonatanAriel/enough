@@ -46,7 +46,7 @@ class BackupFilesTest {
         assertTrue(files.export(target))
 
         stores.rules = RuleSet()
-        database.forgetBefore(bucket + 1)
+        database.forgetAllBut(bucket + 1..bucket)
         database.writableDatabase.execSQL("INSERT INTO usage (bucket, key, millis) VALUES ($bucket, 'app:a', 900)")
         val plan = checkNotNull(files.plan((files.read(target) as ReadBackup.Read).backup))
         assertFalse(plan.needsText)

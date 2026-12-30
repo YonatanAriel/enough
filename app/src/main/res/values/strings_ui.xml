@@ -155,6 +155,7 @@
     <string name="typing_detail">Type the letters below. The change applies right after the last one.</string>
     <string name="typing_field">Group %1$d of %2$d: %3$s. Next letter: %4$s</string>
     <string name="typing_progress">%1$d of %2$d letters</string>
+    <string name="try_again">Try again</string>
     <string name="wrong_letter">That was %1$s. The next letter replaces it: %2$s</string>
     <string name="keep_as_it_is">Keep it as it is</string>
     <string name="change_before">Now: %1$s</string>
@@ -173,6 +174,8 @@
     <string name="insights_empty">The picture fills up as the phone is used. There will be something to see tomorrow.</string>
     <string name="today_title">Today</string>
     <string name="today_so_far">Today so far</string>
+    <string name="apps_today_title">Apps today</string>
+    <string name="sites_today_title">Websites today</string>
     <string name="weeks_title">This week and last week</string>
     <string name="this_week">This week so far: %1$s</string>
     <string name="last_week">Last week up to the same day and hour: %1$s</string>
@@ -256,6 +259,11 @@
     <string name="connection_code_hint">The server shows it at the end of its setup.</string>
     <string name="connect">Connect</string>
     <string name="connecting">Connecting</string>
+    <string name="connect_question">Connect to %1$s?</string>
+    <string name="connect_what">From then on this phone sends to that address:</string>
+    <string name="connect_sites">And how long each website was open.</string>
+    <string name="connect_only_own">Whoever runs that server can read all of it. Connect only a server of your own.</string>
+    <string name="sending_to">Sending to %1$s</string>
     <string name="connect_wrong_code">This code isn\'t right. Copy all of it and paste it again.</string>
     <string name="connect_not_saved">The phone couldn\'t keep the code. Free some space and try again.</string>
     <string name="connect_unreachable">The server doesn\'t answer. Check the internet connection and try again.</string>
@@ -266,6 +274,9 @@
     <string name="problem_refused">The server doesn\'t accept this code any more. Disconnect, then connect with a new one.</string>
     <string name="problem_full">The server\'s free quota is used up for today. Sending goes on tomorrow.</string>
     <string name="disconnect">Disconnect</string>
+    <string name="server_has_to_delete">The server still has the history that was deleted on this phone.</string>
+    <string name="disconnect_question">Disconnect before the server deleted it?</string>
+    <string name="disconnect_has_to_delete">The server still has the history that was deleted on this phone. After disconnecting it stays there. It is deleted when the same server is connected again.</string>
     <string name="sent_title">What is sent</string>
     <string name="sent_yes">Your rules, how long each app was open, in quarter hours, what was closed, how often the phone was unlocked, the time zone, and whether blocking works.</string>
     <string name="sent_no">Never: full web addresses, what you type, or what you read.</string>
@@ -277,6 +288,7 @@
     <string name="delete_data_everywhere">All times recorded on this phone and on your server are deleted. The rules stay, and so does today while there is a daily limit. This can\'t be undone.</string>
     <string name="delete_data_done">The history is deleted</string>
     <string name="delete_data_phone_only">Deleted on this phone. The server didn\'t answer, and is asked again by itself.</string>
+    <string name="delete_data_server_refused">Deleted on this phone. The server still has your history, because it doesn\'t accept the code any more. To delete it there too, disconnect and connect with a new code.</string>
 
     <!-- Counted things -->
     <plurals name="hours">

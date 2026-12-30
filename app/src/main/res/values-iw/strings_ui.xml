@@ -155,6 +155,7 @@
     <string name="typing_detail">מקלידים את האותיות שלמטה. השינוי חל מיד אחרי האות האחרונה.</string>
     <string name="typing_field">קבוצה %1$d מתוך %2$d: %3$s. האות הבאה: %4$s</string>
     <string name="typing_progress">%1$d מתוך %2$d אותיות</string>
+    <string name="try_again">לנסות שוב</string>
     <string name="wrong_letter">הוקלדה %1$s. האות הבאה תחליף אותה: %2$s</string>
     <string name="keep_as_it_is">להשאיר כמו שזה</string>
     <string name="change_before">עכשיו: %1$s</string>
@@ -173,6 +174,8 @@
     <string name="insights_empty">התמונה מתמלאת תוך כדי שימוש בטלפון. מחר כבר יהיה מה לראות.</string>
     <string name="today_title">היום</string>
     <string name="today_so_far">היום, עד עכשיו</string>
+    <string name="apps_today_title">אפליקציות היום</string>
+    <string name="sites_today_title">אתרים היום</string>
     <string name="weeks_title">השבוע מול השבוע שעבר</string>
     <string name="this_week">השבוע עד עכשיו: %1$s</string>
     <string name="last_week">בשבוע שעבר, עד אותו יום ושעה: %1$s</string>
@@ -256,6 +259,11 @@
     <string name="connection_code_hint">השרת מציג אותו בסוף ההתקנה שלו.</string>
     <string name="connect">חיבור</string>
     <string name="connecting">מתחבר</string>
+    <string name="connect_question">להתחבר אל %1$s?</string>
+    <string name="connect_what">מעכשיו הטלפון ישלח לכתובת הזו:</string>
+    <string name="connect_sites">וגם כמה זמן כל אתר היה פתוח.</string>
+    <string name="connect_only_own">מי שמפעיל את השרת הזה יכול לקרוא את הכול. כדאי לחבר רק שרת פרטי משלך.</string>
+    <string name="sending_to">נשלח אל %1$s</string>
     <string name="connect_wrong_code">הקוד לא נכון. צריך להעתיק את כולו ולהדביק שוב.</string>
     <string name="connect_not_saved">הטלפון לא הצליח לשמור את הקוד. כדאי לפנות מקום ולנסות שוב.</string>
     <string name="connect_unreachable">השרת לא עונה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</string>
@@ -266,6 +274,9 @@
     <string name="problem_refused">השרת כבר לא מקבל את הקוד הזה. צריך לנתק ולחבר עם קוד חדש.</string>
     <string name="problem_full">המכסה החינמית של השרת נגמרה להיום. השליחה תמשיך מחר.</string>
     <string name="disconnect">ניתוק</string>
+    <string name="server_has_to_delete">ההיסטוריה שנמחקה מהטלפון עדיין שמורה בשרת.</string>
+    <string name="disconnect_question">לנתק לפני שהשרת מחק?</string>
+    <string name="disconnect_has_to_delete">ההיסטוריה שנמחקה מהטלפון עדיין שמורה בשרת. אחרי הניתוק היא תישאר שם, ותימחק כשאותו שרת יחובר שוב.</string>
     <string name="sent_title">מה נשלח</string>
     <string name="sent_yes">הכללים, כמה זמן כל אפליקציה הייתה פתוחה, ברבעי שעה, מה נסגר, כמה פעמים נפתחה נעילת הטלפון, אזור הזמן, והאם החסימה עובדת.</string>
     <string name="sent_no">אף פעם לא: כתובות מלאות, מה שמקלידים או מה שקוראים.</string>
@@ -277,6 +288,7 @@
     <string name="delete_data_everywhere">כל הזמנים שנרשמו בטלפון ובשרת יימחקו. הכללים יישארו, וגם היום הנוכחי אם יש מגבלה יומית. אי אפשר לבטל את זה.</string>
     <string name="delete_data_done">ההיסטוריה נמחקה</string>
     <string name="delete_data_phone_only">נמחק מהטלפון. השרת לא ענה, והבקשה תישלח אליו שוב לבד.</string>
+    <string name="delete_data_server_refused">נמחק מהטלפון. ההיסטוריה עדיין שמורה בשרת, כי הוא כבר לא מקבל את הקוד. כדי למחוק גם שם, צריך לנתק ולחבר עם קוד חדש.</string>
 
     <!-- Counted things -->
     <plurals name="hours">

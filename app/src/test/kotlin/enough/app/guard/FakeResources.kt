@@ -24,8 +24,9 @@ private class FakeInflater(context: Context) : LayoutInflater(context) {
 
     override fun inflate(resource: Int, root: ViewGroup?): View {
         if (resource != R.layout.cover) return TextView(context)
+        val page = root ?: FrameLayout(context)
         val ids = listOf(R.id.cover_title, R.id.cover_reopens, R.id.cover_rule, R.id.cover_leave, R.id.cover_change)
-        return FrameLayout(context).apply { ids.forEach { addView(TextView(context).apply { id = it }) } }
+        return page.apply { ids.forEach { addView(TextView(context).apply { id = it }) } }
     }
 }
 

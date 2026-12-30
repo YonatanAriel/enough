@@ -29,6 +29,7 @@ import enough.app.R
 import enough.app.ui.components.LocalAppCatalog
 import enough.app.ui.components.LocalSwitchLanguage
 import enough.app.ui.contract.FilePicker
+import enough.app.ui.contract.OwnerCheck
 import enough.app.ui.contract.ScreenParts
 import enough.app.ui.navigation.BackStack
 import enough.app.ui.navigation.Screen
@@ -38,9 +39,17 @@ import kotlinx.coroutines.launch
 private val WIDE = 600.dp
 private val ABOVE_THE_PLACES = 72.dp
 
-/** The frame around every screen: the four places, the way back, and short confirmations. */
+/**
+ * The frame around every screen: the four places, the way back, and short confirmations. Where nobody can ask the
+ * [owner], what needs their yes stays closed.
+ */
 @Composable
-fun EnoughApp(parts: ScreenParts, files: FilePicker, stack: BackStack) {
+fun EnoughApp(
+    parts: ScreenParts,
+    files: FilePicker,
+    stack: BackStack,
+    owner: OwnerCheck = OwnerCheck { _, _ -> },
+) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val texts = rememberUpdatedState(confirmations())
@@ -56,7 +65,7 @@ fun EnoughApp(parts: ScreenParts, files: FilePicker, stack: BackStack) {
         Surface(Modifier.fillMaxSize(), color = palette.ground, contentColor = palette.ink) {
             Box(Modifier.safeDrawingPadding()) {
                 Frame(stack) {
-                    KeepWhileOpen(stack) { CurrentScreen(parts, stack, changes, settings) }
+                    KeepWhileOpen(stack) { CurrentScreen(parts, stack, changes, settings, owner) }
                 }
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = ABOVE_THE_PLACES))
             }

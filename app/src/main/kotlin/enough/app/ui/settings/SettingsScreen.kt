@@ -18,11 +18,12 @@ import enough.app.ui.components.Page
 import enough.app.ui.components.QuietText
 import enough.app.ui.components.StrongButton
 import enough.app.ui.components.pageMargin
+import enough.app.ui.words.isolated
 import enough.core.rules.RuleSet
 
-/** Everything that can be chosen, grouped by what it is about. */
+/** Everything that can be chosen, grouped by what it is about. While data goes to a [server], its address is shown. */
 @Composable
-fun SettingsScreen(settings: AppSettings, rules: RuleSet, actions: SettingsScreenActions) {
+fun SettingsScreen(settings: AppSettings, rules: RuleSet, server: String?, actions: SettingsScreenActions) {
     Page(stringResource(R.string.place_settings)) {
         DayAndText(settings, rules, actions)
         Messages(settings, actions.onChange)
@@ -38,7 +39,11 @@ fun SettingsScreen(settings: AppSettings, rules: RuleSet, actions: SettingsScree
             LinkRow(
                 stringResource(R.string.connection_title),
                 actions.onConnection,
-                detail = stringResource(R.string.connection_link),
+                detail = if (server == null) {
+                    stringResource(R.string.connection_link)
+                } else {
+                    stringResource(R.string.sending_to, isolated(server))
+                },
             )
         }
         Group(R.string.blocking_title) {

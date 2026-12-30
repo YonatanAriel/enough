@@ -48,8 +48,8 @@ class InsideWatch(private val windows: WindowReader, private val onChange: () ->
         lookIn(app, delayMillis)
     }
 
-    /** The browser was sent to another page. From now on a hidden address no longer means the old one. */
-    fun forgetPage(browser: String) = worker.run("forget page") { reader.forgetPage(browser) }
+    /** The browser was sent to another page. */
+    fun leavePage(browser: String) = worker.run("leave page") { reader.leavePage(browser) }
 
     fun stop() {
         looks.keepOnly(emptySet())

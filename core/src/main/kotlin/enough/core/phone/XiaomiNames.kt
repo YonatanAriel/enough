@@ -6,6 +6,15 @@ internal object XiaomiNames {
     val MANAGE_APPS = SettingName("Manage apps", "ניהול יישומים")
     val PERMISSIONS = SettingName("Permissions")
     val AUTOSTART = SettingName("Background autostart", "הפעלה אוטומטית ברקע")
+    val OTHER_PERMISSIONS = SettingName("Other permissions", "הרשאות אחרות")
+
+    val NEW_WINDOWS = SettingName(
+        "Open new windows while running in the background",
+        "לאפשר פתיחת חלונות חדשים בזמן שהיישום רץ ברקע",
+    )
+
+    /** What MIUI calls [NEW_WINDOWS]. */
+    val POP_UP_WINDOWS = SettingName("Display pop-up windows while running in the background")
     val ADDITIONAL_SETTINGS = SettingName("Additional settings", "הגדרות נוספות")
     val ALLOW_RESTRICTED = SettingName("Allow restricted settings", "אפשר הגדרות מוגבלות")
 

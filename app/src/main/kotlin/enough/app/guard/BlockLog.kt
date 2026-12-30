@@ -4,7 +4,6 @@ import android.os.SystemClock
 import enough.core.decide.BlockReason
 import enough.core.decide.Verdict
 import enough.core.screen.BlockStreak
-import enough.core.usage.UsageKey
 
 /** Notes each block once, however often a closed app is tapped. */
 class BlockLog(private val time: TimeKeeper) {
@@ -12,7 +11,10 @@ class BlockLog(private val time: TimeKeeper) {
 
     fun note(open: OpenThing, verdict: Verdict, book: Rulebook) = when (verdict) {
         is Verdict.Allowed -> Unit
-        is Verdict.SectionBlocked -> note(UsageKey.section(verdict.section), BlockReason.SECTION)
+        is Verdict.SectionBlocked -> {
+            val key = book.sectionBlockKey(open.visit, verdict.section, open.isPrivate)
+            if (key != null) note(key, BlockReason.SECTION) else Unit
+        }
         is Verdict.Blocked -> {
             val key = book.blockKey(open.visit, open.visit.isSiteOf(verdict), open.isPrivate)
             note(key, verdict.reason, verdict.rule.id)

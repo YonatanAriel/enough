@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import enough.app.ui.connection.ConnectionScreen
+import enough.app.ui.contract.OwnerCheck
 import enough.app.ui.contract.ScreenParts
 import enough.app.ui.home.HomeActions
 import enough.app.ui.home.HomeScreen
@@ -20,7 +21,13 @@ import enough.app.ui.setup.SetupScreen
 
 /** Connects the screen that is open to the parts it needs. */
 @Composable
-fun CurrentScreen(parts: ScreenParts, stack: BackStack, changes: Changes, settings: SettingsScreenActions) {
+fun CurrentScreen(
+    parts: ScreenParts,
+    stack: BackStack,
+    changes: Changes,
+    settings: SettingsScreenActions,
+    owner: OwnerCheck,
+) {
     val rules by parts.rules.current.collectAsState()
     val turnOn = { changes.make(rules.copy(paused = false)) }
 
@@ -41,7 +48,7 @@ fun CurrentScreen(parts: ScreenParts, stack: BackStack, changes: Changes, settin
             val status by parts.connection.status.collectAsState()
             val preferences by parts.settings.current.collectAsState()
             val sendSites = { on: Boolean -> changes.preference { it.copy(syncSites = on) } }
-            ConnectionScreen(status, preferences.syncSites, sendSites, parts.connection, stack::back)
+            ConnectionScreen(status, preferences.syncSites, sendSites, parts.connection, owner, stack::back)
         }
         Screen.About -> AboutScreen(parts.about, stack::back)
     }
@@ -81,7 +88,8 @@ private fun MainPlace(
         }
         Place.SETTINGS -> {
             val settings by parts.settings.current.collectAsState()
-            SettingsScreen(settings, rules, settingsActions)
+            val server by parts.connection.status.collectAsState()
+            SettingsScreen(settings, rules, server?.host, settingsActions)
         }
     }
 }

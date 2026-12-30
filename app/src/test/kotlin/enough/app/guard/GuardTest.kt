@@ -4,12 +4,11 @@ package enough.app.guard
 
 import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
 import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
-import android.app.KeyguardManager
 import android.graphics.Rect
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import enough.app.data.Stores
 import enough.app.data.UsageDatabase
 import enough.app.widget.HomeWidget
 import enough.app.widget.WidgetLimit
@@ -22,7 +21,6 @@ import enough.core.usage.Bucket
 import enough.core.usage.UsageTally.Slot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -39,13 +37,7 @@ class GuardTest {
     private fun rule(vararg apps: String, sites: Set<String> = emptySet(), minutes: Int = 0) =
         Rule("r", "Evening", apps = apps.toSet(), sites = sites, limit = DailyLimit(minutes))
 
-    private fun start(rules: RuleSet) {
-        Stores(phone.service).rules = rules
-        phone.start()
-    }
-
-    @Before
-    fun unlock() = shadowOf(phone.service.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(false)
+    private fun start(rules: RuleSet) = phone.start(rules)
 
     @Test
     fun `a blocked app is covered and left at once`() {
@@ -87,7 +79,7 @@ class GuardTest {
         repeat(200) {
             phone.show(phone.window("test.game"), phone.window(HOME_SCREEN, focused = false))
             phone.show(phone.window(HOME_SCREEN))
-            phone.pass(400)
+            phone.pass(400, patience = 1)
         }
         assertEquals(200, phone.pressed.size)
         assertTrue(phone.pressed.all { it == GLOBAL_ACTION_HOME })
@@ -130,7 +122,7 @@ class GuardTest {
     fun `a limit that runs out during use closes the app without any event`() {
         start(RuleSet(rules = listOf(rule("test.game", minutes = 1))))
         phone.show(phone.window("test.game"))
-        phone.pass(58_000)
+        phone.pass(58_000, patience = 1)
         assertTrue(phone.pressed.isEmpty())
         phone.pass(5_000)
         assertTrue(GLOBAL_ACTION_HOME in phone.pressed)
@@ -195,6 +187,18 @@ class GuardTest {
         assertTrue(phone.pressed.isEmpty())
         phone.show(phone.window("test.notes"))
         assertTrue("EnoughWindowCover" !in phone.overlays())
+    }
+
+    @Test
+    fun `an app that rings with nothing but a sound stays open, and an alarm changes nothing`() {
+        start(RuleSet(rules = listOf(rule("com.whatsapp"))))
+        phone.sound(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+        phone.show(phone.window("com.whatsapp"))
+        phone.pass(1_000)
+        assertTrue(phone.pressed.isEmpty() && phone.overlays().isEmpty())
+        phone.sound(AudioAttributes.USAGE_ALARM)
+        phone.pass(100)
+        assertEquals(listOf(GLOBAL_ACTION_HOME), phone.pressed)
     }
 
     @Test

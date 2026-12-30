@@ -16,6 +16,8 @@
     <string name="setup_notifications_why">Mainly for one message: that blocking stopped. Also for the time left and the weekly summary, which can both be turned off.</string>
     <string name="setup_autostart_title">Let it start by itself</string>
     <string name="setup_autostart_why">Phones from this maker close apps in the background. Without this switch, blocking may not come back. Installing the app again can turn the switch off.</string>
+    <string name="setup_new_windows_title">Let it open pages</string>
+    <string name="setup_new_windows_why">When a website is blocked, the app opens a clean tab in the browser. On phones from this maker that needs this permission. Without it nothing opens and the phone doesn\'t say so: the browser goes back or closes instead, and \"Change the rule\" on the cover does nothing.</string>
     <string name="setup_battery_title">Don\'t let battery saving stop it</string>
     <string name="setup_battery_why">Choose the option without restrictions, so the phone doesn\'t close the app while the screen is off.</string>
     <string name="setup_lock_title">Lock it in recent apps</string>

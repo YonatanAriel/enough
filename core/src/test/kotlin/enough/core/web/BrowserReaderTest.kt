@@ -2,9 +2,10 @@ package enough.core.web
 
 import enough.core.screen.FakeNode
 import enough.core.screen.screen
+import enough.core.web.BrowserSight.Hidden
 import enough.core.web.BrowserSight.NoPage
 import enough.core.web.BrowserSight.Page
-import enough.core.web.BrowserSight.Unclear
+import enough.core.web.BrowserSight.Typing
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -33,8 +34,8 @@ class BrowserReaderTest {
 
     @Test
     fun `typing and a hidden bar say nothing`() {
-        assertEquals(Unclear, inChrome(view("url_bar", "exam", focused = true)))
-        assertEquals(Unclear, inChrome())
+        assertEquals(Typing, inChrome(view("url_bar", "exam", focused = true)))
+        assertEquals(Hidden, inChrome())
     }
 
     @Test

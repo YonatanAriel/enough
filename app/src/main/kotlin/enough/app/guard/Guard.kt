@@ -125,14 +125,15 @@ class Guard(private val service: AccessibilityService) {
     private fun close(open: List<OpenThing>, verdicts: Map<Visit, Verdict>, book: Rulebook, day: DayWindow) {
         val isInterrupted = interruptions.isActive
         val refused = verdicts.filter { (visit, verdict) ->
-            verdict !is Verdict.Allowed && !book.protectedApps.isProtected(visit.app, interruptions.isInCall)
+            verdict !is Verdict.Allowed && !book.protectedApps.isProtected(visit.app, interruptions.isCall)
         }
         if (isInterrupted) messages.hideCover()
+        if (eyes.isWaitingForName) return
         if (refused.values.none { it is Verdict.Blocked }) {
             messages.hideCoverIfReplaced(eyes.visible.front, book.homeScreens)
         }
 
-        closer.close(refused, eyes.visible, book.text, day.weekday, isInterrupted)
+        closer.close(refused, eyes.visible, book, day.weekday, isInterrupted)
         open.forEach { thing -> refused[thing.visit]?.let { blocks.note(thing, it, book) } }
     }
 

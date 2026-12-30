@@ -11,8 +11,8 @@ object HealthWatch {
         WatchdogJob.keepScheduled(context)
     }
 
-    /** The owner switched it off. It stays off, and nothing nags about it. */
-    fun guardSwitchedOff(context: Context) {
+    /** Android ended it in an orderly way. When the owner switched it off, it stays off and nothing nags about it. */
+    fun guardSaidGoodbye(context: Context) {
         GuardLog(context).goodbye()
         StopAlert(context).clear()
         HomeWidget.blockingStopped(context)

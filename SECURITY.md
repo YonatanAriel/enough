@@ -13,8 +13,10 @@ This is a small free project, so there is no promised answer time and no reward.
 | Threat | What stands against it |
 |---|---|
 | Another app on the phone reads the history or changes rules | Files are in the app's private storage. Messages between its two processes can't come from other apps. The only parts others can open are the main screen and the accessibility service, and only Android may connect to that one |
-| Another app exempts itself from blocking | Apps that are never blocked are asked from Android, and for phone, clock and settings only those that came with the phone count |
-| A damaged or hostile backup file | Size limit, every value is checked, and a file that loosens rules needs the typed text |
+| Another app exempts itself from blocking | Apps that are never blocked are asked from Android, and for phone, clock and settings only those that came with the phone count. The same goes for home screens, and the one in use |
+| Another app puts its name on a blocked app's window | A second name for a window counts only when the window itself confirms it |
+| A damaged or hostile backup file | Limits on size and entries, every value is checked, and a file that loosens rules needs the typed text. A file never changes what is recorded or sent |
+| Somebody gets you to paste the code of their server | The app shows the address and what goes there, and asks for the phone's lock before it connects. The address stays in the settings |
 | Somebody reads or changes what is sent | HTTPS only. Redirects aren't followed, so the key can't travel elsewhere |
 | A copy of the phone's files | The server's key is encrypted with one from Android's key store. The history isn't encrypted beyond what the phone does itself |
 | A stranger finds the server | Every address that returns data needs a key or a token. The server stores only their hashes. [More](server/README.md#what-it-can-and-cant-do) |

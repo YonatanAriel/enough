@@ -71,7 +71,9 @@ sequenceDiagram
 2. **See.** [`WindowReader`](../app/src/main/kotlin/enough/app/guard/read/WindowReader.kt) asks for the window list, and
    [`VisibleApps`](../core/src/main/kotlin/enough/core/screen/VisibleApps.kt) tells the app in front from those beside
    it and floating videos. Android may still hand out the old list right after an app opens, so the guard looks again
-   after 50 and 150 ms ([`GuardTimer`](../app/src/main/kotlin/enough/app/guard/GuardTimer.kt)).
+   after 50 and 150 ms ([`GuardTimer`](../app/src/main/kotlin/enough/app/guard/GuardTimer.kt)). While the app in front
+   hasn't said its name yet, nothing is closed
+   ([`OwnerNames`](../app/src/main/kotlin/enough/app/guard/read/OwnerNames.kt)).
 3. **Look inside**, only where there is a reason
    ([`LookInside`](../core/src/main/kotlin/enough/core/screen/LookInside.kt)).
    [`BrowserReader`](../core/src/main/kotlin/enough/core/web/BrowserReader.kt) reads the address bar;
@@ -103,12 +105,18 @@ The message appears first, then the guard takes one step at a time and checks wh
 | App | Home |
 | App in a small window | Home three times, Back, then a cover on that window only |
 | Floating video | Dismiss twice, then a cover on that window only |
-| Website | A clean page in the same browser twice, then Home |
+| Website | A clean page in the same browser, Back twice, then Home |
 | Section of an app | Back twice, open the app at its first screen, then Home |
 | Section of a website | Back, a clean page, then Home |
 
-The clean page is Google's home page. It keeps the browser usable; going Home would bring the blocked page back every
-time the browser opens ([`Exits`](../app/src/main/kotlin/enough/app/guard/Exits.kt)). The full cover leaves by itself
+The clean page is Google's home page, or another one when a rule covers that
+([`CleanPage`](../core/src/main/kotlin/enough/core/web/CleanPage.kt)). It keeps the browser usable; going Home would
+bring the blocked page back every time the browser opens
+([`Exits`](../app/src/main/kotlin/enough/app/guard/Exits.kt)). Xiaomi phones ignore a page that is opened from the
+background unless the owner allows it, and don't say so. That is why Back comes next.
+
+Inside an app, the guard takes the next step only after it looked again since the last one had its time
+([`Closer`](../app/src/main/kotlin/enough/app/guard/Closer.kt)). The full cover leaves by itself
 after 8 seconds, so it can never trap anybody ([`Cover`](../app/src/main/kotlin/enough/app/guard/cover/Cover.kt)).
 
 ## Counting time
@@ -153,16 +161,17 @@ A test makes 20,000 random edits and checks that no free one opens anything
 - **Every 15 minutes**, and after a restart or an update, a job in the main process asks the guard whether it works
   ([`WatchdogJob`](../app/src/main/kotlin/enough/app/health/WatchdogJob.kt)).
 - **Switched off or killed?** Android says goodbye to a service that the owner switches off, and nothing to one that is
-  killed. After a goodbye it stays off and nothing nags. Without one, a notification says that blocking stopped
+  killed. After a goodbye it stays off and nothing nags. Without one, or while Android's list still says that it is
+  on, a notification says that blocking stopped
   ([`Diagnosis`](../app/src/main/kotlin/enough/app/health/Diagnosis.kt)).
 - **Setup** knows where the needed settings are on different phones, and how sure it is
   ([`PhoneGuide`](../core/src/main/kotlin/enough/core/phone/PhoneGuide.kt)).
 
 ## The way to the server
 
-Nothing is sent until the owner pastes a connection code. After that
-[`SyncJob`](../app/src/main/kotlin/enough/app/sync/SyncJob.kt) runs every half hour, and about ten seconds after a rule
-changed, when the phone is online.
+Nothing is sent until the owner pastes a connection code, sees which address it leads to, and unlocks the phone once
+more. After that [`SyncJob`](../app/src/main/kotlin/enough/app/sync/SyncJob.kt) runs every half hour, and about ten
+seconds after a rule changed, when the phone is online.
 
 1. [`Outbox`](../app/src/main/kotlin/enough/app/sync/Outbox.kt) picks the rows that the server hasn't confirmed.
 2. [`Sender`](../app/src/main/kotlin/enough/app/sync/Sender.kt) sends them in pieces over HTTPS and marks each piece

@@ -7,14 +7,23 @@ import enough.core.sync.Connection
 import enough.core.sync.ConnectionCode
 import enough.core.sync.SyncBodies
 import enough.core.sync.SyncBody
+import java.net.URI
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** What the screens show about the owner's server. */
-data class ServerStatus(val host: String, val lastSent: Instant?, val problem: SyncProblem?)
+/**
+ * What the screens show about the owner's server. When it [hasToDelete], it still holds a history that was deleted
+ * here.
+ */
+data class ServerStatus(
+    val host: String,
+    val lastSent: Instant?,
+    val problem: SyncProblem?,
+    val hasToDelete: Boolean = false,
+)
 
 /** What came of a pasted code. The last one means that the phone is full or its key store fails. */
 enum class ConnectResult { CONNECTED, WRONG_CODE, UNREACHABLE, NOT_SAVED }
@@ -25,6 +34,9 @@ enum class DeleteResult {
 
     /** Deleted here. The server didn't answer, and is asked again as soon as it does. */
     PHONE_ONLY,
+
+    /** Deleted here. The server refused, because it doesn't accept the key any more, so it still has everything. */
+    SERVER_REFUSED,
     FAILED,
 }
 
@@ -41,7 +53,10 @@ class ServerLink(
     /** Null when nothing is connected. */
     suspend fun status(): ServerStatus? = withContext(Dispatchers.IO) {
         val state = states.read()
-        connections.host()?.let { ServerStatus(it, state.lastSentAt?.let(Instant::ofEpochMilli), state.problem) }
+        connections.url()?.let { url ->
+            val lastSent = state.lastSentAt?.let(Instant::ofEpochMilli)
+            ServerStatus(URI(url).host, lastSent, state.problem, hasToDelete = state.deleteAt == url)
+        }
     }
 
     /** Knocks at the server before anything is saved, so a wrong code is noticed while it is still on the screen. */
@@ -54,7 +69,10 @@ class ServerLink(
         }
     }
 
-    /** Stops sending and forgets the key. What the server already has stays there. */
+    /**
+     * Stops sending and forgets the key. What the server already has stays there. If it still had to delete something,
+     * it is told so when the same server is connected again.
+     */
     suspend fun disconnect() = exclusively { forget() }
 
     /** Deletes the history here and on the server. The rules stay. */
@@ -68,11 +86,18 @@ class ServerLink(
 
     private fun deleteOnServer(): DeleteResult {
         val connection = connections.read()
-        val isDeleted = connection != null && serverOf(connection).deleteData() == null
-        if (isDeleted) outbox.sendAllAgain()
-        states.save(states.read().copy(hasToDelete = !isDeleted, sentRules = null))
+        val problem = if (connection == null) SyncProblem.REFUSED else serverOf(connection).deleteData()
+        if (problem == null) outbox.sendAllAgain()
+        val state = states.read()
+        val url = connections.url()
+        val deleteAt = if (problem == null) state.deleteAt.takeIf { it != url } else url
+        states.save(state.copy(deleteAt = deleteAt, problem = problem, sentRules = null))
         schedule.soon()
-        return if (isDeleted) DeleteResult.DONE else DeleteResult.PHONE_ONLY
+        return when (problem) {
+            null -> DeleteResult.DONE
+            SyncProblem.REFUSED -> DeleteResult.SERVER_REFUSED
+            SyncProblem.UNREACHABLE, SyncProblem.FULL_FOR_TODAY -> DeleteResult.PHONE_ONLY
+        }
     }
 
     private fun start(connection: Connection): Boolean {
@@ -85,7 +110,8 @@ class ServerLink(
     private fun forget() {
         schedule.stop()
         connections.delete()
-        states.delete()
+        val deleteAt = states.read().deleteAt
+        if (deleteAt == null) states.delete() else states.save(SyncState(deleteAt = deleteAt))
     }
 
     private suspend fun <T> exclusively(work: suspend () -> T): T =

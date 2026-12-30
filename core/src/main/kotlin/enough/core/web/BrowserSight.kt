@@ -7,6 +7,9 @@ sealed interface BrowserSight {
     /** A new tab or the list of tabs: no website is on the screen. */
     data object NoPage : BrowserSight
 
-    /** The address is hidden or being typed. That says nothing about the page, which is still there. */
-    data object Unclear : BrowserSight
+    /** An address is being typed. The page is still there. */
+    data object Typing : BrowserSight
+
+    /** No address bar, as after scrolling down. The page is still there. */
+    data object Hidden : BrowserSight
 }

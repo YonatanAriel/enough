@@ -16,6 +16,7 @@ internal enum class StepText(val id: String, val title: Int, private val why: In
     USAGE_ACCESS("usage", R.string.setup_usage_title, R.string.setup_usage_why),
     NOTIFICATIONS("notifications", R.string.setup_notifications_title, R.string.setup_notifications_why),
     AUTOSTART("autostart", R.string.setup_autostart_title, R.string.setup_autostart_why),
+    NEW_WINDOWS("new_windows", R.string.setup_new_windows_title, R.string.setup_new_windows_why),
     BATTERY("battery", R.string.setup_battery_title, R.string.setup_battery_why),
     LOCK("lock", R.string.setup_lock_title, R.string.setup_lock_why),
     PAUSE("pause", R.string.setup_pause_title, R.string.setup_pause_why);

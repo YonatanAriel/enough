@@ -11,18 +11,32 @@ class OpenPagesTest {
     @Test
     fun `the last page counts while the address can't be read`() {
         pages.see("chrome", page)
-        assertEquals(page, pages.see("chrome", BrowserSight.Unclear))
-        assertNull(pages.see("firefox", BrowserSight.Unclear))
+        assertEquals(page, pages.see("chrome", BrowserSight.Hidden))
+        assertEquals(page, pages.see("chrome", BrowserSight.Typing))
+        assertNull(pages.see("firefox", BrowserSight.Hidden))
     }
 
     @Test
-    fun `a new tab ends it, and so does being sent elsewhere`() {
+    fun `a new tab ends it`() {
         pages.see("chrome", page)
         assertNull(pages.see("chrome", BrowserSight.NoPage))
-        assertNull(pages.see("chrome", BrowserSight.Unclear))
+        assertNull(pages.see("chrome", BrowserSight.Hidden))
+    }
+
+    @Test
+    fun `typing in the tab it was sent to ends it`() {
         pages.see("chrome", page)
-        pages.forget("chrome")
-        assertNull(pages.see("chrome", BrowserSight.Unclear))
+        pages.leave("chrome")
+        assertNull(pages.see("chrome", BrowserSight.Typing))
+    }
+
+    @Test
+    fun `a page that never left still counts although its address is hidden`() {
+        pages.see("chrome", page)
+        pages.leave("chrome")
+        assertEquals(page, pages.see("chrome", BrowserSight.Hidden))
+        assertEquals(page, pages.see("chrome", page))
+        assertEquals(page, pages.see("chrome", BrowserSight.Typing))
     }
 
     @Test

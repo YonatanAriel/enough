@@ -4,7 +4,6 @@ import android.content.Context
 import enough.app.data.JsonFile
 import enough.core.sync.Connection
 import java.io.File
-import java.net.URI
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -25,7 +24,7 @@ class ConnectionStore(context: Context, private val box: SecretBox = SecretBox()
     val exists: Boolean get() = path.exists()
 
     /** The address alone, which needs no key to be opened. */
-    fun host(): String? = file.read()?.let { URI(it.url).host }
+    fun url(): String? = file.read()?.url
 
     /** Null when nothing is connected, or when the key can no longer be opened. */
     fun read(): Connection? {

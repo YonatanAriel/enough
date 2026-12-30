@@ -16,7 +16,7 @@ fun testBox() = SecretBox { SecretKeySpec(ByteArray(32) { it.toByte() }, "AES") 
 
 /** A small web server on this machine, standing in for the owner's. */
 class TestServer(@Volatile var code: Int = 200, @Volatile var answer: String = """{"ok":true}""") : AutoCloseable {
-    data class Request(val method: String, val path: String, val key: String?, val body: String)
+    data class Request(val method: String, val path: String, val key: String?, val body: String, val agent: String?)
 
     val requests = ArrayList<Request>()
 
@@ -45,7 +45,7 @@ class TestServer(@Volatile var code: Int = 200, @Volatile var answer: String = "
         val headers = generateSequence { input.line().ifEmpty { null } }
             .associate { it.substringBefore(": ").lowercase() to it.substringAfter(": ") }
         val body = ByteArray(headers["content-length"]?.toInt() ?: 0).also { input.readFully(it) }
-        requests += Request(method, path, headers["authorization"], body.decodeToString())
+        requests += Request(method, path, headers["authorization"], body.decodeToString(), headers["user-agent"])
 
         val redirect = if (code in 300..399) "Location: /elsewhere\r\n" else ""
         val head = "HTTP/1.1 $code Test\r\n${redirect}Content-Length: ${answer.length}\r\nConnection: close\r\n\r\n"

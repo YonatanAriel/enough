@@ -42,6 +42,14 @@ class SettingsPages(private val context: Context) {
         Intent("miui.intent.action.OP_AUTO_START"),
     )
 
+    /** Xiaomi's own list of permissions for this app. */
+    fun newWindows(): List<Intent> = existing(
+        Intent()
+            .setComponent(ComponentName(XIAOMI_SECURITY, "com.miui.permcenter.permissions.PermissionsEditorActivity"))
+            .putExtra(XIAOMI_APP, context.packageName),
+        Intent("miui.intent.action.APP_PERM_EDITOR").putExtra(XIAOMI_APP, context.packageName),
+    )
+
     fun xiaomiBattery(): List<Intent> = existing(
         Intent()
             .setComponent(ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"))
@@ -65,6 +73,7 @@ class SettingsPages(private val context: Context) {
 
     private companion object {
         const val XIAOMI_SECURITY = "com.miui.securitycenter"
+        const val XIAOMI_APP = "extra_pkgname"
         const val HIGHLIGHTED_ROW = ":settings:fragment_args_key"
         const val HIGHLIGHT_ARGUMENTS = ":settings:show_fragment_args"
     }

@@ -67,8 +67,9 @@ class History(
     suspend fun delete(now: ZonedDateTime = ZonedDateTime.now()): Boolean = onDisk {
         val rules = stores.rules
         val today = Bucket.range(rules.dayStart.windowAt(now)).first
-        val afterNow = Bucket.at(now.toInstant().toEpochMilli()) + 1
-        database.forgetBefore(if (rules.rules.any { it.limit != null }) today else afterNow)
+        val present = Bucket.at(now.toInstant().toEpochMilli())
+        val first = if (rules.rules.any { it.limit != null }) today else present + 1
+        database.forgetAllBut(first..present)
     }
 
     private suspend fun wholeDays(now: ZonedDateTime) = days(TWO_WEEKS + 1, now).dropLast(1)

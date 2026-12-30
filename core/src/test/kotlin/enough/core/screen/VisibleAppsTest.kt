@@ -32,7 +32,13 @@ class VisibleAppsTest {
     fun `a list without apps is no evidence`() {
         assertNull(VisibleApps.from(emptyList()))
         assertNull(VisibleApps.from(listOf(ScreenWindow("system", Kind.SYSTEM))))
-        assertNull(VisibleApps.from(listOf(ScreenWindow(null, Kind.APP))))
+    }
+
+    @Test
+    fun `an app that hasn't said its name replaces the one before it`() {
+        val nameless = ScreenWindow(null, Kind.APP, isFocused = true)
+        val visible = VisibleApps.from(listOf(nameless, app("old", active = true)))
+        assertEquals(VisibleApps(front = null, beside = setOf("old"), isFrontUnknown = true), visible)
     }
 
     @Test

@@ -37,8 +37,8 @@ class SenderTest {
     private val bucket = Bucket.at(System.currentTimeMillis())
     private val key = "k".repeat(43)
 
-    private fun code(key: String = this.key) =
-        Base64.getUrlEncoder().encodeToString("""{"url":"https://enough.example","key":"$key"}""".encodeToByteArray())
+    private fun code(key: String = this.key, url: String = "https://enough.example") =
+        Base64.getUrlEncoder().encodeToString("""{"url":"$url","key":"$key"}""".encodeToByteArray())
 
     private fun send() = runBlocking { sender.send() }
     private fun bodies() = server.requests.filter { it.method == "POST" }.map { it.body }
@@ -158,6 +158,36 @@ class SenderTest {
         assertEquals(listOf("DELETE", "POST"), server.requests.map { it.method })
         assertFalse("\"seconds\"" in bodies().joinToString())
         assertEquals(DeleteResult.DONE, runBlocking { link.deleteMyData() })
+    }
+
+    @Test
+    fun `a server that refuses the key is told to delete as soon as it is connected again`() {
+        use("app:a", 5000)
+        server.code = 401
+        assertEquals(DeleteResult.SERVER_REFUSED, runBlocking { link.deleteMyData() })
+        assertEquals(true, runBlocking { link.status() }?.hasToDelete)
+        runBlocking { link.disconnect() }
+        assertNull(runBlocking { link.status() })
+
+        server.code = 200
+        runBlocking { link.connect(code("n".repeat(43))) }
+        assertEquals(true, runBlocking { link.status() }?.hasToDelete)
+        server.requests.clear()
+        assertEquals(SendResult.DONE, send())
+        assertEquals(listOf("DELETE", "POST"), server.requests.map { it.method })
+        assertEquals(false, runBlocking { link.status() }?.hasToDelete)
+    }
+
+    @Test
+    fun `another server is never told to delete`() {
+        server.code = 503
+        runBlocking { link.deleteMyData() }
+        server.code = 200
+        val other = "https://other.example"
+        runBlocking { link.connect(code(url = other)) }
+        server.requests.clear()
+        send()
+        assertEquals(listOf("POST"), server.requests.map { it.method })
     }
 
     @Test

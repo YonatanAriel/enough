@@ -10,7 +10,10 @@ data class GuardSigns(
     val goodbye: Goodbye,
 )
 
-/** Android says goodbye to a service that is switched off, and nothing to one that is killed. */
+/**
+ * Android says goodbye to a service that is switched off, and nothing to one that is killed. It may also say goodbye
+ * for reasons of its own, so this counts only together with [GuardSigns.isSwitchedOn].
+ */
 enum class Goodbye {
     NONE,
 

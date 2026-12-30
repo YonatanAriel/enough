@@ -32,7 +32,12 @@ enum class ExitPlan(internal val steps: List<ExitStep>, val pauseMillis: Long) {
     /** Home doesn't close a small window, and pressing Back too early could close something else. */
     SMALL_APP(listOf(HOME, HOME, HOME, BACK, COVER_WINDOW), 400),
     FLOATING_VIDEO(listOf(DISMISS, DISMISS, COVER_WINDOW), 700),
-    SITE(listOf(CLEAN_TAB, CLEAN_TAB, HOME), 1_500),
+    /**
+     * Some phones ignore the clean tab without a word. Back then leaves the page as well, and the browser stays usable.
+     * Home comes last, because the page is still there the next time the browser is opened.
+     */
+    SITE(listOf(CLEAN_TAB, BACK, BACK, HOME), 1_500),
+
 
     /** The first Back may only close the keyboard or the comments. The app itself stays open as long as possible. */
     SECTION(listOf(BACK, BACK, RESTART_APP, HOME), 800),

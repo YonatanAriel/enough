@@ -77,11 +77,12 @@ class UsageDatabase(context: Context) : SQLiteOpenHelper(context, "usage.db", nu
 
     fun setFilledUntil(atMillis: Long): Boolean = write { setNote(FILLED_UNTIL, atMillis) }
 
-    /** Deletes everything before [bucket], for good: Android's own diary isn't read again for that time. */
-    fun forgetBefore(bucket: Long): Boolean {
+    /** Deletes everything but [kept], for good: Android's own diary isn't read again for the time before it. */
+    fun forgetAllBut(kept: LongRange): Boolean {
         val isDone = write {
-            deleteBefore(bucket)
-            setNote(KEPT_FROM, bucket)
+            deleteBefore(kept.first)
+            deleteFrom(kept.last + 1)
+            setNote(KEPT_FROM, kept.first)
         }
         // Otherwise the deleted rows could still be read in the log file beside the database.
         read(Unit) { rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).rows {} }

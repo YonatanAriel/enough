@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) askedRule = intent.getStringExtra(RULE)
         val files = PhoneFilePicker(this)
+        val lock = PhoneLock(this)
 
         setContent {
             val settings by parts.settings.current.collectAsState()
@@ -47,7 +48,7 @@ class MainActivity : ComponentActivity() {
             }
             SpokenIn(settings.language) {
                 CompositionLocalProvider(LocalNow provides now) {
-                    EnoughTheme { EnoughApp(parts, files, stack) }
+                    EnoughTheme { EnoughApp(parts, files, stack, lock) }
                 }
             }
         }

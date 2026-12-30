@@ -71,7 +71,7 @@ class UsageDatabaseTest {
     fun `deleted history doesn't come back from Android's diary, only from a backup`() {
         val yesterday = UsageRecord(listOf(UsageEntry(now - 96, "app:a", 5)))
         database.add(yesterday)
-        assertTrue(database.forgetBefore(now))
+        assertTrue(database.forgetAllBut(now..now))
         assertNull(database.firstBucket())
         database.add(yesterday)
         assertNull(database.firstBucket())

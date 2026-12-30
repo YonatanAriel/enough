@@ -53,5 +53,6 @@ private val DeleteResult.words: Int
     get() = when (this) {
         DeleteResult.DONE -> R.string.delete_data_done
         DeleteResult.PHONE_ONLY -> R.string.delete_data_phone_only
+        DeleteResult.SERVER_REFUSED -> R.string.delete_data_server_refused
         DeleteResult.FAILED -> R.string.not_saved
     }

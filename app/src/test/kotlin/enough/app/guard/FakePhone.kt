@@ -3,18 +3,24 @@
 package enough.app.guard
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.Rect
+import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.Looper
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import enough.app.data.Stores
+import enough.core.rules.RuleSet
 import java.time.Duration
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowAccessibilityRecord
 import org.robolectric.shadows.ShadowAccessibilityWindowInfo
 import org.robolectric.shadows.ShadowWindowManagerImpl
 
@@ -37,7 +43,9 @@ class FakePhone {
     val guard = Guard(service)
     private var lastId = 0
 
-    fun start() {
+    fun start(rules: RuleSet) {
+        shadowOf(service.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(false)
+        Stores(service).rules = rules
         guard.start()
         settle()
     }
@@ -66,17 +74,33 @@ class FakePhone {
         settle()
     }
 
-    fun pass(millis: Long) {
+    /** Something changed inside [app]. */
+    fun event(type: Int, app: String, window: Int = -1) = guard.onEvent(
+        AccessibilityEvent.obtain(type).apply {
+            packageName = app
+            Shadow.extract<ShadowAccessibilityRecord>(this).setWindowId(window)
+        },
+    )
+
+    /** [patience] is real time. Little of it only means that some answers are a tick late, as on a busy phone. */
+    fun pass(millis: Long, patience: Long = 8) {
         repeat((millis / 50).toInt()) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
-            settle()
+            settle(patience)
         }
     }
 
     /** Lets the threads beside the main one finish what they were asked. */
-    fun settle() = repeat(3) {
-        Thread.sleep(8)
+    fun settle(patience: Long = 8) = repeat(3) {
+        Thread.sleep(patience)
         shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** One sound of the kind [usage] plays, and nothing else. */
+    fun sound(usage: Int) {
+        val attributes = AudioAttributes.Builder().setUsage(usage).build()
+        val audio = service.getSystemService(AudioManager::class.java)
+        shadowOf(audio).setActivePlaybackConfigurationsFor(listOf(attributes), true)
     }
 
     val pressed: List<Int> get() = shadowOf(service).globalActionsPerformed

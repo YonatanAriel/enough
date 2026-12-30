@@ -5,9 +5,10 @@ import enough.core.screen.nearestFirst
 import enough.core.screen.shows
 import enough.core.screen.visible
 import enough.core.web.Browser.Family
+import enough.core.web.BrowserSight.Hidden
 import enough.core.web.BrowserSight.NoPage
 import enough.core.web.BrowserSight.Page
-import enough.core.web.BrowserSight.Unclear
+import enough.core.web.BrowserSight.Typing
 
 /** Finds the page that a browser is showing. */
 object BrowserReader {
@@ -29,8 +30,8 @@ object BrowserReader {
         }
         val bar = root.addressBar(browser)
         return when {
-            bar == null -> if (root.shows(browser.id(NEW_TAB_SEARCH))) NoPage else Unclear
-            bar.isFocused -> Unclear
+            bar == null -> if (root.shows(browser.id(NEW_TAB_SEARCH))) NoPage else Hidden
+            bar.isFocused -> Typing
             bar.isShowingHint -> NoPage
             else -> Page(WebAddress.parse(bar.shownAddress()), isPrivate = root.isPrivate(browser))
         }
@@ -44,5 +45,6 @@ object BrowserReader {
     private fun ScreenNode.shownAddress(): String? =
         text?.takeIf(String::isNotBlank) ?: description?.substringBeforeLast(". ")?.trim()?.substringAfterLast(' ')
 
-    private fun ScreenNode.isPrivate(browser: Browser) = PRIVATE_BADGES.any { shows(browser.id(it)) }
+    private fun ScreenNode.isPrivate(browser: Browser) =
+        browser.isAlwaysPrivate || PRIVATE_BADGES.any { shows(browser.id(it)) }
 }

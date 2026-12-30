@@ -11,6 +11,7 @@ import enough.app.health.setup.StepText.AUTOSTART
 import enough.app.health.setup.StepText.BATTERY
 import enough.app.health.setup.StepText.FIRST_TRY
 import enough.app.health.setup.StepText.LOCK
+import enough.app.health.setup.StepText.NEW_WINDOWS
 import enough.app.health.setup.StepText.NOTIFICATIONS
 import enough.app.health.setup.StepText.PAUSE
 import enough.app.health.setup.StepText.RESTRICTED
@@ -54,6 +55,7 @@ class SetupSteps(private val context: Context) {
 
     private fun xiaomiOnly(): List<SetupStep> = listOfNotNull(
         step(AUTOSTART, PhoneSetting.AUTOSTART, states.autostart(), pages.autostart(), isRequired = true),
+        step(NEW_WINDOWS, PhoneSetting.NEW_WINDOWS, states.newWindows(), pages.newWindows(), isRequired = true),
         step(BATTERY, PhoneSetting.BATTERY, states.battery(), pages.xiaomiBattery()),
         lockInRecents(),
         pauseIfUnused(),

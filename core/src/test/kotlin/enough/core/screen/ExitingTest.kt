@@ -63,6 +63,6 @@ class ExitingTest {
         exiting.next("a", ExitPlan.APP, 0)
         assertNull(exiting.millisToNext(400))
         exiting.startOver()
-        assertNull(exiting.lastStepAt("a"))
+        assertNull(exiting.nextAt("a"))
     }
 }

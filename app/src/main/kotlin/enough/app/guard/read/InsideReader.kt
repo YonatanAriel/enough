@@ -29,5 +29,5 @@ class InsideReader {
         return Answer(Inside(section = sight.section), sight.lookAgainMillis)
     }
 
-    fun forgetPage(browser: String) = pages.forget(browser)
+    fun leavePage(browser: String) = pages.leave(browser)
 }
