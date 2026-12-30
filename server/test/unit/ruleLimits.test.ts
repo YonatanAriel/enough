@@ -17,11 +17,11 @@ it("has the numbers of the phone app", () => {
   const numberOf = (name: string) => Number(new RegExp(`const val ${name} = (\\d+)$`, "m").exec(source)?.[1]);
   expect(RULE_LIMITS).toEqual({
     rules: numberOf("RULES"),
-    appsInRule: numberOf("APPS_IN_RULE"),
-    sitesInRule: numberOf("SITES_IN_RULE"),
+    targetsPerRule: numberOf("APPS_IN_RULE"),
     sites: numberOf("SITES"),
-    hoursInRule: numberOf("HOURS_IN_RULE"),
+    blockedHoursPerRule: numberOf("HOURS_IN_RULE"),
   });
+  expect(numberOf("SITES_IN_RULE")).toBe(numberOf("APPS_IN_RULE"));
 });
 
 describe("everything up to the limit fits, and one more doesn't", () => {

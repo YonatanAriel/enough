@@ -11,11 +11,10 @@ export const MAX_ITEMS = {
 /** The same numbers as in RuleLimits.kt; a test compares them. The browser extension refuses longer lists too. */
 export const RULE_LIMITS = {
   rules: 50,
-  appsInRule: 200,
-  /** Together with the sites that belong to the apps. */
-  sitesInRule: 200,
+  /** Apps, and also sites together with those that belong to the apps. */
+  targetsPerRule: 200,
   sites: 1000,
-  hoursInRule: 14,
+  blockedHoursPerRule: 14,
 } as const;
 
 export const MAX_NAME_LENGTH = 100;

@@ -31,8 +31,8 @@ const timestamp = text(40, /^[0-9T:.Z+-]+$/);
 const sections = setOf(oneOf(SECTIONS), 50);
 const weekday = oneOf(WEEKDAYS);
 const weekdays = setOf(weekday, WEEKDAYS.length);
-const apps = setOf(packageName, RULE_LIMITS.appsInRule);
-const sites = setOf(host, RULE_LIMITS.sitesInRule);
+const apps = setOf(packageName, RULE_LIMITS.targetsPerRule);
+const sites = setOf(host, RULE_LIMITS.targetsPerRule);
 const ruleId = text(64, /^[A-Za-z0-9_-]+$/);
 const ruleName = nameOf(MAX_NAME_LENGTH);
 
@@ -53,10 +53,10 @@ const parseRule: Parse<Rule> = (value) => {
     sites: maybe(fields, "sites", sites) ?? [],
     includeCompanionSites: maybe(fields, "includeCompanionSites", flag) ?? true,
     ...(limit === undefined ? {} : { limit }),
-    blockedHours: maybe(fields, "blockedHours", listOf(parseBlockedHours, RULE_LIMITS.hoursInRule)) ?? [],
+    blockedHours: maybe(fields, "blockedHours", listOf(parseBlockedHours, RULE_LIMITS.blockedHoursPerRule)) ?? [],
   };
-  if (allSitesOf(rule).length <= RULE_LIMITS.sitesInRule) return rule;
-  return refuse(`must have at most ${RULE_LIMITS.sitesInRule} sites, with those of its apps`);
+  if (allSitesOf(rule).length <= RULE_LIMITS.targetsPerRule) return rule;
+  return refuse(`must have at most ${RULE_LIMITS.targetsPerRule} sites, with those of its apps`);
 };
 
 const parseLimit: Parse<DailyLimit> = (value) => {
