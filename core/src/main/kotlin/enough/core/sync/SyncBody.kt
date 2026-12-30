@@ -3,12 +3,12 @@ package enough.core.sync
 import enough.core.rules.RuleSet
 import kotlinx.serialization.Serializable
 
-/** What the phone sends to `POST /v1/sync`. Everything but the time zone and the health is left out when unchanged. */
+/** What the phone sends to `POST /v1/sync`. Everything but the time zone may be left out. */
 @Serializable
 data class SyncBody(
     val version: Int = FORMAT_VERSION,
     val timeZone: String,
-    val health: SyncHealth,
+    val health: SyncHealth? = null,
     val rules: RuleSet? = null,
     val usage: List<SyncUsage> = emptyList(),
     val unlocks: List<SyncUnlocks> = emptyList(),

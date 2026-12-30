@@ -18,10 +18,11 @@ data class WeeklySummary(
             if (used.size < FEWEST_DAYS) return null
 
             val total = used.sumOf(DayReport::totalSeconds)
+            val change = percentChange(weekBefore.sumOf(DayReport::totalSeconds), total)
             return WeeklySummary(
                 totalSeconds = total,
                 secondsPerDay = total / used.size,
-                changePercent = percentChange(weekBefore.sumOf(DayReport::totalSeconds), total).takeIf { isWeekBeforeWhole },
+                changePercent = change.takeIf { isWeekBeforeWhole },
                 blocks = week.sumOf(DayReport::blocks),
                 mostUsedApp = used.appTotals().firstOrNull(),
             )

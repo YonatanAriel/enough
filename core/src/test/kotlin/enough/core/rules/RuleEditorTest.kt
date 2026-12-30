@@ -60,8 +60,8 @@ class RuleEditorTest {
 
     @Test
     fun `two rules never share an id`() {
-        val twice = RuleSet(rules = listOf(limitRule(30, INSTAGRAM), limitRule(30, CHROME), limitRule(5, CHROME).copy(id = "a b")))
-        val ids = free(RuleSet(), RuleChange.ReplaceAll(twice)).rules.map(Rule::id)
+        val rules = listOf(limitRule(30, INSTAGRAM), limitRule(30, CHROME), limitRule(5, CHROME).copy(id = "a b"))
+        val ids = free(RuleSet(), RuleChange.ReplaceAll(RuleSet(rules = rules))).rules.map(Rule::id)
         assertEquals(listOf("limit-30", "new-1", "new-2"), ids)
     }
 

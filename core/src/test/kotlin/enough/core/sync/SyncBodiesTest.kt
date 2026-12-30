@@ -6,6 +6,7 @@ import enough.core.rules.RuleSet
 import enough.core.usage.BlockEntry
 import enough.core.usage.UsageEntry
 import enough.core.usage.UsageRecord
+import java.time.ZoneId
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonObject
@@ -18,13 +19,16 @@ import org.junit.Test
 class SyncBodiesTest {
     private val health = SyncHealth("RUNNING", 1_798_600_000_000)
     private val record = UsageRecord(
-        usage = listOf(UsageEntry(1983456, "app:$INSTAGRAM", 412_900), UsageEntry(1983456, "site:news.example", 2_000_000)),
+        usage = listOf(
+            UsageEntry(1983456, "app:$INSTAGRAM", 412_900),
+            UsageEntry(1983456, "site:news.example", 2_000_000),
+        ),
         unlocks = mapOf(1983456L to 3),
         blocks = listOf(BlockEntry(1_785_110_400_000, "site:news.example", "DAILY_LIMIT")),
     )
 
     private fun body(rules: RuleSet? = null, zone: String = "Asia/Jerusalem", name: String = "Instagram") =
-        SyncBodies.of(record, rules, health, zone) { name }
+        SyncBodies.of(record, rules, health, ZoneId.of(zone)) { name }
 
     @Test
     fun `the body has the agreed shape`() {

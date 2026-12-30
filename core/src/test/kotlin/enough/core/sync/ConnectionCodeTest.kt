@@ -20,7 +20,8 @@ class ConnectionCodeTest {
 
     @Test
     fun `line breaks and padding from copying don't matter`() {
-        val padded = Base64.getUrlEncoder().encodeToString("""{"url":"https://a.example","key":"$key"}""".encodeToByteArray())
+        val json = """{"url":"https://a.example","key":"$key"}"""
+        val padded = Base64.getUrlEncoder().encodeToString(json.encodeToByteArray())
         assertEquals("https://a.example", ConnectionCode.read(" " + padded.chunked(20).joinToString("\n"))?.url)
     }
 
@@ -35,7 +36,8 @@ class ConnectionCodeTest {
 
     @Test
     fun `a key that could break a request is refused`() {
-        listOf("", "short", "k".repeat(20) + "\\r\\nX: 1", "k".repeat(600)).forEach { assertNull(read("https://a.example", it)) }
+        val refused = listOf("", "short", "k".repeat(20) + "\\r\\nX: 1", "k".repeat(600))
+        refused.forEach { assertNull(read("https://a.example", it)) }
     }
 
     @Test

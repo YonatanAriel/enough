@@ -29,8 +29,10 @@ class DayReports(private val record: UsageRecord, private val notCounted: Set<St
     }
 
     /** Time in all apps together. Sites and sections are part of it already. */
-    fun appSeconds(buckets: LongRange): Long =
-        buckets.sumOf { bucket -> usage[bucket].orEmpty().filter { it.key.startsWith(UsageKey.APP) }.sumOf(UsageEntry::millis) } / 1000
+    fun appSeconds(buckets: LongRange): Long = buckets.sumOf(::appMillis) / 1000
+
+    private fun appMillis(bucket: Long): Long =
+        usage[bucket].orEmpty().filter { it.key.startsWith(UsageKey.APP) }.sumOf(UsageEntry::millis)
 
     private fun List<UsageEntry>.totals(kind: String): List<TargetTime> =
         filter { it.key.startsWith(kind) }

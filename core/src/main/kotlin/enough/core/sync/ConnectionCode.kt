@@ -28,7 +28,8 @@ object ConnectionCode {
         val text = code.filterNot(Char::isWhitespace).trimEnd('=')
         if (text.length > LONGEST_CODE) return null
         return try {
-            val content = json.decodeFromString<Content>(Base64.getUrlDecoder().decode(text).decodeToString())
+            val decoded = Base64.getUrlDecoder().decode(text).decodeToString()
+            val content = json.decodeFromString(Content.serializer(), decoded)
             val url = safeUrl(content.url)
             if (url != null && KEY.matches(content.key)) Connection(url, content.key) else null
         } catch (_: IllegalArgumentException) {
