@@ -22,7 +22,7 @@ class WatchdogJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         scope.launch {
             lookAfterGuard()
-            WeeklyNotice(this@WatchdogJob, NoSummary).showIfDue()
+            WeeklyNotice(this@WatchdogJob).showIfDue()
             jobFinished(params, false)
         }
         return true
