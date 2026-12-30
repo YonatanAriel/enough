@@ -1,0 +1,78 @@
+package enough.app.ui.connection
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import enough.app.R
+import enough.app.ui.components.Heading
+import enough.app.ui.components.OutlineButton
+import enough.app.ui.components.Page
+import enough.app.ui.components.QuietText
+import enough.app.ui.components.WayBack
+import enough.app.ui.components.pageMargin
+import enough.app.ui.contract.ConnectResult
+import enough.app.ui.contract.ConnectionProblem
+import enough.app.ui.contract.ConnectionState
+import enough.app.ui.contract.DeletedData
+import enough.app.ui.theme.palette
+import enough.app.ui.words.isolated
+import enough.app.ui.words.momentWords
+import java.time.ZoneId
+import kotlinx.coroutines.launch
+
+/** The owner's own server: connect it, see what goes there, and take it all back. */
+@Composable
+fun ConnectionScreen(
+    state: ConnectionState,
+    onConnect: suspend (code: String) -> ConnectResult,
+    onDisconnect: suspend () -> Unit,
+    onDelete: suspend () -> DeletedData,
+    onBack: () -> Unit,
+) {
+    Page(stringResource(R.string.connection_title), WayBack.arrow(onBack)) {
+        when (state) {
+            ConnectionState.Off -> {
+                Text(stringResource(R.string.connection_off), Modifier.pageMargin())
+                CodeForm(onConnect)
+            }
+            is ConnectionState.On -> Connected(state, onDisconnect)
+        }
+        WhatIsSent()
+        DeleteData(isConnected = state is ConnectionState.On, onDelete)
+    }
+}
+
+@Composable
+private fun Connected(state: ConnectionState.On, onDisconnect: suspend () -> Unit) {
+    val scope = rememberCoroutineScope()
+    Column(Modifier.pageMargin(), Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.connected_to, isolated(state.host)), style = MaterialTheme.typography.titleLarge)
+        state.problem?.let { Text(stringResource(it.words), color = palette.blockedText) }
+        val lastSent = state.lastSent?.atZone(ZoneId.systemDefault())
+        QuietText(lastSent?.let { stringResource(R.string.last_sent, momentWords(it)) } ?: stringResource(R.string.never_sent))
+        OutlineButton(stringResource(R.string.disconnect), { scope.launch { onDisconnect() } }, Modifier.fillMaxWidth())
+    }
+}
+
+private val ConnectionProblem.words: Int
+    get() = when (this) {
+        ConnectionProblem.UNREACHABLE -> R.string.problem_unreachable
+        ConnectionProblem.REFUSED -> R.string.problem_refused
+        ConnectionProblem.FULL_FOR_TODAY -> R.string.problem_full
+    }
+
+@Composable
+private fun WhatIsSent() {
+    Column(Modifier.pageMargin(), Arrangement.spacedBy(4.dp)) {
+        Heading(stringResource(R.string.sent_title))
+        Text(stringResource(R.string.sent_yes))
+        Text(stringResource(R.string.sent_no))
+    }
+}
