@@ -12,7 +12,7 @@ class GuardService : AccessibilityService() {
     override fun onServiceConnected() {
         stopGuard()
         guard = safely("connect") { Guard(this).also(Guard::start) }
-        HealthWatch.guardConnected(this)
+        safely("note the start") { HealthWatch.guardConnected(this) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -21,9 +21,12 @@ class GuardService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    /** Android says goodbye only when the owner switches the service off. A killed service hears nothing. */
+    /**
+     * Android unbound the service, most often because the owner switched it off. A killed service hears nothing. This
+     * alone proves nothing, so [enough.app.health.HealthCheck] also reads the list of services that are switched on.
+     */
     override fun onUnbind(intent: Intent?): Boolean {
-        HealthWatch.guardSwitchedOff(this)
+        safely("note the goodbye") { HealthWatch.guardSaidGoodbye(this) }
         stopGuard()
         return false
     }
