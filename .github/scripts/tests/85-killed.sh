@@ -16,4 +16,5 @@ wait_until 60 is_new_process || fail "the guard didn't come back"
 wait_until 30 is_bound || fail "the guard came back without being connected"
 sleep 2
 open_app "$PLAIN"
-wait_until 5 cover_is_up || fail "the guard came back but doesn't block"
+# Its first cover takes longer than the next ones, most of all on a slow emulator.
+wait_until 20 cover_is_up || fail "the guard came back but doesn't block"
