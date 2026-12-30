@@ -1,11 +1,11 @@
 package enough.app.guard.cover
 
 import android.content.Context
-import android.text.BidiFormatter
 import enough.app.R
 import enough.app.system.InstalledApps
+import enough.app.system.isolated
+import enough.core.decide.BlockReason
 import enough.core.decide.Verdict
-import enough.core.decide.Verdict.Reason
 import enough.core.rules.Rule
 import enough.core.rules.Section
 import enough.core.rules.Visit
@@ -21,7 +21,7 @@ class CoverText(private val context: Context, private val apps: InstalledApps) {
     private val clock = DateTimeFormatter.ofPattern("HH:mm", locale)
 
     fun blocked(visit: Visit, verdict: Verdict.Blocked, isSite: Boolean, day: DayOfWeek): CoverContent {
-        val name = isolated(if (isSite) visit.host!! else apps.nameOf(visit.app))
+        val name = context.isolated(if (isSite) visit.host!! else apps.nameOf(visit.app))
         return CoverContent(
             title = context.getString(titleFor(verdict.reason), name),
             reopens = reopens(verdict.reopensAt),
@@ -35,27 +35,26 @@ class CoverText(private val context: Context, private val apps: InstalledApps) {
     fun section(section: Section): String =
         context.getString(R.string.section_blocked, context.getString(nameOf(section)))
 
-    fun warning(rule: Rule): String = context.getString(R.string.warning_one_minute, isolated(rule.name))
+    fun warning(rule: Rule): String = context.getString(R.string.warning_one_minute, context.isolated(rule.name))
 
-    fun closed(visit: Visit): String = context.getString(R.string.cover_hours_title, isolated(apps.nameOf(visit.app)))
+    fun closed(visit: Visit): String =
+        context.getString(R.string.cover_hours_title, context.isolated(apps.nameOf(visit.app)))
 
     fun noBreak(app: String, minutes: Int): String =
-        context.getString(R.string.nudge_no_break, isolated(apps.nameOf(app)), minutes(minutes))
+        context.getString(R.string.nudge_no_break, context.isolated(apps.nameOf(app)), minutes(minutes))
 
     fun timeLeft(limit: ClosestLimit): String =
-        context.getString(R.string.status_time_left, isolated(limit.rule.name), minutes(limit.minutesLeft))
+        context.getString(R.string.status_time_left, context.isolated(limit.rule.name), minutes(limit.minutesLeft))
 
     private fun minutes(count: Int) = context.resources.getQuantityString(R.plurals.minutes, count, count)
 
-    private fun titleFor(reason: Reason) = when (reason) {
-        Reason.DAILY_LIMIT -> R.string.cover_limit_title
-        Reason.BLOCKED_HOURS -> R.string.cover_hours_title
-    }
+    private fun titleFor(reason: BlockReason) =
+        if (reason == BlockReason.DAILY_LIMIT) R.string.cover_limit_title else R.string.cover_hours_title
 
     private fun describe(verdict: Verdict.Blocked, day: DayOfWeek): String {
-        val name = isolated(verdict.rule.name)
+        val name = context.isolated(verdict.rule.name)
         val minutes = verdict.rule.limit?.minutesOn(day)
-        return if (verdict.reason == Reason.DAILY_LIMIT && minutes != null) {
+        return if (verdict.reason == BlockReason.DAILY_LIMIT && minutes != null) {
             context.getString(R.string.cover_rule_limit, name, minutes(minutes))
         } else {
             context.getString(R.string.cover_rule_hours, name)
@@ -65,7 +64,7 @@ class CoverText(private val context: Context, private val apps: InstalledApps) {
     private fun reopens(moment: ZonedDateTime?): String {
         if (moment == null) return context.getString(R.string.cover_reopens_never)
         val today = ZonedDateTime.now(moment.zone).toLocalDate()
-        val time = isolated(clock.format(moment))
+        val time = context.isolated(clock.format(moment))
         return when (moment.toLocalDate()) {
             today -> context.getString(R.string.cover_reopens_today, time)
             today.plusDays(1) -> context.getString(R.string.cover_reopens_tomorrow, time)
@@ -83,7 +82,4 @@ class CoverText(private val context: Context, private val apps: InstalledApps) {
         Section.FACEBOOK_STORIES -> R.string.section_facebook_stories
         Section.YOUTUBE_SHORTS -> R.string.section_youtube_shorts
     }
-
-    /** Keeps names in Latin letters from scrambling a Hebrew sentence. */
-    private fun isolated(text: String): String = BidiFormatter.getInstance(locale).unicodeWrap(text)
 }

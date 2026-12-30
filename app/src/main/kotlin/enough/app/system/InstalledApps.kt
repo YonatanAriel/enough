@@ -14,10 +14,14 @@ class InstalledApps(private val context: Context) {
         packageName
     }
 
-    fun homeScreens(): Set<String> {
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        return packages.queryIntentActivities(home, 0).map { it.activityInfo.packageName }.toSet() - FALLBACK_HOMES
-    }
+    fun homeScreens(): Set<String> = answering(Intent.CATEGORY_HOME) - FALLBACK_HOMES
+
+    /** Apps with an icon to tap. */
+    fun openable(): Set<String> = answering(Intent.CATEGORY_LAUNCHER)
+
+    private fun answering(category: String): Set<String> =
+        packages.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)
+            .mapTo(HashSet()) { it.activityInfo.packageName }
 
     private companion object {
         /** These answer "home" for a moment while the phone starts. */

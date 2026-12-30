@@ -1,8 +1,8 @@
 package enough.app.data
 
 import android.content.Context
-import android.text.BidiFormatter
 import enough.app.R
+import enough.app.system.isolated
 import enough.core.insights.WeeklySummary
 
 /** Puts a [WeeklySummary] into words. [texts] speaks the owner's language. */
@@ -14,7 +14,7 @@ class WeeklyWords(private val texts: Context, private val nameOf: (packageName: 
         summary.changePercent?.let(::change),
         summary.blocks.takeIf { it > 0 }?.let { texts.resources.getQuantityString(R.plurals.weekly_blocks, it, it) },
         summary.mostUsedApp?.let {
-            texts.getString(R.string.weekly_most_used, isolated(it.name), duration(it.seconds))
+            texts.getString(R.string.weekly_most_used, texts.isolated(nameOf(it.name)), duration(it.seconds))
         },
     ).joinToString(" ")
 
@@ -24,13 +24,10 @@ class WeeklyWords(private val texts: Context, private val nameOf: (packageName: 
         else -> texts.getString(R.string.weekly_same)
     }
 
-    /** Keeps an English app name from scrambling a Hebrew sentence, and the other way round. */
-    private fun isolated(packageName: String): String = BidiFormatter.getInstance().unicodeWrap(nameOf(packageName))
-
     private fun duration(seconds: Long): String {
         val minutes = (seconds / 60).toInt()
         return if (minutes < 60) {
-            texts.getString(R.string.weekly_minutes, minutes)
+            texts.getString(R.string.widget_minutes, minutes)
         } else {
             texts.getString(R.string.weekly_hours, minutes / 60, minutes % 60)
         }
