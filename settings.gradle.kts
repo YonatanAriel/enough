@@ -21,7 +21,9 @@ rootProject.name = "enough"
 include(":core")
 
 // `-PcoreOnly` builds and tests the rules engine on any machine with a JDK, without the Android SDK.
-if (!providers.gradleProperty("coreOnly").isPresent) {
+if (providers.gradleProperty("coreOnly").isPresent) {
+    rootProject.buildFileName = "core-only.gradle.kts"
+} else {
     include(":app")
 }
 
