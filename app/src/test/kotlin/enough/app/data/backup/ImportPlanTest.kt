@@ -50,6 +50,15 @@ class ImportPlanTest {
     }
 
     @Test
+    fun `a file can't change what is recorded or sent, or silence the alert`() {
+        val present = AppSettings(recordSites = false, syncSites = false, alertWhenStopped = true)
+        val file = AppSettings(recordSites = true, syncSites = true, alertWhenStopped = false, showStatus = false)
+        val backup = Backup.of("", RuleSet(), file, UsageRecord())
+        val settings = checkNotNull(ImportPlan.of(backup, RuleSet(), present, now)).settings
+        assertEquals(present.copy(showStatus = false), settings)
+    }
+
+    @Test
     fun `a shorter text needs the present one, an impossible one is ignored`() {
         assertTrue(plan(present, AppSettings(challengeLength = 30)).needsText)
         val odd = plan(present, AppSettings(challengeLength = 0, nudgeMinutes = -5))
