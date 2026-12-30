@@ -1,7 +1,13 @@
 package enough.core.web
 
 /** Where a browser shows its address. [barIds] are tried in order. */
-data class Browser(val packageName: String, val barIds: List<String>, val family: Family) {
+data class Browser(
+    val packageName: String,
+    val barIds: List<String>,
+    val family: Family,
+    /** Made for private browsing, so there is no sign on the screen that tells private pages apart. */
+    val isAlwaysPrivate: Boolean = false,
+) {
     enum class Family { CHROMIUM, FIREFOX, OTHER }
 
     /** Names of views carry the browser's package. */
@@ -30,6 +36,8 @@ object Browsers {
         "com.android.browser",
     ).map { Browser(it, listOf("url_bar"), Browser.Family.CHROMIUM) }
 
+    private val alwaysPrivate = setOf("org.mozilla.focus", "org.torproject.torbrowser")
+
     private val firefox = listOf(
         "org.mozilla.firefox",
         "org.mozilla.firefox_beta",
@@ -37,7 +45,7 @@ object Browsers {
         "org.mozilla.fennec_fdroid",
         "org.mozilla.focus",
         "org.torproject.torbrowser",
-    ).map { Browser(it, listOf("mozac_browser_toolbar_url_view"), Browser.Family.FIREFOX) }
+    ).map { Browser(it, listOf("mozac_browser_toolbar_url_view"), Browser.Family.FIREFOX, it in alwaysPrivate) }
 
     private val others = listOf(
         "com.sec.android.app.sbrowser" to listOf("location_bar_edit_text"),

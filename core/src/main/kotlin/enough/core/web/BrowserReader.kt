@@ -45,5 +45,6 @@ object BrowserReader {
     private fun ScreenNode.shownAddress(): String? =
         text?.takeIf(String::isNotBlank) ?: description?.substringBeforeLast(". ")?.trim()?.substringAfterLast(' ')
 
-    private fun ScreenNode.isPrivate(browser: Browser) = PRIVATE_BADGES.any { shows(browser.id(it)) }
+    private fun ScreenNode.isPrivate(browser: Browser) =
+        browser.isAlwaysPrivate || PRIVATE_BADGES.any { shows(browser.id(it)) }
 }
