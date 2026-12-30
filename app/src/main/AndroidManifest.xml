@@ -55,12 +55,14 @@
         android:usesCleartextTraffic="false"
         tools:targetApi="tiramisu">
 
+        <!-- Without an affinity no other app can put a screen of its own into this one's task. -->
         <activity
             android:name=".ui.MainActivity"
             android:configChanges="locale|layoutDirection"
             android:enableOnBackInvokedCallback="true"
             android:exported="true"
             android:launchMode="singleTask"
+            android:taskAffinity=""
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
