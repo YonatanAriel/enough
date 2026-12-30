@@ -35,7 +35,8 @@ class BackupFiles(
         tryReaching(ReadBackup.Unreachable) { json.read { open(source) } }
     }
 
-    fun plan(backup: Backup, now: ZonedDateTime = ZonedDateTime.now()): ImportPlan =
+    /** Null when the file holds more rules than there is room for. */
+    fun plan(backup: Backup, now: ZonedDateTime = ZonedDateTime.now()): ImportPlan? =
         ImportPlan.of(backup, stores.rules, stores.settings, now)
 
     /** Call after the owner agreed, and typed the text when the plan asks for it. Returns false when space ran out. */
