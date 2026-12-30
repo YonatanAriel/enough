@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_accessibility_disclosure">This permission is a powerful one, so here is what it does.\n\nWhat the app can see: which apps and windows are open, and what is on the screen in them.\n\nWhat it uses that for: recognising the app, the website in the address bar, and sections such as Reels. When something is blocked, it covers it, goes back or to the home screen, or opens a clean tab.\n\nWhat it keeps, on this phone: names of apps, websites and sections, how long they were open, how often they were blocked, and how often the phone was unlocked. Never full page addresses, messages, passwords, or anything typed or read.\n\nNothing leaves this phone unless you connect a server of your own.\n\nThe permission can be turned off in the phone\'s settings at any time. Blocking then stops and stays off.</string>
+
+    <string name="setup_first_try_title">Tap the switch once</string>
+    <string name="setup_first_try_why">The phone may refuse the first tap, because the app didn\'t come from a store. That is expected: only after the refusal does the phone offer the option in the next step. If the switch turns on right away, the next step isn\'t needed.</string>
+    <string name="setup_restricted_title">Allow restricted settings</string>
+    <string name="setup_restricted_why">After the refusal, this option appears on the app\'s info page. It is needed once. The phone may ask for the PIN or a fingerprint.</string>
+    <string name="setup_accessibility_title">Turn on blocking</string>
+    <string name="setup_accessibility_why">This is the switch that does the blocking. Android calls it an accessibility service.</string>
+    <string name="setup_accessibility_why_xiaomi">This is the switch that does the blocking. Android calls it an accessibility service. The phone then shows a warning page with a checkbox, and an OK button that counts down before it can be tapped.</string>
+    <string name="setup_usage_title">Fill gaps in the count</string>
+    <string name="setup_usage_why">Android keeps its own record of which apps were open and when. The app uses it to fill in time it missed, for example after a restart.</string>
+    <string name="setup_notifications_title">Allow notifications</string>
+    <string name="setup_notifications_why">Mainly for one message: that blocking stopped. Also for the time left and the weekly summary, which can both be turned off.</string>
+    <string name="setup_autostart_title">Let it start by itself</string>
+    <string name="setup_autostart_why">Phones from this maker close apps in the background. Without this switch, blocking may not come back. Installing the app again can turn the switch off.</string>
+    <string name="setup_battery_title">Don\'t let battery saving stop it</string>
+    <string name="setup_battery_why">Choose the option without restrictions, so the phone doesn\'t close the app while the screen is off.</string>
+    <string name="setup_lock_title">Lock it in recent apps</string>
+    <string name="setup_lock_why">So that clearing all recent apps doesn\'t close it.</string>
+    <string name="setup_lock_open">Open recent apps</string>
+    <string name="setup_lock_hold">Hold this app\'s card</string>
+    <string name="setup_lock_padlock">Tap the padlock</string>
+    <string name="setup_pause_title">Keep it on when it isn\'t opened</string>
+    <string name="setup_pause_why">Android takes permissions away from apps that weren\'t opened for months. This app works without being opened, so turn that off for it.</string>
+
+    <string name="stopped_channel">Blocking stopped</string>
+    <string name="stopped_title">Blocking stopped</string>
+    <string name="stopped_on_but_silent">The switch is on but the service isn\'t running. Turning the switch off and on again starts it.</string>
+    <string name="stopped_removed">The switch in the phone\'s settings went off. Turning it on again starts blocking.</string>
+    <string name="stopped_at_once">The switch went off seconds after it was turned on. If that wasn\'t on purpose, the phone\'s Security app may have done it. In its Security scan, the app can be marked Ignore.</string>
+    <string name="stopped_fix">Open the switch</string>
+    <string name="weekly_channel">Weekly summary</string>
+
+    <string name="widget_label">Today</string>
+    <string name="widget_description">Today\'s screen time and the limit closest to running out</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_hours">%1$d:%2$02d h</string>
+    <string name="widget_left">%1$s left</string>
+    <string name="widget_used_up">Done for today</string>
+    <string name="widget_off">Blocking is off</string>
+</resources>
