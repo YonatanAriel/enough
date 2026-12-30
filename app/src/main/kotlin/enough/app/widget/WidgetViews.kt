@@ -4,10 +4,10 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.text.BidiFormatter
 import android.view.View
 import android.widget.RemoteViews
 import enough.app.R
+import enough.app.system.isolated
 import enough.app.ui.MainActivity
 
 /** Fills the widget's layouts. [context] speaks the owner's language, which may differ from the home screen's. */
@@ -25,11 +25,11 @@ class WidgetViews(private val context: Context) {
         }
     }
 
-    private fun RemoteViews.showLimit(limit: ClosestLimit?) {
+    private fun RemoteViews.showLimit(limit: WidgetLimit?) {
         val visibility = if (limit == null) View.GONE else View.VISIBLE
         listOf(R.id.widget_limit, R.id.widget_left, R.id.widget_bar).forEach { setViewVisibility(it, visibility) }
         if (limit == null) return
-        setTextViewText(R.id.widget_limit, isolated(limit.name))
+        setTextViewText(R.id.widget_limit, context.isolated(limit.name))
         setTextViewText(R.id.widget_left, left(limit.minutesLeft))
         setProgressBar(R.id.widget_bar, limit.minutesPerDay, limit.minutesLeft, false)
     }
@@ -46,10 +46,6 @@ class WidgetViews(private val context: Context) {
         } else {
             context.getString(R.string.widget_used_up)
         }
-
-    /** Keeps names in Latin letters from scrambling Hebrew ones. */
-    private fun isolated(name: String): String =
-        BidiFormatter.getInstance(resources.configuration.locales[0]).unicodeWrap(name)
 
     private fun duration(minutes: Int): String =
         if (minutes < HOUR) {

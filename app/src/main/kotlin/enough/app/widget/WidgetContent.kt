@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class WidgetContent(
     val totalMinutes: Int,
-    val closest: ClosestLimit?,
+    val closest: WidgetLimit?,
     val isBlocking: Boolean,
     val validUntil: Long,
 ) {
@@ -16,4 +16,4 @@ data class WidgetContent(
 
 /** The daily limit with the least time left. [name] is what the owner calls it. */
 @Serializable
-data class ClosestLimit(val name: String, val minutesLeft: Int, val minutesPerDay: Int)
+data class WidgetLimit(val name: String, val minutesLeft: Int, val minutesPerDay: Int)

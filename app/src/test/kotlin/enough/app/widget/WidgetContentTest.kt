@@ -6,7 +6,7 @@ import org.junit.Test
 class WidgetContentTest {
     private val evening = WidgetContent(
         totalMinutes = 200,
-        closest = ClosestLimit("News", minutesLeft = 3, minutesPerDay = 30),
+        closest = WidgetLimit("News", minutesLeft = 3, minutesPerDay = 30),
         isBlocking = true,
         validUntil = 1_000,
     )
