@@ -31,8 +31,8 @@ data class SyncState(
     val guardHealth: GuardHealth = GuardHealth.NOT_SET_UP,
     /** When the guard was last seen running. */
     val guardSeenAt: Long = 0,
-    /** The owner deleted their data while the server couldn't be reached. */
-    val hasToDelete: Boolean = false,
+    /** The address of a server that still holds what the owner deleted. It is remembered beyond disconnecting. */
+    val deleteAt: String? = null,
 )
 
 /** Keeps the [SyncState] in a file of its own, away from the settings and the backup. */

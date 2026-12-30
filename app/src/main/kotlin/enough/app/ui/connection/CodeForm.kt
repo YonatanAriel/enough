@@ -16,17 +16,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import enough.app.R
 import enough.app.sync.ConnectResult
 import enough.app.ui.components.StrongButton
 import enough.app.ui.components.pageMargin
+import enough.app.ui.contract.OwnerCheck
+import enough.app.ui.words.isolated
+import enough.core.sync.ConnectionCode
 import kotlinx.coroutines.launch
 
-/** Takes the one code that the server shows. It holds the address and the key, so there is nothing else to fill in. */
+/**
+ * Takes the one code that the server shows. It holds the address and the key, so there is nothing else to fill in.
+ * The keyboard is one for passwords, because others learn what is typed.
+ */
 @Composable
-internal fun CodeForm(onConnect: suspend (code: String) -> ConnectResult) {
+internal fun CodeForm(sendsSites: Boolean, owner: OwnerCheck, onConnect: suspend (code: String) -> ConnectResult) {
     var code by remember { mutableStateOf("") }
+    var host by remember { mutableStateOf<String?>(null) }
     var result by rememberSaveable { mutableStateOf<ConnectResult?>(null) }
     var isBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -41,21 +49,30 @@ internal fun CodeForm(onConnect: suspend (code: String) -> ConnectResult) {
             label = { Text(stringResource(R.string.connection_code)) },
             supportingText = { Text(stringResource(problem ?: R.string.connection_code_hint)) },
             isError = problem != null,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             maxLines = 3,
         )
         StrongButton(
             stringResource(if (isBusy) R.string.connecting else R.string.connect),
             onClick = {
-                isBusy = true
-                scope.launch {
-                    result = onConnect(code.trim())
-                    isBusy = false
-                }
+                host = ConnectionCode.read(code)?.host
+                if (host == null) result = ConnectResult.WRONG_CODE
             },
             modifier = Modifier.fillMaxWidth(),
             enabled = code.isNotBlank() && !isBusy,
         )
+    }
+    host?.let { address ->
+        val title = stringResource(R.string.connect_question, isolated(address))
+        val connect = {
+            isBusy = true
+            scope.launch {
+                result = onConnect(code)
+                isBusy = false
+            }
+            Unit
+        }
+        ConnectQuestion(address, sendsSites, { host = null; owner.ask(title, connect) }, { host = null })
     }
 }
 
