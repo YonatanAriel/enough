@@ -5,6 +5,7 @@ import enough.core.INSTAGRAM
 import enough.core.at
 import enough.core.hoursRule
 import enough.core.limitRule
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -93,5 +94,12 @@ class RuleEditorTest {
     fun `only a shorter text needs the present one`() {
         assertTrue(Strictness.isShorterText(before = 60, after = 30))
         assertTrue(!Strictness.isShorterText(before = 60, after = 100))
+    }
+
+    @Test
+    fun `rules changed under a clock that was set back still count as newer`() {
+        val first = RuleEditor().edit(RuleSet(), RuleSet(rules = listOf(limitRule(30, INSTAGRAM))), at("12:00")) as EditedRules.Free
+        val second = RuleEditor().edit(first.rules, RuleSet(rules = listOf(limitRule(20, INSTAGRAM))), at("09:00")) as EditedRules.Free
+        assertTrue(Instant.parse(second.rules.updatedAt) > Instant.parse(first.rules.updatedAt))
     }
 }

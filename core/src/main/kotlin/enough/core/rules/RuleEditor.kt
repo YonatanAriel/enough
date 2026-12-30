@@ -1,6 +1,7 @@
 package enough.core.rules
 
 import enough.core.time.DayStart
+import java.time.Instant
 import java.time.ZonedDateTime
 import java.util.UUID
 
@@ -17,7 +18,7 @@ class RuleEditor(newId: () -> String = { UUID.randomUUID().toString() }) {
             dayStartChange = dayStart.change,
             rules = tidy(wanted.rules),
         )
-        val result = if (tidied == present) present else tidied.copy(updatedAt = now.toInstant().toString())
+        val result = if (tidied == present) present else tidied.copy(updatedAt = timeAfter(present.updatedAt, now))
         val excess = RuleLimits.excessOf(result)
         return when {
             // Rules that are too many already can still be changed. Otherwise blocking could never be turned off.
@@ -25,6 +26,12 @@ class RuleEditor(newId: () -> String = { UUID.randomUUID().toString() }) {
             Strictness.isLooser(present, result) -> EditedRules.NeedsText(result)
             else -> EditedRules.Free(result)
         }
+    }
+
+    /** Always later than the time before it, so that a clock set back can't make new rules look like old ones. */
+    private fun timeAfter(previous: String?, now: ZonedDateTime): String {
+        val last = previous?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return now.toInstant().toString()
+        return maxOf(now.toInstant(), last.plusMillis(1)).toString()
     }
 
     /** Without daily limits there is no time to win, so the new start applies at once. */
