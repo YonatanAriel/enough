@@ -11,19 +11,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import enough.app.R
-import enough.app.ui.components.AppIcon
 import enough.app.ui.components.Heading
 import enough.app.ui.components.Page
 import enough.app.ui.components.QuietText
-import enough.app.ui.components.SiteIcon
 import enough.app.ui.components.pageMargin
 import enough.app.ui.contract.WeekTotals
 import enough.app.ui.dayline.DayLine
 import enough.app.ui.dayline.dayPicture
 import enough.app.ui.time.LocalNow
-import enough.app.ui.words.appName
 import enough.app.ui.words.durationWords
-import enough.app.ui.words.isolated
 import enough.core.insights.DayReport
 import enough.core.insights.Observation
 import enough.core.rules.RuleSet
@@ -46,22 +42,13 @@ fun InsightsScreen(
         }
         observations.take(MOST_SENTENCES).forEach { ObservationRow(it, onLimitApp) }
         Today(days.last(), rules)
+        TodayInParts(days.last())
         weeks?.let { WeekBars(it) }
         if (days.size > 1) DaysChart(days)
         val recent = remember(days) { days.recentDays() }
         HoursChart(recent)
-        TargetList(
-            stringResource(R.string.apps_title),
-            recent.averages(DayReport::apps),
-            { AppIcon(it) },
-            { appName(it) },
-        )
-        TargetList(
-            stringResource(R.string.sites_title),
-            recent.averages(DayReport::sites),
-            { SiteIcon() },
-            { isolated(it) },
-        )
+        // On the first day there is nothing to take an average of.
+        if (recent != days.takeLast(1)) AverageInParts(recent)
     }
 }
 

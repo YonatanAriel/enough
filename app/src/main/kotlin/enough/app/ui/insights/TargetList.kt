@@ -20,7 +20,7 @@ import enough.app.ui.theme.palette
 import enough.app.ui.words.durationWords
 import enough.core.insights.TargetTime
 
-private const val SHOWN = 6
+internal const val MOST_SHOWN = 6
 
 /** Where the time goes, longest first. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -30,11 +30,12 @@ fun TargetList(
     targets: List<TargetTime>,
     icon: @Composable (String) -> Unit,
     name: @Composable (String) -> String,
+    count: Int,
 ) {
     val longest = targets.firstOrNull()?.seconds?.toFloat() ?: return
     Column(Modifier.pageMargin(), Arrangement.spacedBy(12.dp)) {
         Heading(title)
-        targets.take(SHOWN).forEach { target ->
+        targets.take(count).forEach { target ->
             Row(
                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically,
