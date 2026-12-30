@@ -63,7 +63,12 @@ private fun MainPlace(
         Place.HOME -> {
             val health by parts.guard.health.collectAsState()
             val turnOn = { changes.make(rules.copy(paused = false)) }
-            HomeScreen(rules, health, days?.lastOrNull(), HomeActions(turnOn, { stack.open(Screen.Setup()) }, openRule, newRule))
+            HomeScreen(
+                rules,
+                health,
+                days?.lastOrNull(),
+                HomeActions(turnOn, { stack.open(Screen.Setup()) }, openRule, newRule),
+            )
         }
         Place.RULES -> RulesScreen(rules, openRule, newRule) { section, isOn ->
             changes.make(rules.copy(sections = if (isOn) rules.sections + section else rules.sections - section))

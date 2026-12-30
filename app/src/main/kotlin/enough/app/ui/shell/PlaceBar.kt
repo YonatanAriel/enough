@@ -21,9 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import enough.app.R
@@ -53,20 +55,36 @@ fun PlaceRail(current: Place, onSwitch: (Place) -> Unit, modifier: Modifier = Mo
 private fun PlaceTab(place: Place, isCurrent: Boolean, modifier: Modifier, onSwitch: () -> Unit) {
     val color = if (isCurrent) palette.ink else palette.quietInk
     Column(
-        modifier.selectable(isCurrent, role = Role.Tab, onClick = onSwitch).heightIn(min = 64.dp).padding(bottom = 8.dp),
+        modifier.selectable(isCurrent, role = Role.Tab, onClick = onSwitch)
+            .heightIn(min = 64.dp)
+            .padding(bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(width = 32.dp, height = 4.dp).background(if (isCurrent) palette.left else Color.Transparent))
-        Icon(painterResource(place.icon), contentDescription = null, Modifier.padding(top = 8.dp, bottom = 2.dp), tint = color)
+        Icon(
+            painterResource(place.icon),
+            contentDescription = null,
+            Modifier.padding(top = 8.dp, bottom = 2.dp),
+            tint = color,
+        )
         Text(
             stringResource(place.title),
             color = color,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.notLargerThan(LARGEST_LABEL),
             textAlign = TextAlign.Center,
             maxLines = 1,
         )
     }
 }
+
+/** Four names share the width of the screen, so they stop growing before they run into each other. */
+@Composable
+private fun TextStyle.notLargerThan(scale: Float): TextStyle {
+    val shrink = (scale / LocalDensity.current.fontScale).coerceAtMost(1f)
+    return copy(fontSize = fontSize * shrink, lineHeight = lineHeight * shrink)
+}
+
+private const val LARGEST_LABEL = 1.6f
 
 private val Place.icon: Int
     get() = when (this) {

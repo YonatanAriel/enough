@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -35,6 +36,7 @@ import enough.app.ui.theme.palette
 import kotlinx.coroutines.launch
 
 private val WIDE = 600.dp
+private val ABOVE_THE_PLACES = 72.dp
 
 /** The frame around every screen: the four places, the way back, and short confirmations. */
 @Composable
@@ -44,6 +46,7 @@ fun EnoughApp(parts: ScreenParts, files: FilePicker, stack: BackStack) {
     val texts = rememberUpdatedState(confirmations())
     val say = { message: Int -> scope.launch { snackbar.showSnackbar(texts.value.getValue(message)) }; Unit }
     val changes = remember(parts, stack) { Changes(parts, stack, say) }
+    val settings = settingsActions(parts, files, stack, changes, scope, say)
 
     BackHandler(enabled = stack.canGoBack, onBack = stack::back)
     CompositionLocalProvider(
@@ -53,9 +56,9 @@ fun EnoughApp(parts: ScreenParts, files: FilePicker, stack: BackStack) {
         Surface(Modifier.fillMaxSize(), color = palette.ground, contentColor = palette.ink) {
             Box(Modifier.safeDrawingPadding()) {
                 Frame(stack) {
-                    KeepWhileOpen(stack) { CurrentScreen(parts, stack, changes, settingsActions(parts, files, stack, changes, scope, say)) }
+                    KeepWhileOpen(stack) { CurrentScreen(parts, stack, changes, settings) }
                 }
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = ABOVE_THE_PLACES))
             }
         }
     }
