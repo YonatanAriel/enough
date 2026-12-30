@@ -28,7 +28,8 @@ async function withoutAccess(sites: string[]): Promise<string[]> {
 /** Has to be called straight from a click, or Chrome refuses to ask. */
 export async function askAccess(sites: string[]): Promise<boolean> {
   if (sites.length === 0) return true;
-  return chrome.permissions.request({ origins: sites.map(patternFor) });
+  // A refusal of the question itself counts as "no": the screens then keep showing what is missing.
+  return chrome.permissions.request({ origins: sites.map(patternFor) }).catch(() => false);
 }
 
 /** Gives back access that no rule needs any more. */

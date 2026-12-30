@@ -9,7 +9,7 @@
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "background": { "service_worker": "background.js", "type": "module" },
   "permissions": ["alarms", "declarativeNetRequestWithHostAccess", "idle", "scripting", "storage"],
-  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "optional_host_permissions": ["*://*/*"],
   "web_accessible_resources": [{ "resources": ["blocked.html"], "matches": ["https://*/*", "http://*/*"] }],
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"

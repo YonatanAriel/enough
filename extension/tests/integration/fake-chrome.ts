@@ -1,9 +1,17 @@
+import { readFileSync } from "node:fs";
 import { FakeEvent } from "./events";
 import { FakeStorage } from "./fake-storage";
 
+const MANIFEST = JSON.parse(readFileSync("public/manifest.json", "utf8"));
 const SELF = "chrome-extension://me/";
-type Tab = { id: number; windowId: number; active: boolean; audible: boolean; discarded: boolean; incognito: boolean; url: string };
+type Tab = { id: number; windowId: number; active: boolean; audible: boolean; discarded: boolean; incognito: boolean; url: string; pendingUrl?: string };
 type NetRule = chrome.declarativeNetRequest.Rule;
+
+/** As in Chrome: one single pattern of the manifest has to cover every scheme that is asked for. */
+function mayAskFor(origin: string): boolean {
+  const [scheme] = origin.split("://");
+  return MANIFEST.optional_host_permissions.some((pattern: string) => pattern === "*://*/*" || pattern === `${scheme}://*/*`);
+}
 
 /**
  * A small stand-in for Chrome that follows its documentation: addresses are hidden without access,
@@ -21,6 +29,9 @@ export class FakeChrome {
   loaded: string[] = [];
   asked: string[][] = [];
   answer = true;
+  /** Tabs whose page holds on with "Leave site?" when it is sent away. */
+  holding = new Set<number>();
+  inject: () => Promise<void> = async () => undefined;
   private alarms = new Map<string, { timer: NodeJS.Timeout; period?: number }>();
 
   private events = {
@@ -109,7 +120,8 @@ export class FakeChrome {
         const tab = typeof first === "number" ? this.byId(first) : this.tabs.find((one) => one.active)!;
         const { url } = typeof first === "number" ? second! : first;
         if (tab.incognito && url.startsWith(SELF)) throw new Error("not in a private window");
-        this.go(tab, url);
+        if (this.holding.has(tab.id)) tab.pendingUrl = url;
+        else this.go(tab, url);
       },
     },
     windows: { onFocusChanged: this.events.focus, getLastFocused: async () => ({ id: 1, focused: this.focused }) },
@@ -118,9 +130,9 @@ export class FakeChrome {
       onAlarm: this.events.alarm,
       get: async (name: string) => (this.alarms.has(name) ? { name } : undefined),
       clear: async (name: string) => { clearTimeout(this.alarms.get(name)?.timer); return this.alarms.delete(name); },
-      create: async (name: string, { when, periodInMinutes }: { when?: number; periodInMinutes?: number }) => {
+      create: async (name: string, { when, periodInMinutes, delayInMinutes }: { when?: number; periodInMinutes?: number; delayInMinutes?: number }) => {
         clearTimeout(this.alarms.get(name)?.timer);
-        const wait = when !== undefined ? Math.max(0, when - Date.now()) : periodInMinutes! * 60_000;
+        const wait = when !== undefined ? Math.max(0, when - Date.now()) : (delayInMinutes ?? periodInMinutes!) * 60_000;
         const ring = () => {
           if (periodInMinutes) this.alarms.set(name, { timer: setTimeout(ring, periodInMinutes * 60_000) });
           else this.alarms.delete(name);
@@ -134,6 +146,7 @@ export class FakeChrome {
       contains: async ({ origins }: { origins: string[] }) => origins.every((origin) => this.access.has(origin)),
       getAll: async () => ({ origins: [...this.access] }),
       request: async ({ origins }: { origins: string[] }) => {
+        if (!origins.every(mayAskFor)) throw new Error("Only permissions specified in the manifest may be requested.");
         const missing = origins.filter((origin) => !this.access.has(origin));
         if (missing.length === 0) return true;
         this.asked.push(missing);
@@ -163,7 +176,7 @@ export class FakeChrome {
         else this.badge.byTab.set(this.byId(tabId).id, text);
       },
     },
-    scripting: { executeScript: async ({ target, args }: any) => void this.pills.push({ tabId: target.tabId, text: args[0] }) },
+    scripting: { executeScript: async ({ target, args }: any) => { this.pills.push({ tabId: target.tabId, text: args[0] }); await this.inject(); } },
     extension: { isAllowedIncognitoAccess: async () => false },
   };
 }

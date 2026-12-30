@@ -16,5 +16,7 @@ export class FakeStorage {
     Object.assign(this.data, Object.fromEntries(changed));
     this.onChanged.emit(changes, this.name);
   };
+  setAccessLevel = async ({ accessLevel }: { accessLevel: string }) => void (this.openTo = accessLevel);
+  openTo = "TRUSTED_AND_UNTRUSTED_CONTEXTS";
   remove = async (key: string) => void delete this.data[key];
 }
