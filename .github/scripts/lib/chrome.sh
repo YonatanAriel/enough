@@ -13,7 +13,7 @@ prepare_chrome() {
   shell am set-debug-app --persistent "$CHROME"
   shell am force-stop "$CHROME"
   # Otherwise Chrome hides the page behind a question about notifications.
-  (($(android_version) < 33)) || shell pm grant "$CHROME" android.permission.POST_NOTIFICATIONS
+  shell pm grant "$CHROME" android.permission.POST_NOTIFICATIONS
 }
 
 visit() { shell am start -a android.intent.action.VIEW -d "$1" "$CHROME" >/dev/null; }

@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 
@@ -31,22 +30,17 @@ class Interruptions(private val context: Context, private val onChange: () -> Un
         }
     }
 
-    private var modes: AutoCloseable? = null
+    private val modes = AudioManager.OnModeChangedListener { safely("call changed", onChange) }
 
     fun start() {
         sounding = audio.activePlaybackConfigurations.urgent()
         audio.registerAudioPlaybackCallback(sounds, Handler(Looper.getMainLooper()))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val listener = AudioManager.OnModeChangedListener { safely("call changed", onChange) }
-            audio.addOnModeChangedListener(context.mainExecutor, listener)
-            modes = AutoCloseable { audio.removeOnModeChangedListener(listener) }
-        }
+        audio.addOnModeChangedListener(context.mainExecutor, modes)
     }
 
     fun stop() {
         audio.unregisterAudioPlaybackCallback(sounds)
-        modes?.close()
-        modes = null
+        audio.removeOnModeChangedListener(modes)
     }
 
     private fun List<AudioPlaybackConfiguration>.urgent(): Set<Int> =

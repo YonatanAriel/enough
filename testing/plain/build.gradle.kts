@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "enough.testing.plain"
-        minSdk = 29
+        minSdk = 33
         targetSdk = 36
         versionCode = 1
         versionName = "1"

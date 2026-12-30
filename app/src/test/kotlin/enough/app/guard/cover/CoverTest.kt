@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [29, 36], manifest = Config.NONE)
+@Config(sdk = [33, 36], manifest = Config.NONE)
 @LooperMode(LooperMode.Mode.PAUSED)
 class CoverTest {
     private val phone = FakePhone()

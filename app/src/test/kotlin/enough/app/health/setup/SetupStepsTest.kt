@@ -91,12 +91,6 @@ class SetupStepsTest {
         assertEquals("נגישות", step("accessibility").searchWord)
     }
 
-    @Test
-    @Config(sdk = [29])
-    fun `an old phone has no refusal and no pausing of unused apps`() {
-        assertEquals(listOf("accessibility", "usage", "notifications", "battery"), steps().map { it.id })
-    }
-
     private fun steps(): List<SetupStep> = SetupSteps(context).all()
 
     private fun step(id: String): SetupStep = steps().first { it.id == id }

@@ -5,7 +5,6 @@ import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageInstaller
-import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import enough.app.health.EnabledServices
@@ -21,9 +20,8 @@ class PermissionStates(private val context: Context, private val system: PhoneSy
     /** Android tells nobody about this one, but once the guard is on it must have been allowed. */
     fun restrictedSettings(): State = if (EnabledServices.hasGuard(context)) State.DONE else State.UNKNOWN
 
-    /** Android 13 and newer refuse accessibility at first to apps that didn't come from a store. */
+    /** Android refuses accessibility at first to apps that didn't come from a store. */
     fun mayBeRestricted(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
         val source = context.packageManager.getInstallSourceInfo(context.packageName).packageSource
         return source != PackageInstaller.PACKAGE_SOURCE_STORE
     }
@@ -56,11 +54,7 @@ class PermissionStates(private val context: Context, private val system: PhoneSy
         }
     }
 
-    /** Null before Android 11, which doesn't pause unused apps. */
-    fun pauseIfUnused(): State? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        return allowed(context.packageManager.isAutoRevokeWhitelisted)
-    }
+    fun pauseIfUnused(): State = allowed(context.packageManager.isAutoRevokeWhitelisted)
 
     private fun stateOf(switch: HiddenSwitch): State = when (switch) {
         HiddenSwitch.ON -> State.DONE

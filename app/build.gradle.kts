@@ -20,7 +20,8 @@ android {
 
     defaultConfig {
         applicationId = "enough.app"
-        minSdk = 29
+        // The oldest version that the emulator tests run on.
+        minSdk = 33
         targetSdk = 36
         versionCode = codeOf(appVersion)
         versionName = appVersion

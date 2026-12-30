@@ -22,9 +22,7 @@ shell wm dismiss-keyguard
 
 be_talkative
 shell appops set "$APP" GET_USAGE_STATS allow
-if (($(android_version) >= 33)); then
-  shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
-fi
+shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 
 # Android forgets a service that is switched on before its app was opened once.
 shell am start -n "$APP/$APP.ui.MainActivity" >/dev/null

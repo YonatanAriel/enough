@@ -19,7 +19,7 @@ guard_log() { adb logcat -d -v epoch -b main -s Guard:V </dev/null; }
 # Which app was in front when, and what the guard did about it.
 in_front_log() {
   adb logcat -d -v epoch -b main -b system -b events </dev/null |
-    grep -E 'START u0|Displayed|Guard +:|[aw]m_set_resumed_activity'
+    grep -E 'START u0|Displayed|Guard +:|wm_set_resumed_activity'
 }
 
 forget_log() { adb logcat -b main -b system -b events -c </dev/null; }

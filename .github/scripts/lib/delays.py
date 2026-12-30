@@ -8,7 +8,7 @@ import sys
 
 package, longest = sys.argv[1], int(sys.argv[2])
 LINE = re.compile(r"\s*(\d+\.\d+)")
-IN_FRONT = re.compile(r"[aw]m_set_resumed_activity: \[\d+,([^/]+)/")
+IN_FRONT = re.compile(r"wm_set_resumed_activity: \[\d+,([^/]+)/")
 
 
 def visits(lines):

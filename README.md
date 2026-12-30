@@ -19,8 +19,8 @@ with no ads, no trackers and no account.
 |---|---|
 | Rules, time, recognising browsers and sections (`core/`) | Unit tests, all passing |
 | Server (`server/`) | Tests in Cloudflare's own runtime, on a computer, all passing |
-| Blocking on Android | Emulator tests are written ([`.github/scripts/tests`](.github/scripts/tests)); no complete run yet |
-| Storage, sync and screen logic (`app/src/test`) | Unit tests, all passing on a computer; no run on GitHub yet |
+| Blocking on Android | [Emulator tests](.github/scripts/tests) on Android 13, 14 and 16: apps, hours, websites in Chrome, stand-in Reels, split screen, floating videos, calls, restarts |
+| Storage, sync and screen logic (`app/src/test`) | Unit tests, all passing |
 | Real Instagram, Facebook and YouTube; battery; phones that stop background apps | Not tested |
 
 ## What it does
@@ -58,11 +58,11 @@ You need a JDK (17 or newer) and the Android SDK with platform 37.1.
 
 ## Install and set up
 
-Android 10 or newer.
+Android 13 or newer.
 
 1. Open the APK on the phone and allow the installation.
 2. Open Enough. It asks for one permission at a time and shows the path on your kind of phone.
-3. From Android 13 on, the first tap on the accessibility switch may be refused, because the app didn't come from a
+3. The first tap on the accessibility switch may be refused, because the app didn't come from a
    store. That is expected: allow restricted settings on the app's info page and try again. The setup leads through it.
 4. On Xiaomi, Redmi and POCO phones also allow background autostart and remove the battery restriction, or the phone may
    stop the app. Allow opening new windows from the background too, or blocked websites get no clean tab.

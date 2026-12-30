@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [29, 36], manifest = Config.NONE, shadows = [SearchableNode::class])
+@Config(sdk = [33, 36], manifest = Config.NONE, shadows = [SearchableNode::class])
 @LooperMode(LooperMode.Mode.PAUSED)
 class GuardTest {
     private val phone = FakePhone()

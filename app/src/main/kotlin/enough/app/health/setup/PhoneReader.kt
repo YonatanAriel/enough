@@ -3,7 +3,6 @@ package enough.app.health.setup
 import android.annotation.SuppressLint
 import android.app.LocaleManager
 import android.content.Context
-import android.content.res.Resources
 import android.os.Build
 import enough.core.phone.PhoneGuide
 import enough.core.phone.PhoneSystem
@@ -20,12 +19,7 @@ object PhoneReader {
     )
 
     /** The phone's language, which may differ from the app's. */
-    fun language(context: Context): Locale =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.getSystemService(LocaleManager::class.java).systemLocales[0]
-        } else {
-            Resources.getSystem().configuration.locales[0]
-        }
+    fun language(context: Context): Locale = context.getSystemService(LocaleManager::class.java).systemLocales[0]
 
     fun guide(context: Context): PhoneGuide = PhoneGuide(system(), nameInSettings(context))
 

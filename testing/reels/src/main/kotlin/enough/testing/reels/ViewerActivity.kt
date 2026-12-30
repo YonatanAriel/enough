@@ -38,7 +38,7 @@ class ViewerActivity : Activity() {
         addContentView(column(MovingView(this), open), LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 
-    @Deprecated("The new way needs Android 13, and the manifest asks for this one.")
+    @Deprecated("The manifest asks for the old way of going back, as in many apps.")
     override fun onBackPressed() {
         val open = comments ?: return finish()
         open.visibility = View.GONE

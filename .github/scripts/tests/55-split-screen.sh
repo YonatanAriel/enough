@@ -16,7 +16,6 @@ both_in_use() {
   [[ $all == *" $PLAIN/"* && $all == *" $REELS/"* ]]
 }
 
-(($(android_version) >= 33)) || skip "no command for split screen"
 open_app "$PLAIN"
 sleep 2
 open_reels_app

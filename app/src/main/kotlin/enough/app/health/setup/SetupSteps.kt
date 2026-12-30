@@ -67,7 +67,7 @@ class SetupSteps(private val context: Context) {
     )
 
     private fun pauseIfUnused(): SetupStep? =
-        states.pauseIfUnused()?.let { step(PAUSE, PhoneSetting.PAUSE_IF_UNUSED, it, pages.appInfo()) }
+        step(PAUSE, PhoneSetting.PAUSE_IF_UNUSED, states.pauseIfUnused(), pages.appInfo())
 
     /** The short way is a gesture, so it is told in the app's language. The way through the settings comes second. */
     private fun lockInRecents(): SetupStep? {

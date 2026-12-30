@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Context.RECEIVER_NOT_EXPORTED
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 
 /** How the screens and the guard talk across processes. Only this app can send or receive these messages. */
 object GuardLink {
@@ -43,14 +42,7 @@ object GuardLink {
         Intent(action).setPackage(context.packageName).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
 }
 
-/**
- * Registers a receiver that other apps can't reach. Older Android versions have no flag for that, so they get a
- * permission that only this app holds. The androidx.core library declares it under this name in every app.
- */
+/** Registers a receiver that other apps can't reach. */
 internal fun Context.registerPrivately(receiver: BroadcastReceiver, filter: IntentFilter) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
-    } else {
-        registerReceiver(receiver, filter, "$packageName.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", null)
-    }
+    registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
 }
