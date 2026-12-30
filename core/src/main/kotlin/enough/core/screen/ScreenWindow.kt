@@ -7,6 +7,7 @@ data class ScreenWindow(
     val isFocused: Boolean = false,
     val isActive: Boolean = false,
     val isFloatingVideo: Boolean = false,
+    val box: Box? = null,
 ) {
     enum class Kind { APP, KEYBOARD, SYSTEM, OUR_COVER, OTHER }
 }
