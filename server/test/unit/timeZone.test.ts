@@ -22,7 +22,7 @@ describe("a time zone", () => {
   });
 
   it("moves a skipped time on by the length of the gap", () => {
-    const zone = new TimeZone("Europe/Sofia");
+    const zone = new TimeZone("Europe/Helsinki");
     expect(zone.toIso(zone.momentOf(wallClock("2027-03-28T03:20:00")))).toBe("2027-03-28T04:20:00+03:00");
   });
 

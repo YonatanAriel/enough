@@ -1,5 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Part of the address. Choose your own, such as "enough-7f3a91c2", so that strangers don't find it.
   "name": "enough",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",

@@ -1,4 +1,5 @@
 import { bucketAt } from "../time/bucket.ts";
+import { quoted } from "../text/readableName.ts";
 import type { DayWindow } from "../time/ownerDays.ts";
 import { spoken, toMinutes } from "./duration.ts";
 
@@ -44,11 +45,11 @@ export function listByKind(times: TargetTime[]) {
   return { apps: list(KINDS.apps), sites: list(KINDS.sites), sections: list(KINDS.sections) };
 }
 
-/** Such as `Instagram 41 min, Chrome 20 min`. */
+/** Such as `"Instagram" 41 min, "Chrome" 20 min`. */
 export function describeTop(times: TargetTime[], kind: keyof typeof KINDS, count = 5): string {
   return ofKind(times, KINDS[kind])
     .slice(0, count)
-    .map(({ name, seconds }) => `${name} ${spoken(seconds)}`)
+    .map(({ name, seconds }) => `${quoted(name)} ${spoken(seconds)}`)
     .join(", ");
 }
 

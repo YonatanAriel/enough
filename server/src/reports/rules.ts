@@ -1,4 +1,5 @@
 import type { BlockedHours, Rule } from "../rules/ruleSet.ts";
+import { quoted } from "../text/readableName.ts";
 import type { Report, Source } from "./report.ts";
 
 /** The rules as the owner set them, first as text and then in the shared format. */
@@ -18,11 +19,11 @@ export function rulesReport({ phone }: Source): Report {
 
 function describeRule({ name, enabled, apps, sites, limit, blockedHours }: Rule): string {
   const parts = [
-    [...apps, ...sites].join(", ") || "nothing",
+    [...apps, ...sites].map(quoted).join(", ") || "nothing",
     ...(limit === undefined ? [] : [describeLimit(limit)]),
     ...blockedHours.map(describeHours),
   ];
-  return `- ${name || "Unnamed"}${enabled ? "" : " (off)"}: ${parts.join("; ")}`;
+  return `- ${name === "" ? "Unnamed" : quoted(name)}${enabled ? "" : " (off)"}: ${parts.join("; ")}`;
 }
 
 function describeLimit({ minutes, byDay, shared }: NonNullable<Rule["limit"]>): string {

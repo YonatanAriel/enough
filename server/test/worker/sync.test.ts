@@ -48,10 +48,29 @@ describe("a sync", () => {
 
   it("keeps the rules and the health when they are left out", async () => {
     await post(sampleSync());
-    await post({ version: 1, timeZone: "Europe/Sofia" });
+    await post({ version: 1, timeZone: "Europe/Helsinki" });
     const [phone] = await rows("SELECT * FROM phone");
-    expect(phone).toMatchObject({ time_zone: "Europe/Sofia", guard: "RUNNING" });
+    expect(phone).toMatchObject({ time_zone: "Europe/Helsinki", guard: "RUNNING" });
     expect(JSON.parse(String(phone?.["rules"]))).toMatchObject({ dayStartMinute: 180 });
+  });
+
+  it("keeps newer rules when an older copy arrives late, and takes the rest of it", async () => {
+    const send = (updatedAt: string, dayStartMinute: number, timeZone = "UTC", lastSeen = nowSeconds()) =>
+      post({
+        version: 1,
+        timeZone,
+        rules: { version: 1, updatedAt, dayStartMinute },
+        health: { guard: "RUNNING", lastSeen },
+      });
+    const saved = async () => {
+      const [phone] = await rows("SELECT time_zone, rules FROM phone");
+      return [phone?.["time_zone"], JSON.parse(String(phone?.["rules"])).dayStartMinute];
+    };
+    await send("2026-12-01T10:00:00Z", 60);
+    await send("2026-12-01T09:00:00Z", 120, "Europe/Helsinki");
+    expect(await saved()).toEqual(["Europe/Helsinki", 60]);
+    await send("2026-11-30T10:00:00Z", 180, "UTC", nowSeconds() - 86_400);
+    expect(await saved()).toEqual(["UTC", 180]);
   });
 
   it("ignores history that is too old or from the future, and says how much", async () => {

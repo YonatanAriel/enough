@@ -48,7 +48,7 @@ describe("today", () => {
       sections: [],
     });
     expect(text).toBe(
-      "Today (2026-12-30, since 03:00): 21 min in apps, 3 unlocks, 0 blocks. Most: Chrome 11 min, Instagram 10 min.",
+      'Today (2026-12-30, since 03:00): 21 min in apps, 3 unlocks, 0 blocks. Most: "Chrome" 11 min, "Instagram" 10 min.',
     );
   });
 });

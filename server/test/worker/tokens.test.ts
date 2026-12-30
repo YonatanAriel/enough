@@ -92,6 +92,19 @@ describe("a refresh token", () => {
     await expectRefusal(await assistant.refresh(second.refresh_token));
   });
 
+  it("works for a year after the owner typed the key, and not longer", async () => {
+    const ageBy = (days: number) => server.db.exec(`UPDATE grants SET created_at = created_at - ${days * 86_400}`);
+    const first = await assistant.signIn();
+    await ageBy(364);
+    const second = (await (await assistant.refresh(first.refresh_token)).json()) as Tokens;
+    const { life } = (await server.db
+      .prepare("SELECT max(expires_at - created_at) AS life FROM tokens JOIN grants ON id = grant_id WHERE used_at IS NULL")
+      .first<{ life: number }>()) ?? { life: 0 };
+    expect(life).toBe(365 * 86_400);
+    await ageBy(1);
+    await expectRefusal(await assistant.refresh(second.refresh_token));
+  });
+
   it("belongs to one app, and an access token is none", async () => {
     const tokens = await assistant.signIn();
     await expectRefusal(await assistant.refresh(tokens.access_token));

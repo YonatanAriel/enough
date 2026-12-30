@@ -61,7 +61,7 @@ describe("the rest", () => {
     });
     const source = await openSource(server.db, NOW);
     const { text, data } = await blocksReport(source, periodOf(source, "2026-12-29", "2026-12-29"));
-    expect(text).toBe("2026-12-29 to 2026-12-29: 3 blocks. Most: Instagram 2, a.example 1.");
+    expect(text).toBe('2026-12-29 to 2026-12-29: 3 blocks. Most: "Instagram" 2, "a.example" 1.');
     expect((data["latest"] as object[])[0]).toEqual({
       at: "2026-12-30T01:00:00+02:00",
       target: "site:a.example",
@@ -75,7 +75,7 @@ describe("the rest", () => {
     expect(rulesReport(await openSource(server.db, NOW)).text).toBe(
       [
         "Number of rules: 1. A new day starts at 03:00.",
-        "- ערב: com.instagram.android, news.example; 30 min a day, FRIDAY 45 shared by all; blocked 22:00-07:00 on SUNDAY, MONDAY",
+        '- "ערב": "com.instagram.android", "news.example"; 30 min a day, FRIDAY 45 shared by all; blocked 22:00-07:00 on SUNDAY, MONDAY',
         "Switched off sections: INSTAGRAM_REELS.",
       ].join("\n"),
     );

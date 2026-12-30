@@ -2,20 +2,15 @@
 # A blocked website is replaced by a clean page in real Chrome, and tabs don't pile up.
 source "$(dirname "$0")/../lib/all.sh"
 
-CHROME=com.android.chrome
-PORT=9222
+source "$lib/chrome.sh"
 
-visit() { shell am start -a android.intent.action.VIEW -d "$1" "$CHROME" >/dev/null; }
+PORT=9222
 
 tabs() { curl -s --max-time 5 "http://127.0.0.1:$PORT/json/list" | python3 -c '
 import json, sys
 print("\n".join(tab["url"] for tab in json.load(sys.stdin) if tab.get("type") == "page"))'; }
 
-[[ $(shell pm list packages "$CHROME") == *"$CHROME"* ]] || skip "no Chrome on this emulator"
-# Chrome reads this file only for the app chosen for debugging. It skips the welcome screens.
-adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line' </dev/null
-shell am set-debug-app --persistent "$CHROME"
-
+prepare_chrome
 visit https://example.com/
 wait_until 20 is_in_front "$CHROME" || fail "Chrome didn't open"
 sleep 5

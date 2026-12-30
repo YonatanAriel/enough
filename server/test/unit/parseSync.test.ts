@@ -77,10 +77,11 @@ describe("a sync says what is wrong", () => {
       "usage[0].seconds: must be a whole number from 0 to 900",
     ],
     [
-      "a line break in a name",
-      { ...minimal, appNames: { "a.b": "x\ny" } },
-      "appNames[0]: has characters that don't belong there",
+      "a line break in a target",
+      { ...minimal, usage: [{ bucket: 1, target: "app:a\n", seconds: 1 }] },
+      "usage[0].target: has characters that don't belong there",
     ],
+    ["a name that is none", { ...minimal, appNames: { "a.b": 5 } }, "appNames[0]: must be text"],
     [
       "a limit over a day",
       { ...minimal, rules: { version: 1, rules: [{ ...rule, limit: { minutes: 1441 } }] } },
@@ -97,6 +98,17 @@ describe("a sync says what is wrong", () => {
   it("and never repeats what was sent", () => {
     expect(problemWith({ ...minimal, health: { guard: "private words", lastSeen: 1 } })).not.toContain("private");
   });
+});
+
+it("takes hidden characters out of names instead of refusing them", () => {
+  const strange = "\u202eGood\u0000\u200b\n\u2028 app\u{e0041}";
+  const sync = parseSync({
+    ...minimal,
+    appNames: { "a.b": strange },
+    rules: { version: 1, rules: [{ ...rule, name: strange }] },
+  });
+  expect(sync.appNames).toEqual([{ package: "a.b", label: "Good app" }]);
+  expect(sync.rules?.rules[0]?.name).toBe("Good app");
 });
 
 it("accepts a full sync", () => {

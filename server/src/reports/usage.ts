@@ -1,6 +1,7 @@
 import { spoken, toMinutes } from "./duration.ts";
 import { dayTotals } from "./dayTotals.ts";
 import { hourTotals } from "./hourTotals.ts";
+import { quoted } from "../text/readableName.ts";
 import type { Period } from "./period.ts";
 import { ReportProblem, type Report, type Source } from "./report.ts";
 import { describeTop, listByKind, targetTimes, totalSeconds } from "./targetTimes.ts";
@@ -19,7 +20,7 @@ export async function usageReport(
   }
   const { from, to, complete } = period;
   const { text, data } = await REPORTS[by](source, period, target);
-  const about = target === null ? "" : ` for ${target}`;
+  const about = target === null ? "" : ` for ${quoted(target)}`;
   const note = complete ? "" : " The last day is still running.";
   return {
     text: `${from} to ${to}${about}: ${text}${note}`,

@@ -12,6 +12,7 @@ beforeEach(async () => {
   await assistant.register();
 });
 
+const tries = async () => (await server.db.prepare("SELECT * FROM attempts ORDER BY who").all()).results;
 const getJson = async (path: string) => (await server.send(path)).json() as Promise<Record<string, unknown>>;
 
 describe("finding the way in", () => {
@@ -46,6 +47,7 @@ describe("the page", () => {
     const text = await page.text();
     expect(text).toContain('<bdi class="host" dir="ltr">localhost:3118</bdi>');
     expect(text).toContain("This is a program on this computer");
+    expect(text).toContain("Never continue from a link someone sent you");
     expect(text).toContain("“<bdi>Test assistant</bdi>”");
     expect(page.headers.get("Content-Security-Policy")).toMatch(
       /default-src 'none'.*form-action 'self'.*frame-ancestors 'none'/,
@@ -54,7 +56,9 @@ describe("the page", () => {
 
   it("speaks Hebrew, by the browser's language or by choice", async () => {
     const byBrowser = await assistant.openPage({}, { "Accept-Language": "he-IL,he;q=0.9,en;q=0.8" });
-    expect(await byBrowser.text()).toContain('<html lang="he" dir="rtl">');
+    const hebrew = await byBrowser.text();
+    expect(hebrew).toContain('<html lang="he" dir="rtl">');
+    expect(hebrew).toContain("אין להמשיך מקישור שמישהו שלח");
     const byChoice = await assistant.openPage({ ui_locales: "en" }, { "Accept-Language": "he" });
     expect(await byChoice.text()).toContain('<html lang="en" dir="ltr">');
   });
@@ -113,11 +117,26 @@ describe("the owner's key", () => {
     }
   });
 
-  it("can't be guessed: after ten tries even the right one waits", async () => {
+  it("still opens the door after strangers tried too often", async () => {
     for (let i = 0; i < 10; i++) expect((await assistant.allow("wrong")).status).toBe(403);
-    expect((await assistant.allow(server.keys.owner)).status).toBe(429);
-    await server.db.exec("UPDATE attempts SET window_ends_at = 1");
+    expect((await assistant.allow("wrong")).status).toBe(429);
     expect((await assistant.allow(server.keys.owner)).status).toBe(200);
+    await server.db.exec("UPDATE attempts SET window_ends_at = 1");
+    expect((await assistant.allow("wrong")).status).toBe(403);
+  });
+
+  it("is counted for everyone together too, and over the limit nothing more is written", async () => {
+    await assistant.allow("wrong");
+    await server.db.exec("UPDATE attempts SET count = 200 WHERE who = 'everyone'");
+    const before = await tries();
+    expect((await assistant.allow("wrong")).status).toBe(429);
+    expect(await tries()).toEqual(before);
+  });
+
+  it("is only looked at in a request from a known app", async () => {
+    expect((await assistant.allow("wrong", {}, { client_id: "app.made-up" })).status).toBe(400);
+    expect((await assistant.allow("wrong", {}, { response_type: "token" })).status).toBe(302);
+    expect(await tries()).toEqual([]);
   });
 
   it("isn't accepted from another site's form", async () => {

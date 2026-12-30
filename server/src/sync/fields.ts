@@ -1,3 +1,5 @@
+import { readableName } from "../text/readableName.ts";
+
 export type Parse<T> = (value: unknown) => T;
 export type Fields = Record<string, unknown>;
 
@@ -50,13 +52,19 @@ export function integer(min: number, max: number): Parse<number> {
   };
 }
 
-export function text(maxLength: number, pattern: RegExp = NO_CONTROL_CHARACTERS): Parse<string> {
+export function text(maxLength: number, pattern: RegExp): Parse<string> {
   return (value) => {
     if (typeof value !== "string") refuse("must be text");
     if (value.length > maxLength) refuse(`must have at most ${maxLength} characters`);
     if (!pattern.test(value)) refuse("has characters that don't belong there");
     return value;
   };
+}
+
+/** A name in any script. What is hidden in it is taken out instead of refused, because the owner didn't choose it. */
+export function nameOf(maxLength: number): Parse<string> {
+  const anyText = text(maxLength, /^/);
+  return (value) => readableName(anyText(value), maxLength);
 }
 
 export const flag: Parse<boolean> = (value) => {
@@ -80,6 +88,3 @@ export function setOf<T>(parse: Parse<T>, maxItems: number): Parse<T[]> {
   const list = listOf(parse, maxItems);
   return (value) => [...new Set(list(value))];
 }
-
-/** Letters of every script are fine. Control characters and marks that turn text around are not. */
-const NO_CONTROL_CHARACTERS = /^[^\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]*$/;

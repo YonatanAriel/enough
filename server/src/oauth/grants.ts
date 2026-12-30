@@ -3,8 +3,10 @@ import { sha256Hex } from "../crypto/digest.ts";
 
 const CODE_SECONDS = 60;
 export const ACCESS_SECONDS = 60 * 60;
-/** Counts from the last use, so an assistant that is used at least every three months stays signed in. */
+/** Counts from the last use, so an assistant that is used at least every three months stays signed in for a year. */
 const REFRESH_SECONDS = 90 * 24 * 60 * 60;
+/** Counts from the moment the owner typed the key. After that the key is asked for again. */
+const GRANT_SECONDS = 365 * 24 * 60 * 60;
 
 export interface CodeRequest {
   clientId: string;
@@ -67,15 +69,17 @@ export async function useRefreshToken(db: D1Database, token: string, now: number
     .first<UsedRefreshToken>();
 }
 
-/** Null when the grant was ended in the meantime. */
+/** Null when the grant was ended in the meantime or is a year old. No token outlives its grant. */
 export async function issueTokens(db: D1Database, grantId: string, now: number): Promise<TokenPair | null> {
   const [access, refresh] = [randomToken(), randomToken()];
-  const insert = db.prepare(
-    "INSERT INTO tokens (hash, grant_id, kind, expires_at) SELECT ?, id, ?, ? FROM grants WHERE id = ?",
-  );
+  const insert = db.prepare(`
+    INSERT INTO tokens (hash, grant_id, kind, expires_at)
+    SELECT ?1, id, ?2, min(?3, created_at + ?4) FROM grants WHERE id = ?5 AND created_at + ?4 > ?6`);
+  const save = async (token: string, kind: string, seconds: number) =>
+    insert.bind(await sha256Hex(token), kind, now + seconds, GRANT_SECONDS, grantId, now);
   const [saved] = await db.batch([
-    insert.bind(await sha256Hex(access), "access", now + ACCESS_SECONDS, grantId),
-    insert.bind(await sha256Hex(refresh), "refresh", now + REFRESH_SECONDS, grantId),
+    await save(access, "access", ACCESS_SECONDS),
+    await save(refresh, "refresh", REFRESH_SECONDS),
   ]);
   return saved?.meta.changes === 1 ? { access, refresh } : null;
 }

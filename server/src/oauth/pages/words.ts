@@ -9,6 +9,7 @@ interface Words {
   canRead: string;
   cantChange: string;
   onlyIfYou: string;
+  neverFromLink: string;
   ownerKey: string;
   ownerKeyHint: string;
   allow: string;
@@ -31,12 +32,13 @@ export const WORDS: Record<Language, Words> = {
     canRead: "It can read your time per app and website, unlocks, blocks and rules.",
     cantChange: "It can't change anything or loosen a rule.",
     onlyIfYou: "Continue only if you started this yourself, just now.",
+    neverFromLink: "Never continue from a link someone sent you, and never copy the address afterwards.",
     ownerKey: "Owner key",
     ownerKeyHint: "The key you saved when you set up this server",
     allow: "Allow reading",
     cancel: "Cancel",
     wrongKey: "That isn't the owner key. Check it and try again.",
-    tooManyTries: "Too many tries. Wait 15 minutes and try again.",
+    tooManyTries: "That isn't the owner key, and there were many wrong tries. The right key still works.",
     doneTitle: "Connected",
     done: "Going back to the app.",
     goOn: "Continue",
@@ -51,12 +53,13 @@ export const WORDS: Record<Language, Words> = {
     canRead: "תינתן גישת קריאה לזמן בכל אפליקציה ואתר, לפתיחות הטלפון, לחסימות ולכללים.",
     cantChange: "אין אפשרות לשנות דבר, גם לא להקל על חסימה.",
     onlyIfYou: "כדאי להמשיך רק אם הבקשה התחילה ממך, ממש עכשיו.",
+    neverFromLink: "אין להמשיך מקישור שמישהו שלח, ואין להעתיק את הכתובת אחר כך.",
     ownerKey: "מפתח הבעלים",
     ownerKeyHint: "המפתח שנשמר בזמן הקמת השרת",
     allow: "אישור קריאה",
     cancel: "ביטול",
     wrongKey: "זה לא מפתח הבעלים. כדאי לבדוק ולנסות שוב.",
-    tooManyTries: "יותר מדי ניסיונות. אפשר לנסות שוב בעוד 15 דקות.",
+    tooManyTries: "זה לא מפתח הבעלים, וכבר היו הרבה ניסיונות שגויים. המפתח הנכון עדיין יעבוד.",
     doneTitle: "החיבור הושלם",
     done: "חוזרים לאפליקציה.",
     goOn: "המשך",

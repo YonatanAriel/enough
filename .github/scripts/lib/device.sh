@@ -13,6 +13,14 @@
 # Reads everything first: a reader that stops early would make adb fail.
 shell() { adb shell "$@" </dev/null | tr -d '\r'; }
 
+# The tests change settings and rules, so they never touch a phone that somebody uses.
+only_on_emulator() {
+  adb wait-for-device
+  is_emulator || fail "this isn't an emulator. Nothing was changed"
+}
+
+is_emulator() { [[ $(shell getprop ro.boot.qemu) == 1 || $(shell getprop ro.kernel.qemu) == 1 ]]; }
+
 wait_for_phone() {
   adb wait-for-device
   wait_until 240 phone_has_started || fail "the phone didn't start"
@@ -27,6 +35,8 @@ open_app() { shell am start -n "$1/$1.MainActivity" "${@:2}" >/dev/null; }
 open_reels_app() { shell am start -n "$REELS/$REELS_CODE.MainActivity" >/dev/null; }
 
 open_viewer() { shell am start -n "$REELS/$REELS_CODE.ViewerActivity" --es viewer "$1" >/dev/null; }
+
+feed_is_open() { [[ $(front) == *"$REELS_CODE.MainActivity"* ]]; }
 
 # The activity in front, as in "u0 com.example/.MainActivity t12".
 front() {

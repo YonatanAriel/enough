@@ -6,6 +6,7 @@ source "$here/lib/check.sh"
 source "$here/lib/device.sh"
 source "$here/lib/guard.sh"
 
+only_on_emulator
 wait_for_phone
 adb logcat -G 16M
 while IFS= read -r apk; do

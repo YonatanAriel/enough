@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "enough.testing.reels"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "com.instagram.android"

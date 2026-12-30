@@ -1,36 +1,38 @@
 import { sha256Hex } from "../crypto/digest.ts";
 
-export const WINDOW_SECONDS = 15 * 60;
+const WINDOW_SECONDS = 15 * 60;
 const PER_ADDRESS = 10;
 const FOR_EVERYONE = 200;
+const EVERYONE = "everyone";
 
-/** Counts one try and says whether it may go on. An address over its own limit doesn't use up everyone's. */
-export async function mayTry(db: D1Database, request: Request, now: number): Promise<boolean> {
+/**
+ * Counts one wrong try and says whether it was still within the limits. Over a limit nothing is written any more, so
+ * a stranger can't use up the free plan's writes. The right key never comes here, so nobody can lock the owner out.
+ */
+export async function countWrongTry(db: D1Database, request: Request, now: number): Promise<boolean> {
   const address = await addressOf(request);
-  return (await countTry(db, address, now)) <= PER_ADDRESS && (await countTry(db, "everyone", now)) <= FOR_EVERYONE;
+  if (await isOverLimit(db, address, now)) return false;
+  await db.batch([address, EVERYONE].map((who) => db.prepare(COUNT_TRY).bind(who, now, WINDOW_SECONDS)));
+  return true;
 }
 
-export async function forgetTries(db: D1Database, request: Request): Promise<void> {
-  await db
-    .prepare("DELETE FROM attempts WHERE who = ?")
-    .bind(await addressOf(request))
-    .run();
-}
-
-async function countTry(db: D1Database, who: string, now: number): Promise<number> {
+async function isOverLimit(db: D1Database, address: string, now: number): Promise<boolean> {
   const row = await db
     .prepare(
       `
-      INSERT INTO attempts (who, count, window_ends_at) VALUES (?1, 1, ?2 + ?3)
-      ON CONFLICT (who) DO UPDATE SET
-        count = CASE WHEN window_ends_at <= ?2 THEN 1 ELSE count + 1 END,
-        window_ends_at = CASE WHEN window_ends_at <= ?2 THEN ?2 + ?3 ELSE window_ends_at END
-      RETURNING count`,
+      SELECT 1 FROM attempts
+      WHERE window_ends_at > ?1 AND ((who = ?2 AND count >= ?3) OR (who = ?4 AND count >= ?5))`,
     )
-    .bind(who, now, WINDOW_SECONDS)
-    .first<{ count: number }>();
-  return row?.count ?? Infinity;
+    .bind(now, address, PER_ADDRESS, EVERYONE, FOR_EVERYONE)
+    .first();
+  return row !== null;
 }
+
+const COUNT_TRY = `
+  INSERT INTO attempts (who, count, window_ends_at) VALUES (?1, 1, ?2 + ?3)
+  ON CONFLICT (who) DO UPDATE SET
+    count = CASE WHEN window_ends_at <= ?2 THEN 1 ELSE count + 1 END,
+    window_ends_at = CASE WHEN window_ends_at <= ?2 THEN ?2 + ?3 ELSE window_ends_at END`;
 
 /** One home has a whole /64 of IPv6 addresses, so they count as one. */
 async function addressOf(request: Request): Promise<string> {
