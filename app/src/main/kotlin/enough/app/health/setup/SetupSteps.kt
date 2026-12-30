@@ -3,6 +3,7 @@ package enough.app.health.setup
 import android.content.Context
 import android.content.Intent
 import enough.app.R
+import enough.app.health.Disclosure
 import enough.app.health.SetupStep
 import enough.app.health.SetupStep.State
 import enough.app.health.setup.StepText.ACCESSIBILITY
@@ -29,7 +30,8 @@ class SetupSteps(private val context: Context) {
     private val pages = SettingsPages(context)
 
     fun all(): List<SetupStep> = accessibility() + listOfNotNull(
-        step(USAGE_ACCESS, PhoneSetting.USAGE_ACCESS, states.usageAccess(), pages.usageAccess()),
+        step(USAGE_ACCESS, PhoneSetting.USAGE_ACCESS, states.usageAccess(), pages.usageAccess())
+            ?.copy(disclosure = Disclosure.USAGE_ACCESS),
         step(NOTIFICATIONS, PhoneSetting.NOTIFICATIONS, states.notifications(), pages.notifications()),
     ) + if (system.isXiaomi) xiaomiOnly() else otherPhones()
 
@@ -40,12 +42,14 @@ class SetupSteps(private val context: Context) {
     private fun accessibility(): List<SetupStep> {
         val page = pages.accessibility()
         val turnOn = step(ACCESSIBILITY, PhoneSetting.ACCESSIBILITY, states.accessibility(), page, isRequired = true)
-        if (!states.mayBeRestricted()) return listOfNotNull(turnOn?.withDisclosure())
+            ?.copy(disclosure = Disclosure.ACCESSIBILITY)
+        if (!states.mayBeRestricted()) return listOfNotNull(turnOn)
 
         val isAllowed = states.restrictedSettings()
         val firstTry = step(FIRST_TRY, PhoneSetting.ACCESSIBILITY, isAllowed, page)
+            ?.copy(disclosure = Disclosure.ACCESSIBILITY)
         val allow = step(RESTRICTED, PhoneSetting.RESTRICTED_SETTINGS, isAllowed, pages.appInfo())
-        return listOfNotNull(firstTry?.withDisclosure(), allow, turnOn)
+        return listOfNotNull(firstTry, allow, turnOn)
     }
 
     private fun xiaomiOnly(): List<SetupStep> = listOfNotNull(
@@ -73,9 +77,6 @@ class SetupSteps(private val context: Context) {
             certainty = Certainty.REPORTED,
         )
     }
-
-    /** Belongs to the first step that asks for the permission. */
-    private fun SetupStep.withDisclosure() = copy(disclosure = R.string.setup_accessibility_disclosure)
 
     private fun step(
         text: StepText,
