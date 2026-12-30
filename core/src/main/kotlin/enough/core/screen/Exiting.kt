@@ -5,27 +5,42 @@ package enough.core.screen
  * closing one thing never delays closing another.
  */
 class Exiting {
-    private class Progress(var plan: ExitPlan, var tried: Int = 0, var lastAt: Long = 0)
+    private class Progress(val plan: ExitPlan, var tried: Int = 0, var lastAt: Long = 0) {
+        fun nextAt() = lastAt + plan.pauseMillis
+
+        fun step(): ExitStep? = if (tried == 0) null else plan.steps[minOf(tried, plan.steps.size) - 1]
+
+        /** A covered window stays covered, so nothing is left to do. */
+        fun isFinished() = step() == ExitStep.COVER_WINDOW
+    }
 
     private val underway = HashMap<Any, Progress>()
 
     /** The next step for [target], or null while the last one still needs time to work. */
     fun next(target: Any, plan: ExitPlan, nowMillis: Long): ExitStep? {
         val progress = underway.getOrPut(target) { Progress(plan) }
-        if (progress.tried > 0 && nowMillis - progress.lastAt < progress.plan.pauseMillis) return null
-        progress.plan = plan
-        val step = plan.steps[progress.tried.coerceAtMost(plan.steps.lastIndex)]
+        if (progress.isFinished() || progress.tried > 0 && nowMillis < progress.nextAt()) return null
         progress.tried++
         progress.lastAt = nowMillis
-        return step
+        return progress.step()
     }
 
-    /** Forgets everything that has left, so that the next time starts with the first step. */
-    fun keepOnly(targets: Set<Any>) {
-        underway.keys.retainAll(targets)
+    /** The step now at work on [target]. */
+    fun current(target: Any): ExitStep? = underway[target]?.step()
+
+    fun lastStepAt(target: Any): Long? = underway[target]?.takeIf { it.tried > 0 }?.lastAt
+
+    /**
+     * Forgets everything that has left, so that the next time starts with the first step. While the last step is at
+     * work, something can be gone for a moment and come back, so it is forgotten only after that.
+     */
+    fun keepOnly(targets: Set<Any>, nowMillis: Long) {
+        underway.entries.removeAll { (target, progress) -> target !in targets && nowMillis >= progress.nextAt() }
     }
 
-    /** When to look again whether the last steps worked. Null when nothing is being closed. */
+    fun startOver() = underway.clear()
+
+    /** When to look again whether the last steps worked. Null when no step is at work. */
     fun millisToNext(nowMillis: Long): Long? =
-        underway.values.minOfOrNull { (it.lastAt + it.plan.pauseMillis - nowMillis).coerceAtLeast(0) }
+        underway.values.filterNot { it.isFinished() }.map { it.nextAt() - nowMillis }.filter { it > 0 }.minOrNull()
 }

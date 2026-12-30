@@ -87,6 +87,15 @@ class InstagramSectionsTest {
     }
 
     @Test
+    fun `a page number from an earlier viewer is not a swipe`() {
+        look(view(viewer), view("tab_bar"), page = 7)
+        look(view("message_list"), page = 7)
+        assertNull(look(*sentReel(), page = 7).section)
+        assertNull(look(*sentReel(), page = 0).section)
+        assertEquals(Section.INSTAGRAM_REELS, look(*sentReel(), page = 1).section)
+    }
+
+    @Test
     fun `suggestions below a sent Reel are Reels`() {
         look(*sentReel())
         look(*sentReel(), view("suggested_title"))

@@ -5,14 +5,14 @@ package enough.core.screen
  * for a moment, and the one that leaves must not count as open any more. Over a home screen there is nothing to
  * confuse, so an app that is just opening counts at once.
  */
-class BesideWatch(private val homeScreens: Set<String>) {
+class BesideWatch {
     private val since = HashMap<String, Long>()
 
     /** True when an app was left out for now and it's worth looking again after [SETTLE_MILLIS]. */
     var isUnsettled = false
         private set
 
-    fun settle(seen: VisibleApps, nowMillis: Long): VisibleApps {
+    fun settle(seen: VisibleApps, homeScreens: Set<String>, nowMillis: Long): VisibleApps {
         since.keys.retainAll(seen.beside)
         seen.beside.forEach { since.putIfAbsent(it, nowMillis) }
         if (seen.front == null || seen.front in homeScreens) return seen.also { isUnsettled = false }

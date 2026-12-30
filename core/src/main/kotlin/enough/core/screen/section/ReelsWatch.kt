@@ -10,18 +10,19 @@ import enough.core.screen.section.ReelsScreen.ChatSigns
 class ReelsWatch(private val section: Section) {
     private var isWatchingSentReel = false
     private var sentPage: Int? = null
+    private var pageBefore: Int? = null
     private var doubtSince: Long? = null
     private var last = SectionSight.NOTHING
 
     fun look(screen: ReelsScreen, nowMillis: Long): SectionSight {
-        if (!screen.isViewerOpen) return SectionSight.NOTHING.also { forget() }
+        if (!screen.isViewerOpen) return SectionSight.NOTHING.also { forget(screen.page) }
         // The keyboard hides the chat for a moment, and nobody should lose a comment half written.
         if (screen.isTypingComment) return last
         return decide(screen, nowMillis).also { last = it }
     }
 
     private fun decide(screen: ReelsScreen, nowMillis: Long): SectionSight {
-        if (screen.page != null && isWatchingSentReel) sentPage = sentPage ?: screen.page
+        if (isWatchingSentReel) sentPage = sentPage ?: screen.freshPage()
         val hasSwipedOn = screen.page != null && sentPage != null && screen.page != sentPage
         return when {
             hasSwipedOn || screen.hasTabBar -> browsing()
@@ -33,7 +34,7 @@ class ReelsWatch(private val section: Section) {
 
     private fun sentReel(screen: ReelsScreen): SectionSight {
         isWatchingSentReel = true
-        sentPage = sentPage ?: screen.page
+        sentPage = sentPage ?: screen.freshPage()
         doubtSince = null
         return SectionSight.NOTHING
     }
@@ -44,9 +45,13 @@ class ReelsWatch(private val section: Section) {
         return if (left > 0 && last.section == null) SectionSight(null, left) else browsing()
     }
 
+    /** A page number left over from an earlier viewer says nothing about this one. */
+    private fun ReelsScreen.freshPage() = page.takeIf { it != pageBefore }
+
     private fun browsing() = SectionSight(section)
 
-    private fun forget() {
+    private fun forget(page: Int?) {
+        pageBefore = page
         isWatchingSentReel = false
         sentPage = null
         doubtSince = null

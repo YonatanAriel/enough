@@ -6,6 +6,7 @@ import enough.core.NOTES
 import enough.core.at
 import enough.core.limitRule
 import enough.core.rules.RuleSet
+import enough.core.rules.Visit
 import enough.core.usage.DayUsage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,8 +15,13 @@ import org.junit.Test
 class ClosestLimitTest {
     private val rules = RuleSet(rules = listOf(limitRule(30, INSTAGRAM, NOTES, shared = false), limitRule(60, CHROME)))
 
-    private fun find(vararg seconds: Pair<String, Long>, rules: RuleSet = this.rules) =
-        ClosestLimit.find(rules, at("12:00"), DayUsage(seconds.associate { (app, used) -> "app:$app" to used }))
+    private fun find(vararg seconds: Pair<String, Long>, rules: RuleSet = this.rules, front: String = "home") =
+        ClosestLimit.find(
+            rules,
+            listOf(Visit(front)),
+            at("12:00"),
+            DayUsage(seconds.associate { (app, used) -> "app:$app" to used }),
+        )
 
     @Test
     fun `finds the limit with the least time left`() {
@@ -23,6 +29,10 @@ class ClosestLimitTest {
         assertEquals(5, find(CHROME to 55 * 60L)?.minutesLeft)
         assertEquals(1, find(CHROME to 60 * 60L - 1)?.minutesLeft)
     }
+
+    @Test
+    fun `the app in use comes before a closer limit elsewhere`() =
+        assertEquals(30, find(CHROME to 55 * 60L, front = INSTAGRAM)?.minutesLeft)
 
     @Test
     fun `limits that ran out are over`() {

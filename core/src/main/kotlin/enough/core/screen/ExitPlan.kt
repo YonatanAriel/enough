@@ -25,8 +25,8 @@ enum class ExitStep {
     COVER_WINDOW,
 }
 
-/** What to try, in order. The last step is repeated for as long as the thing stays on the screen. */
-enum class ExitPlan(internal val steps: List<ExitStep>, internal val pauseMillis: Long) {
+/** What to try, in order. The last step is repeated while the thing stays on the screen. */
+enum class ExitPlan(internal val steps: List<ExitStep>, val pauseMillis: Long) {
     APP(listOf(HOME), 400),
 
     /** Home doesn't close a small window, and pressing Back too early could close something else. */

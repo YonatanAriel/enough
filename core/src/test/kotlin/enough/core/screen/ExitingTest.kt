@@ -19,7 +19,14 @@ class ExitingTest {
 
     @Test
     fun `a small window that ignores Home ends up covered`() =
-        assertEquals(listOf(HOME, HOME, HOME, BACK, COVER_WINDOW, COVER_WINDOW), stepsOf(ExitPlan.SMALL_APP, 6))
+        assertEquals(listOf(HOME, HOME, HOME, BACK, COVER_WINDOW, null), stepsOf(ExitPlan.SMALL_APP, 6))
+
+    @Test
+    fun `a covered window needs no more looks`() {
+        stepsOf(ExitPlan.FLOATING_VIDEO, 3)
+        assertEquals(COVER_WINDOW, exiting.current("target"))
+        assertNull(exiting.millisToNext(4_001))
+    }
 
     @Test
     fun `each step gets time to work`() {
@@ -36,10 +43,26 @@ class ExitingTest {
     }
 
     @Test
-    fun `an app opened again right after it closed is closed at once`() {
+    fun `an app opened again after it closed is closed at once`() {
+        exiting.next("a", ExitPlan.SMALL_APP, 0)
+        exiting.keepOnly(emptySet(), 400)
+        assertNull(exiting.current("a"))
+        assertEquals(HOME, exiting.next("a", ExitPlan.SMALL_APP, 410))
+    }
+
+    @Test
+    fun `a page that comes back at once gets the next step, not the first one again`() {
+        exiting.next("site", ExitPlan.SITE_SECTION, 0)
+        exiting.keepOnly(emptySet(), 500)
+        assertNull(exiting.next("site", ExitPlan.SITE_SECTION, 600))
+        assertEquals(ExitStep.CLEAN_TAB, exiting.next("site", ExitPlan.SITE_SECTION, 1_200))
+    }
+
+    @Test
+    fun `nothing is waited for once the last step had its time`() {
         exiting.next("a", ExitPlan.APP, 0)
-        exiting.keepOnly(emptySet())
-        assertNull(exiting.millisToNext(10))
-        assertEquals(HOME, exiting.next("a", ExitPlan.APP, 10))
+        assertNull(exiting.millisToNext(400))
+        exiting.startOver()
+        assertNull(exiting.lastStepAt("a"))
     }
 }

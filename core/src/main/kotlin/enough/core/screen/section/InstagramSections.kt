@@ -19,8 +19,10 @@ class InstagramSections : SectionDetector {
     private fun describe(screen: SectionScreen): ReelsScreen {
         val root = screen.root
         val viewer = root.visible(id("clips_viewer_view_pager"))
-        val fillsWindow = viewer != null && viewer.box.within(screen.window).heightShare(screen.window) >= VIEWER_PERCENT
-        if (!fillsWindow || viewer.isInsideHomeFeed()) return ReelsScreen(isViewerOpen = false)
+        val height = viewer?.box?.within(screen.window)?.heightShare(screen.window) ?: 0
+        if (viewer == null || height < VIEWER_PERCENT || viewer.isInsideHomeFeed()) {
+            return ReelsScreen(isViewerOpen = false, page = screen.page)
+        }
         return ReelsScreen(
             isViewerOpen = true,
             hasTabBar = root.shows(id("tab_bar")),
@@ -30,7 +32,7 @@ class InstagramSections : SectionDetector {
         )
     }
 
-    /** Two app layouts are known, with different names. Suggestions below a Reel mean that it's no longer the chat's. */
+    /** Two sets of names are known. Suggestions below a Reel mean that it is no longer the one from the chat. */
     private fun ScreenNode.chatSigns(): ChatSigns {
         if (shows(id("suggested_title"))) return ChatSigns.NONE
         if (shows(id("reply_bar_container_scroll_view"))) return ChatSigns.ALL
