@@ -6,53 +6,59 @@ import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.os.SystemClock
 import android.provider.Browser
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 
-/** The ways out of something that isn't allowed. */
+/** The ways out of something that isn't allowed. When to use which is decided elsewhere. */
 class Exits(private val service: AccessibilityService) {
-    private var lastExit = 0L
+    private val worker = Worker("exits")
 
-    fun goHome() = atMostEvery(HOME_PAUSE) { service.performGlobalAction(GLOBAL_ACTION_HOME) }
+    fun goHome() {
+        service.performGlobalAction(GLOBAL_ACTION_HOME)
+    }
 
-    fun goBack() = atMostEvery(BACK_PAUSE) { service.performGlobalAction(GLOBAL_ACTION_BACK) }
+    fun goBack() {
+        service.performGlobalAction(GLOBAL_ACTION_BACK)
+    }
 
     /**
      * Opens an empty search page in the same browser. Leaving by Home instead would bring the blocked page back each
-     * time the browser is opened, and make the whole browser unusable.
+     * time the browser is opened, and make the whole browser unusable. The name of this app comes along because
+     * browsers reuse the last tab opened under the same name, so clean tabs don't pile up.
      */
-    fun openCleanTab(browser: String) = atMostEvery(TAB_PAUSE) {
-        val page = Intent(Intent.ACTION_VIEW, Uri.parse(CLEAN_PAGE))
+    fun openCleanTab(browser: String) = start(
+        Intent(Intent.ACTION_VIEW, Uri.parse(CLEAN_PAGE))
             .setPackage(browser)
             .putExtra(Browser.EXTRA_APPLICATION_ID, service.packageName)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            service.startActivity(page)
-        } catch (_: ActivityNotFoundException) {
-            service.performGlobalAction(GLOBAL_ACTION_HOME)
-        }
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+
+    /** Opens the app at its first screen, without the part that was open. */
+    fun restart(app: String) = start(
+        service.packageManager.getLaunchIntentForPackage(app)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+    )
+
+    /**
+     * Android gives the top element of every floating video a "dismiss" action, meant for people who can't drag it
+     * away. Asking for it can take long while the video starts, so it happens away from the main thread.
+     */
+    fun closeFloating(window: AccessibilityWindowInfo) = worker.run("close floating video") {
+        val isClosed = window.root?.performAction(AccessibilityNodeInfo.ACTION_DISMISS) ?: false
+        Log.i(TAG, "floating video dismissed: $isClosed")
     }
 
-    /** Floating videos offer a "dismiss" action to accessibility services. */
-    fun closeFloating(window: AccessibilityWindowInfo?) = atMostEvery(BACK_PAUSE) {
-        val closed = window?.root?.performAction(AccessibilityNodeInfo.ACTION_DISMISS) ?: false
-        Log.i("Guard", "closing floating video: $closed")
-    }
+    fun stop() = worker.stop()
 
-    private inline fun atMostEvery(pauseMillis: Long, exit: () -> Unit) {
-        val now = SystemClock.uptimeMillis()
-        if (now - lastExit < pauseMillis) return
-        lastExit = now
-        exit()
+    private fun start(intent: Intent?) = try {
+        if (intent != null) service.startActivity(intent) else goHome()
+    } catch (_: ActivityNotFoundException) {
+        goHome()
     }
 
     private companion object {
-        const val HOME_PAUSE = 300L
-        const val BACK_PAUSE = 700L
-        const val TAB_PAUSE = 1500L
         const val CLEAN_PAGE = "https://www.google.com/"
     }
 }
