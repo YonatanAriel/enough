@@ -17,7 +17,7 @@ internal class TidyRules(private val newId: () -> String) {
 
     private fun tidy(rule: Rule) = rule.copy(
         name = rule.name.asReadableName(LONGEST_NAME),
-        apps = rule.apps.filterTo(LinkedHashSet(), PACKAGE::matches),
+        apps = rule.apps.filterTo(LinkedHashSet(), String::isPackageName),
         sites = rule.sites.mapNotNullTo(LinkedHashSet()) { WebAddress.parse(it)?.host },
         blockedHours = rule.blockedHours.filter { it.days.isNotEmpty() }.distinct(),
     )
@@ -28,6 +28,5 @@ internal class TidyRules(private val newId: () -> String) {
     private companion object {
         const val LONGEST_NAME = 60
         val ID = Regex("[A-Za-z0-9_-]{1,64}")
-        val PACKAGE = Regex("[A-Za-z0-9_.]{1,255}")
     }
 }
