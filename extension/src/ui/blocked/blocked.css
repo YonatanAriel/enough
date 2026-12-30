@@ -1,0 +1,76 @@
+@import "../styles/fonts.css";
+@import "../styles/tokens.css";
+@import "../styles/base.css";
+@import "../styles/controls.css";
+@import "../styles/day-band.css";
+
+/* Mostly seen at night, so it is dark whatever the computer's theme. */
+:root {
+  color-scheme: dark;
+  --ground: #0e3a40;
+  --ink: #e9eff0;
+  --quiet: #a9c1c4;
+  --line: #2f5c63;
+  --track: #1b4d54;
+  --action: #e9eff0;
+  --on-action: #0e3a40;
+  --plum: #b9609f;
+  --focus: #eda420;
+}
+
+.blocked {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+.blocked-head {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px clamp(24px, 7vw, 112px);
+}
+
+.blocked-text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 20px;
+  padding: 24px clamp(24px, 7vw, 112px) 48px;
+}
+
+.blocked-text h1 {
+  max-width: 24ch;
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.blocked-until {
+  display: grid;
+  font-size: 1.25rem;
+}
+
+.big-time {
+  margin-block: 0.02em 0.06em;
+  font: 700 clamp(9rem, 26vw, 20rem) / 0.8 "Karantina", sans-serif;
+}
+
+.blocked-always {
+  font-size: 1.25rem;
+}
+
+.blocked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+}
+
+.blocked .day-band {
+  --band-height: 56px;
+  padding-bottom: 36px;
+}
+
+.blocked .day-band-tick {
+  bottom: 10px;
+  font-size: 0.875rem;
+}
