@@ -14,4 +14,16 @@ object Bucket {
 
     fun range(window: DayWindow): LongRange =
         window.start.toEpochSecond() / SECONDS until window.end.toEpochSecond() / SECONDS
+
+    /** Cuts a stretch of time into one piece per quarter of an hour. */
+    fun split(fromMillis: Long, untilMillis: Long): Sequence<Piece> =
+        generateSequence(piece(fromMillis, untilMillis)) { piece((it.bucket + 1) * MILLIS, untilMillis) }
+
+    private fun piece(fromMillis: Long, untilMillis: Long): Piece? {
+        if (fromMillis >= untilMillis) return null
+        val bucket = at(fromMillis)
+        return Piece(bucket, minOf(untilMillis, (bucket + 1) * MILLIS) - fromMillis)
+    }
+
+    data class Piece(val bucket: Long, val millis: Long)
 }

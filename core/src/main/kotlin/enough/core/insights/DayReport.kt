@@ -18,3 +18,10 @@ data class DayReport(
 
 /** [name] is a package, a host or a section, without the prefix it is stored under. */
 data class TargetTime(val name: String, val seconds: Long)
+
+/** Time per app over several days, longest first. */
+internal fun List<DayReport>.appTotals(): List<TargetTime> =
+    flatMap(DayReport::apps)
+        .groupBy(TargetTime::name, TargetTime::seconds)
+        .map { (app, seconds) -> TargetTime(app, seconds.sum()) }
+        .sortedByDescending(TargetTime::seconds)

@@ -1,67 +1,157 @@
 package enough.app.data
 
-import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteDatabase.CONFLICT_IGNORE
+import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
+import android.util.Log
+import enough.core.usage.BlockEntry
+import enough.core.usage.Bucket
+import enough.core.usage.UsageEntry
+import enough.core.usage.UsageRecord
 import enough.core.usage.UsageTally
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.nio.file.attribute.BasicFileAttributes
 
-/** History on this phone: time per target and quarter hour, blocks, and unlocks. Used by both processes. */
-class UsageDatabase(context: Context) : SQLiteOpenHelper(context, "usage.db", null, 1) {
+/**
+ * History on this phone: time per target and quarter hour, blocks, and unlocks. Used by both processes.
+ *
+ * History is nice to have and blocking isn't, so nothing here throws. A damaged file is replaced by an empty one, and
+ * what can't be saved because the phone is full is tried again with the next save.
+ */
+class UsageDatabase(context: Context) : SQLiteOpenHelper(context, "usage.db", null, UsageSchema.VERSION) {
+    private val unsaved = HashMap<UsageTally.Slot, Long>()
+    private var openedFile: Any? = null
+    private var lastTrim = 0L
 
-    data class Row(val bucket: Long, val key: String, val millis: Long)
-
-    override fun onConfigure(db: SQLiteDatabase) {
-        db.enableWriteAheadLogging()
+    init {
+        // Lets one process read while the other one writes.
+        setWriteAheadLoggingEnabled(true)
     }
 
-    override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE usage (bucket INTEGER, key TEXT, millis INTEGER, PRIMARY KEY (bucket, key)) WITHOUT ROWID")
-        db.execSQL("CREATE TABLE block (at INTEGER, key TEXT, reason TEXT, PRIMARY KEY (at, key)) WITHOUT ROWID")
-        db.execSQL("CREATE TABLE unlocks (bucket INTEGER PRIMARY KEY, count INTEGER)")
+    override fun onCreate(db: SQLiteDatabase) = UsageSchema.bringUpToDate(db)
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = UsageSchema.bringUpToDate(db)
+
+    /** Later versions only add to the tables, so an older app can go on using them. */
+    override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    override fun onOpen(db: SQLiteDatabase) {
+        openedFile = fileKey(Paths.get(db.path))
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    @Synchronized
+    fun save(changes: Map<UsageTally.Slot, Long>) {
+        changes.forEach { (slot, millis) -> unsaved.merge(slot, millis, ::maxOf) }
+        val entries = unsaved.map { (slot, millis) -> UsageEntry(slot.bucket, slot.key, millis) }
+        if (add(UsageRecord(entries))) unsaved.clear()
+    }
 
-    /** The larger value wins, so two writers can't take time away from each other. */
-    fun save(changes: Map<UsageTally.Slot, Long>) = inTransaction {
-        val statement = compileStatement(
-            "INSERT INTO usage VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET millis = max(millis, excluded.millis)",
-        )
-        changes.forEach { (slot, millis) ->
-            statement.bindLong(1, slot.bucket)
-            statement.bindString(2, slot.key)
-            statement.bindLong(3, millis)
-            statement.execute()
+    /** Adds what was seen on this phone. Nothing comes back that the owner deleted. */
+    fun add(record: UsageRecord): Boolean = write {
+        val first = maxOf(note(KEPT_FROM) ?: 0, oldestKept())
+        merge(record.since(first))
+        trimOnceADay()
+    }
+
+    /** Adds history from a backup, also from before the owner last deleted it. */
+    fun restore(record: UsageRecord): Boolean = write { merge(record.since(oldestKept())) }
+
+    fun addBlock(atMillis: Long, key: String, reason: String): Boolean =
+        add(UsageRecord(blocks = listOf(BlockEntry(atMillis, key, reason))))
+
+    fun usage(buckets: LongRange): List<UsageEntry> = read(emptyList()) { usage(buckets) }
+
+    fun record(buckets: LongRange): UsageRecord = read(UsageRecord()) { record(buckets) }
+
+    /** The first quarter of an hour with anything in it. */
+    fun firstBucket(): Long? = read(null) {
+        rawQuery("SELECT min(bucket) FROM usage", null).rows { if (isNull(0)) null else getLong(0) }.single()
+    }
+
+    /** Up to when Android's own diary was read. */
+    fun filledUntil(): Long? = read(null) { note(FILLED_UNTIL) }
+
+    fun setFilledUntil(atMillis: Long): Boolean = write { setNote(FILLED_UNTIL, atMillis) }
+
+    /** Deletes everything before [bucket], for good: Android's own diary isn't read again for that time. */
+    fun forgetBefore(bucket: Long): Boolean {
+        val isDone = write {
+            deleteBefore(bucket)
+            setNote(KEPT_FROM, bucket)
         }
+        // Otherwise the deleted rows could still be read in the log file beside the database.
+        read(Unit) { rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).rows {} }
+        return isDone
     }
 
-    fun usage(buckets: LongRange): List<Row> =
-        readableDatabase.rawQuery(
-            "SELECT bucket, key, millis FROM usage WHERE bucket BETWEEN ? AND ?",
-            arrayOf(buckets.first.toString(), buckets.last.toString()),
-        ).use { cursor ->
-            buildList { while (cursor.moveToNext()) add(Row(cursor.getLong(0), cursor.getString(1), cursor.getLong(2))) }
-        }
+    internal fun <T> read(whenBroken: T, work: SQLiteDatabase.() -> T): T =
+        attempt(whenBroken) { readableDatabase.work() }
 
-    fun addBlock(atMillis: Long, key: String, reason: String) {
-        val values = ContentValues().apply {
-            put("at", atMillis)
-            put("key", key)
-            put("reason", reason)
-        }
-        writableDatabase.insertWithOnConflict("block", null, values, CONFLICT_IGNORE)
-    }
-
-    private fun inTransaction(work: SQLiteDatabase.() -> Unit) {
+    internal fun write(work: SQLiteDatabase.() -> Unit): Boolean = attempt(false) {
+        closeIfReplaced()
         val db = writableDatabase
-        db.beginTransaction()
+        db.beginTransactionNonExclusive()
         try {
             db.work()
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
+        }
+        true
+    }
+
+    private fun <T> attempt(whenBroken: T, work: () -> T): T = try {
+        work()
+    } catch (failure: SQLiteException) {
+        whenBroken.also { Log.w(TAG, "history can't be used right now", failure) }
+    } catch (failure: IllegalStateException) {
+        whenBroken.also { Log.w(TAG, "history was closed while it was used", failure) }
+    }
+
+    /** When the other process found the file damaged and made a new one, this one must not go on with the old one. */
+    @Synchronized
+    private fun closeIfReplaced() {
+        val present = openedFile?.let { fileKey(Paths.get(readableDatabase.path)) }
+        if (present != openedFile) close()
+    }
+
+    private fun fileKey(path: Path): Any? = try {
+        Files.readAttributes(path, BasicFileAttributes::class.java).fileKey()
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun SQLiteDatabase.trimOnceADay() {
+        val oldest = oldestKept()
+        if (oldest - lastTrim < BUCKETS_PER_DAY) return
+        deleteBefore(oldest)
+        lastTrim = oldest
+    }
+
+    private fun oldestKept() = Bucket.at(System.currentTimeMillis()) - KEPT_DAYS * BUCKETS_PER_DAY
+
+    private fun UsageRecord.since(bucket: Long) = UsageRecord(
+        usage = usage.filter { it.bucket >= bucket },
+        unlocks = unlocks.filterKeys { it >= bucket },
+        blocks = blocks.filter { Bucket.at(it.atMillis) >= bucket },
+    )
+
+    companion object {
+        const val KEPT_DAYS = 400
+        private const val TAG = "UsageDatabase"
+        private const val BUCKETS_PER_DAY = 24 * 4
+        private const val KEPT_FROM = "kept_from"
+        private const val FILLED_UNTIL = "filled_until"
+
+        @Volatile private var shared: UsageDatabase? = null
+
+        /** One connection for all screens and jobs of a process. */
+        fun shared(context: Context): UsageDatabase = shared ?: synchronized(this) {
+            shared ?: UsageDatabase(context.applicationContext).also { shared = it }
         }
     }
 }
