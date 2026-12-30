@@ -1,4 +1,4 @@
-package enough.app.ui
+package enough.app.parts
 
 import android.content.Context
 import enough.app.R
