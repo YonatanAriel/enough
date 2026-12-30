@@ -21,16 +21,22 @@ Descriptions and the address bar can hold words. They are compared in memory and
 
 ## What it keeps, on the phone
 
-- **Time** per app, website and section, in quarter hours.
-- **Blocks**: when, what, and whether it was a limit or blocked hours.
+- **Time** per app, website and section, in quarter hours. In a browser, a section such as Shorts counts only as its
+  website.
+- **Blocks**: when, what, and whether it was a limit, blocked hours or a section.
 - **Unlocks**: how many in each quarter hour.
 - **Your rules and settings**, and when blocking last started and was switched off.
 - If you connect a server: its address, its key, and what was sent. The key is encrypted with one that stays in the
-  phone's key store.
+  phone's key store. Disconnecting deletes the address and the key. Only while that server still has to delete your
+  history, its address is kept, so that it can be told when you connect it again.
 
 Of a website, only the host is kept, such as `example.com`. You can switch that off in the settings; then only websites
-that you named in a rule are kept, because a limit can't be counted otherwise. The same goes for private tabs, in
-browsers that show that a tab is private.
+that you named in a rule are kept, because a limit can't be counted otherwise.
+
+The same goes for **private tabs, as far as Enough can tell**. Firefox Focus and Tor Browser always count as private. In
+Chrome and browsers built on it, Enough looks for the sign that marks a private tab. That is a best effort, and it isn't
+proven on a real phone yet. In all other browsers private tabs look like any other. To be sure, switch off the recording
+of websites.
 
 History older than 400 days is deleted. "Delete my history" deletes it at once; while there is a daily limit, today
 stays, because deleting it would hand out the day's minutes again. Uninstalling deletes everything.
@@ -55,13 +61,20 @@ or keys, and other apps can't read them.
 If you connect one, the app sends to that address only, over HTTPS:
 
 - your rules, with their names,
-- time per app, website and section, in quarter hours,
+- time per app, website and section, in quarter hours. You can leave out the websites; then nothing about them is sent
+  except the ones in your rules,
 - blocks and unlock counts,
 - the names of the apps in that history,
 - whether blocking runs, and the phone's time zone.
 
-"Delete my history" deletes it on the server too. If the server doesn't answer, it is asked again. Disconnecting stops
-the sending; what the server already has stays there.
+It doesn't tell the phone's model or Android version. Before it connects, it shows the address, says what will go there,
+and asks for the phone's lock, if there is one. While it is connected, the settings show the address.
+
+"Delete my history" deletes it on the server too. If the server doesn't answer, it is asked again. If it refuses the
+key, the app says that your data is still there. Disconnecting stops the sending; what the server already has stays
+there.
+
+A backup file can't switch on the recording or sending of websites, and holds no connection.
 
 Two more things to know about the server:
 
@@ -69,7 +82,8 @@ Two more things to know about the server:
 - If you let an assistant ask it questions, the answers go to the company behind that assistant.
 
 One request isn't from the app, but caused by it: when a website is blocked, your browser opens
-`https://www.google.com/`, so that the blocked page doesn't stay open.
+`https://www.google.com/`, so that the blocked page doesn't stay open. If one of your rules covers Google, it is
+DuckDuckGo, Bing or `example.com` instead.
 
 ## Permissions
 
