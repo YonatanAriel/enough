@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Enough</string>
     <string name="guard_summary">Closes the apps and sites you chose to limit</string>
-    <string name="guard_description">Enough sees which app or website is open, counts its time and closes it when your own limit is reached. It keeps app names, site names and times on this phone. It never keeps what you type or read.</string>
+    <string name="guard_description">Enough sees which app or website is open, counts its time and closes it when your own limit is reached. It keeps app names, site names and times on this phone, unless you connect a server of your own. It never keeps what you type or read.</string>
 
     <string name="cover_limit_title">That\'s enough %1$s for today</string>
     <string name="cover_hours_title">%1$s is closed right now</string>

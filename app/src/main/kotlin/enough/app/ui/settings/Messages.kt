@@ -48,7 +48,7 @@ internal fun Messages(settings: AppSettings, onChange: ((AppSettings) -> AppSett
             )
         }
         SwitchRow(
-            stringResource(R.string.weekly_title),
+            stringResource(R.string.weekly_channel),
             settings.weeklySummary,
             { on -> onChange { it.copy(weeklySummary = on) } },
         )
