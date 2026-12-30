@@ -1,3 +1,4 @@
+import { quoted } from "../text/readableName.ts";
 import type { Period } from "./period.ts";
 import type { Report, Source } from "./report.ts";
 
@@ -25,7 +26,7 @@ export async function blocksReport({ db, days }: Source, { from, to, span }: Per
   const total = counts.results.reduce((sum, { count }) => sum + count, 0);
   const top = counts.results
     .slice(0, 5)
-    .map(({ name, count }) => `${name} ${count}`)
+    .map(({ name, count }) => `${quoted(name)} ${count}`)
     .join(", ");
   return {
     text: `${from} to ${to}: ${total} blocks.${top === "" ? "" : ` Most: ${top}.`}`,

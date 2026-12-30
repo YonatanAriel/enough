@@ -1,7 +1,7 @@
 import { readJson } from "../http/body.ts";
 import { HttpError } from "../http/httpError.ts";
 import type { Visit } from "../http/route.ts";
-import { cleanName, isListOfText } from "./client.ts";
+import { clientName, isListOfText } from "./client.ts";
 import { makeClientId } from "./clientId.ts";
 import { isAcceptable } from "./redirects.ts";
 
@@ -24,7 +24,7 @@ export async function postRegister({ request, env, now }: Visit): Promise<Respon
     throw new HttpError(400, "invalid_redirect_uri", "This server doesn't send sign-ins there.");
   }
 
-  const name = cleanName(client_name);
+  const name = clientName(client_name);
   const registration = {
     client_id: makeClientId({ name, redirectUris }),
     client_id_issued_at: now,

@@ -1,7 +1,7 @@
 import { HttpError } from "../http/httpError.ts";
 import { BUCKET_SECONDS } from "../time/bucket.ts";
 import { isTimeZone } from "../time/timeZone.ts";
-import { asObject, field, FieldProblem, integer, listOf, maybe, oneOf, refuse, text, type Parse } from "./fields.ts";
+import { asObject, field, FieldProblem, integer, listOf, maybe, nameOf, oneOf, refuse, text, type Parse } from "./fields.ts";
 import { MAX_ITEMS, MAX_NAME_LENGTH, MAX_TIME } from "./limits.ts";
 import { formatVersion, parseRuleSet } from "./parseRuleSet.ts";
 import { BLOCK_REASONS, GUARD_STATES } from "./sync.ts";
@@ -34,7 +34,7 @@ const unlockCount = integer(0, 10_000);
 const reason = oneOf(BLOCK_REASONS);
 const guardState = oneOf(GUARD_STATES);
 const zoneName = text(64, /^[A-Za-z0-9_+/-]+$/);
-const label = text(MAX_NAME_LENGTH);
+const label = nameOf(MAX_NAME_LENGTH);
 
 const timeZone: Parse<string> = (value) => {
   const name = zoneName(value);

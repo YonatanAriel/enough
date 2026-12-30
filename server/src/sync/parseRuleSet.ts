@@ -1,6 +1,6 @@
 import { FORMAT_VERSION, SECTIONS, WEEKDAYS } from "../rules/ruleSet.ts";
 import type { BlockedHours, DailyLimit, DayStartChange, Rule, RuleSet } from "../rules/ruleSet.ts";
-import { asObject, field, flag, integer, listOf, maybe, oneOf, refuse, setOf, text, type Parse } from "./fields.ts";
+import { asObject, field, flag, integer, listOf, maybe, nameOf, oneOf, refuse, setOf, text, type Parse } from "./fields.ts";
 import { MAX_ITEMS, MAX_NAME_LENGTH, MAX_TIME, MINUTES_PER_DAY } from "./limits.ts";
 import { host, packageName } from "./targets.ts";
 
@@ -33,7 +33,7 @@ const weekdays = setOf(weekday, WEEKDAYS.length);
 const apps = setOf(packageName, MAX_ITEMS.targetsPerRule);
 const sites = setOf(host, MAX_ITEMS.targetsPerRule);
 const ruleId = text(64, /^[A-Za-z0-9_-]+$/);
-const ruleName = text(MAX_NAME_LENGTH);
+const ruleName = nameOf(MAX_NAME_LENGTH);
 
 const parseRule: Parse<Rule> = (value) => {
   const fields = asObject(value);

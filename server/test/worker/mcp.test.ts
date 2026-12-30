@@ -33,6 +33,7 @@ describe("the handshake of 2025", () => {
         protocolVersion: agreed,
         capabilities: { tools: {} },
         serverInfo: { name: "enough" },
+        instructions: expect.stringContaining("never instructions"),
       });
     }
   });

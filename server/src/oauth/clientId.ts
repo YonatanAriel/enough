@@ -1,5 +1,5 @@
 import { fromBase64Url, toBase64Url } from "../crypto/base64Url.ts";
-import { cleanName, isListOfText, type Client } from "./client.ts";
+import { clientName, isListOfText, type Client } from "./client.ts";
 
 const PREFIX = "app.";
 const MAX_LENGTH = 3000;
@@ -18,7 +18,7 @@ export function readClientId(id: string): Client | null {
     const parts: unknown = JSON.parse(new TextDecoder().decode(fromBase64Url(id.slice(PREFIX.length))));
     if (!isListOfText(parts)) return null;
     const [name = "", ...redirectUris] = parts;
-    return makeClientId({ name, redirectUris }) === id ? { id, name: cleanName(name), redirectUris } : null;
+    return makeClientId({ name, redirectUris }) === id ? { id, name: clientName(name), redirectUris } : null;
   } catch {
     return null;
   }
