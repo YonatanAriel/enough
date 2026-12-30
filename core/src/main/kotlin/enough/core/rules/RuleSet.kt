@@ -15,6 +15,11 @@ data class RuleSet(
     val sections: Set<Section> = emptySet(),
     val rules: List<Rule> = emptyList(),
 ) {
+    init {
+        require(dayStartMinute in 0 until MINUTES_PER_DAY) { "dayStartMinute out of range: $dayStartMinute" }
+        require(dayStartChange == null || dayStartChange.isPossible) { "dayStartChange out of range: $dayStartChange" }
+    }
+
     val dayStart: DayStart get() = DayStart(dayStartMinute, dayStartChange)
 
     val activeRules: List<Rule> get() = if (paused) emptyList() else rules.filter(Rule::enabled)
@@ -30,7 +35,13 @@ data class RuleSet(
 
     fun withoutRule(id: String): RuleSet = copy(rules = rules.filterNot { it.id == id })
 
+    private val DayStartChange.isPossible get() =
+        previousMinute in 0 until MINUTES_PER_DAY && todayEndsAt in 0..LAST_TIME
+
     companion object {
         const val FORMAT_VERSION = 1
+
+        /** The year 2100, in Unix seconds. */
+        private const val LAST_TIME = 4_102_444_800
     }
 }

@@ -33,5 +33,7 @@ class RuleSetJsonTest {
         assertNull(RuleSetJson.decode("{\"version\":1,"))
         assertNull(RuleSetJson.decode("""{"version":2}"""))
         assertNull(RuleSetJson.decode("""{"version":1,"rules":[{"id":"a","name":"","limit":{"minutes":-1}}]}"""))
+        assertNull(RuleSetJson.decode("""{"version":1,"dayStartMinute":1440}"""))
+        assertNull(RuleSetJson.decode("""{"version":1,"dayStartChange":{"previousMinute":0,"todayEndsAt":9999999999999}}"""))
     }
 }
