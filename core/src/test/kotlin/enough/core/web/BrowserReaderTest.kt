@@ -46,11 +46,17 @@ class BrowserReaderTest {
 
     @Test
     fun `a preview over another page is the page being read`() =
-        assertEquals(page("preview.example"), inChrome(view("url_bar", "example.com"), view("origin", "preview.example")))
+        assertEquals(
+            page("preview.example"),
+            inChrome(view("url_bar", "example.com"), view("origin", "preview.example")),
+        )
 
     @Test
     fun `private pages are marked`() =
-        assertEquals(page("example.com", isPrivate = true), inChrome(view("url_bar", "example.com"), view("incognito_badge")))
+        assertEquals(
+            page("example.com", isPrivate = true),
+            inChrome(view("url_bar", "example.com"), view("incognito_badge")),
+        )
 
     @Test
     fun `Firefox tells the address in a description`() {

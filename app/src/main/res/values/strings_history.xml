@@ -11,5 +11,4 @@
     </plurals>
 
     <string name="weekly_hours">%1$d h %2$d min</string>
-    <string name="weekly_minutes">%1$d min</string>
 </resources>

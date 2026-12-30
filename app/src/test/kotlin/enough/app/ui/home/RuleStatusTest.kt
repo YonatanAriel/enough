@@ -1,6 +1,6 @@
 package enough.app.ui.home
 
-import enough.core.decide.Verdict.Reason
+import enough.core.decide.BlockReason
 import enough.core.rules.BlockedHours
 import enough.core.rules.DailyLimit
 import enough.core.rules.Rule
@@ -45,7 +45,7 @@ class RuleStatusTest {
     @Test
     fun `a used up limit opens when the next day starts`() {
         val status = status(limited, "x" to 1800, dayStart = 4 * 60) as RuleStatus.Closed
-        assertEquals(Reason.DAILY_LIMIT, status.reason)
+        assertEquals(BlockReason.DAILY_LIMIT, status.reason)
         assertEquals(now.plusHours(8), status.reopensAt)
     }
 
@@ -54,7 +54,7 @@ class RuleStatusTest {
         val status = status(
             limited.copy(blockedHours = listOf(BlockedHours(everyDay, 19 * 60, 7 * 60))),
         ) as RuleStatus.Closed
-        assertEquals(Reason.BLOCKED_HOURS, status.reason)
+        assertEquals(BlockReason.BLOCKED_HOURS, status.reason)
         assertEquals(now.plusHours(11), status.reopensAt)
     }
 

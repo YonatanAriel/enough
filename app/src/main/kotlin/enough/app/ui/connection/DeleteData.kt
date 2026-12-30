@@ -18,17 +18,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import enough.app.R
+import enough.app.sync.DeleteResult
 import enough.app.ui.components.OutlineButton
 import enough.app.ui.components.Question
 import enough.app.ui.components.pageMargin
-import enough.app.ui.contract.DeletedData
 import kotlinx.coroutines.launch
 
 /** Can't be undone, so it is the one place that asks a second time. */
 @Composable
-internal fun DeleteData(isConnected: Boolean, onDelete: suspend () -> DeletedData) {
+internal fun DeleteData(isConnected: Boolean, onDelete: suspend () -> DeleteResult) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
-    var deleted by remember { mutableStateOf<DeletedData?>(null) }
+    var deleted by remember { mutableStateOf<DeleteResult?>(null) }
     val scope = rememberCoroutineScope()
 
     Column(Modifier.pageMargin(), Arrangement.spacedBy(8.dp)) {
@@ -49,9 +49,9 @@ internal fun DeleteData(isConnected: Boolean, onDelete: suspend () -> DeletedDat
     }
 }
 
-private val DeletedData.words: Int
+private val DeleteResult.words: Int
     get() = when (this) {
-        DeletedData.ALL -> R.string.delete_data_done
-        DeletedData.PHONE_ONLY -> R.string.delete_data_phone_only
-        DeletedData.NOTHING -> R.string.not_saved
+        DeleteResult.DONE -> R.string.delete_data_done
+        DeleteResult.PHONE_ONLY -> R.string.delete_data_phone_only
+        DeleteResult.FAILED -> R.string.not_saved
     }

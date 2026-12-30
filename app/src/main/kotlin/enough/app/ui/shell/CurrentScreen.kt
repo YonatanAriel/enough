@@ -22,7 +22,6 @@ import enough.app.ui.setup.SetupScreen
 @Composable
 fun CurrentScreen(parts: ScreenParts, stack: BackStack, changes: Changes, settings: SettingsScreenActions) {
     val rules by parts.rules.current.collectAsState()
-    val health by parts.guard.health.collectAsState()
     val turnOn = { changes.make(rules.copy(paused = false)) }
 
     when (val screen = stack.current) {
@@ -31,16 +30,18 @@ fun CurrentScreen(parts: ScreenParts, stack: BackStack, changes: Changes, settin
         is Screen.Typing -> Typing(screen.change, parts, stack, changes)
         is Screen.Setup -> {
             val steps by parts.setup.steps.collectAsState()
-            SetupScreen(steps, screen.stepId, parts.setup::open, parts.setup::confirm, stack::back)
+            steps?.let { SetupScreen(it, screen.stepId, parts.setup, stack::back) }
         }
         Screen.Health -> {
+            val health by parts.guard.health.collectAsState()
             val steps by parts.setup.steps.collectAsState()
-            HealthScreen(health, steps, { stack.open(Screen.Setup(it)) }, turnOn, stack::back)
+            HealthScreen(health, steps.orEmpty(), { stack.open(Screen.Setup(it)) }, turnOn, stack::back)
         }
         Screen.Connection -> {
-            val state by parts.connection.state.collectAsState()
-            val connection = parts.connection
-            ConnectionScreen(state, connection::connect, connection::disconnect, connection::deleteMyData, stack::back)
+            val status by parts.connection.status.collectAsState()
+            val preferences by parts.settings.current.collectAsState()
+            val sendSites = { on: Boolean -> changes.preference { it.copy(syncSites = on) } }
+            ConnectionScreen(status, preferences.syncSites, sendSites, parts.connection, stack::back)
         }
         Screen.About -> AboutScreen(parts.about, stack::back)
     }

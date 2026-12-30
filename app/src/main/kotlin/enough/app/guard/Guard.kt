@@ -25,6 +25,7 @@ class Guard(private val service: AccessibilityService) {
     private val reminders = Reminders(pill)
     private val blocks = BlockLog(time)
     private val status = StatusLine(service)
+    private val widget = WidgetFeed(service)
     private val interruptions = Interruptions(service, onChange = ::look)
     private val screen = ScreenWatch(service, onChange = ::screenChanged, onOff = messages::hideAll)
 
@@ -107,6 +108,8 @@ class Guard(private val service: AccessibilityService) {
 
         val upcoming = Upcoming(verdicts.values.filterIsInstance<Verdict.Allowed>(), now)
         reminders.warn(upcoming, book)
+        val closest = ClosestLimit.find(book.rules, verdicts.keys, now, usage)
+        if (time.isLoaded) safely("widget") { widget.update(book.rules, usage, closest, day) }
         val front = eyes.visible.front?.takeIf { it !in book.protectedApps && it !in book.homeScreens }
         timer.nextIn(
             listOfNotNull(
@@ -114,7 +117,7 @@ class Guard(private val service: AccessibilityService) {
                 closer.millisToNextStep(),
                 upcoming.millisToNextLook(),
                 reminders.nudge(front, book),
-                status.update(ClosestLimit.find(book.rules, verdicts.keys, now, usage), book.text),
+                status.update(closest, book.text),
             ),
         )
     }
@@ -130,7 +133,7 @@ class Guard(private val service: AccessibilityService) {
         }
 
         closer.close(refused, eyes.visible, book.text, day.weekday, isInterrupted)
-        open.forEach { thing -> (refused[thing.visit] as? Verdict.Blocked)?.let { blocks.note(thing, it, book) } }
+        open.forEach { thing -> refused[thing.visit]?.let { blocks.note(thing, it, book) } }
     }
 
     private companion object {

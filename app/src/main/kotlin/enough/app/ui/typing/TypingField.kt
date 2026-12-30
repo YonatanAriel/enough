@@ -22,7 +22,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import enough.app.R
 
-
 /**
  * The letters themselves are the text field: a tap anywhere on them opens the keyboard. The cursor stays at the end,
  * and there is no menu to paste from. Whatever else a keyboard sends at once is turned away by [TypingState].

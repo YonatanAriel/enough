@@ -11,6 +11,7 @@ data class WebAddress(val host: String, val firstPathPart: String) {
         get() = Section.entries.firstOrNull { host.belongsTo(it.site) && firstPathPart in it.paths }
 
     companion object {
+        private const val LONGEST_HOST = 253
         private val SCHEME = Regex("^([a-z][a-z0-9+.-]*)://")
         private val INVISIBLE = Regex("[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]")
         private val HOST = Regex("^([a-z0-9_]([a-z0-9_-]*[a-z0-9_])?\\.)+[a-z0-9-]{2,}$")
@@ -30,13 +31,16 @@ data class WebAddress(val host: String, val firstPathPart: String) {
             return WebAddress(host, path)
         }
 
+        /** True for a host in the form in which [parse] returns it. */
+        fun isHost(text: String): Boolean =
+            text.length <= LONGEST_HOST && (IPV4.matches(text) || HOST.matches(text) && !text.endsInNumber())
+
         private fun asciiHost(host: String): String? {
             if (host.isEmpty() || host.any(Char::isWhitespace)) return null
             val ascii = runCatching { IDN.toASCII(host.trimEnd('.')) }.getOrNull() ?: return null
-            if (IPV4.matches(ascii)) return ascii
-            return ascii.replace(SHOWN_PREFIX, "").takeIf { HOST.matches(it) && !it.substringAfterLast('.').isNumber() }
+            return ascii.replace(SHOWN_PREFIX, "").takeIf(::isHost)
         }
 
-        private fun String.isNumber() = all(Char::isDigit)
+        private fun String.endsInNumber() = substringAfterLast('.').all(Char::isDigit)
     }
 }

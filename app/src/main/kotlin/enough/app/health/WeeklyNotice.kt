@@ -7,27 +7,34 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import enough.app.R
+import enough.app.data.History
 import enough.app.data.Stores
+import enough.app.data.WeeklyWords
+import enough.app.system.InstalledApps
 import enough.app.system.speaking
 import enough.app.ui.MainActivity
+import enough.core.insights.WeeklySummary
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** The quiet summary of last week, once each Sunday. */
-class WeeklyNotice(private val context: Context, private val content: WeeklySummaryContent) {
+class WeeklyNotice(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
     private val notices = NoticeLog(context)
 
-    fun showIfDue(now: LocalDateTime = LocalDateTime.now()) {
+    suspend fun showIfDue(now: LocalDateTime = LocalDateTime.now()) {
         val settings = Stores(context).settings
         if (!settings.weeklySummary || !isDue(now, notices.weeklySummaryOn)) return
-        val texts = context.speaking(settings.language)
-        content.lastWeek(texts)?.let { show(it, texts) }
+        val history = History(context)
+        history.fillGaps()
+        history.weeklySummary()?.let { show(it, context.speaking(settings.language)) }
         notices.weeklySummaryOn = now.toLocalDate()
     }
 
-    private fun show(summary: SummaryText, texts: Context) {
+    private fun show(summary: WeeklySummary, texts: Context) {
+        val words = WeeklyWords(texts, InstalledApps(context)::nameOf)
+        val body = words.body(summary)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, texts.getString(R.string.weekly_channel), NotificationManager.IMPORTANCE_LOW),
         )
@@ -36,9 +43,9 @@ class WeeklyNotice(private val context: Context, private val content: WeeklySumm
         )
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_mark)
-            .setContentTitle(summary.title)
-            .setContentText(summary.body)
-            .setStyle(Notification.BigTextStyle().bigText(summary.body))
+            .setContentTitle(words.title(summary))
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

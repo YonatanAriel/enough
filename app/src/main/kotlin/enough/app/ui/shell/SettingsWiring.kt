@@ -20,8 +20,8 @@ internal fun settingsActions(
     scope: CoroutineScope,
     say: (message: Int) -> Unit,
 ) = SettingsScreenActions(
-    onChange = parts.settings::update,
-    onDayStart = parts.rules::moveDayStart,
+    onChange = changes::preference,
+    onDayStart = changes::dayStart,
     onTextLength = changes::textLength,
     onExport = {
         files.pickNew(BACKUP_NAME) { target ->

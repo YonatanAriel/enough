@@ -4,15 +4,13 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageInstaller
 import android.content.res.Resources
-import android.os.Build
 import android.provider.Settings
+import enough.app.health.Disclosure
 import enough.app.health.EnabledServices
 import enough.app.health.SetupStep
 import enough.app.health.SetupStep.State
 import enough.core.phone.Certainty
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +30,8 @@ class SetupStepsTest {
     fun `an app from a store goes straight to the switch`() {
         installedFrom(PackageInstaller.PACKAGE_SOURCE_STORE)
         assertEquals(listOf("accessibility", "usage", "notifications", "battery", "pause"), steps().map { it.id })
-        assertNotNull(steps().first().disclosure)
+        assertEquals(Disclosure.ACCESSIBILITY, steps().first().disclosure)
+        assertEquals(Disclosure.USAGE_ACCESS, step("usage").disclosure)
     }
 
     @Test
@@ -40,8 +39,7 @@ class SetupStepsTest {
         installedFrom(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
         val steps = steps().take(3)
         assertEquals(listOf("first_try", "restricted", "accessibility"), steps.map { it.id })
-        assertNotNull("explained before the first tap", steps[0].disclosure)
-        assertNull("not explained twice", steps[2].disclosure)
+        assertEquals(listOf(Disclosure.ACCESSIBILITY, null, Disclosure.ACCESSIBILITY), steps.map { it.disclosure })
     }
 
     @Test

@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import enough.app.R
-import enough.app.ui.components.QuietText
 import enough.app.ui.theme.palette
 
 /** What to tap, one after the other, and a sketch of the last list with its row marked. */
@@ -37,7 +36,6 @@ fun PathDrawing(path: List<String>) {
         path.dropLast(1).forEachIndexed { index, tap -> Tap(index + 1, tap) }
         Tap(path.size, path.last())
         SketchedList(path.last())
-        QuietText(stringResource(R.string.names_may_differ))
     }
 }
 

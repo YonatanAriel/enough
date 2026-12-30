@@ -2,9 +2,7 @@ package enough.core.decide
 
 import enough.core.decide.Verdict.Allowed
 import enough.core.decide.Verdict.Blocked
-import enough.core.decide.Verdict.Reason
 import enough.core.decide.Verdict.SectionBlocked
-import enough.core.rules.Rule
 import enough.core.rules.RuleSet
 import enough.core.rules.Visit
 import enough.core.usage.DayUsage
@@ -26,8 +24,8 @@ class Decider(private val ruleSet: RuleSet) {
 
     private fun CompiledRule.blockAt(visit: Visit, now: ZonedDateTime, usage: DayUsage): Blocked? {
         val reason = when {
-            isBlockedHour(now) -> Reason.BLOCKED_HOURS
-            secondsLeft(visit, dayAt(now).weekday, usage)?.let { it <= 0 } == true -> Reason.DAILY_LIMIT
+            isBlockedHour(now) -> BlockReason.BLOCKED_HOURS
+            secondsLeft(visit, dayAt(now).weekday, usage)?.let { it <= 0 } == true -> BlockReason.DAILY_LIMIT
             else -> return null
         }
         return Blocked(rule, reason, reopensAt = null)

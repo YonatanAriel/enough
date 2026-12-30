@@ -18,9 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import enough.app.R
+import enough.app.sync.ConnectResult
 import enough.app.ui.components.StrongButton
 import enough.app.ui.components.pageMargin
-import enough.app.ui.contract.ConnectResult
 import kotlinx.coroutines.launch
 
 /** Takes the one code that the server shows. It holds the address and the key, so there is nothing else to fill in. */

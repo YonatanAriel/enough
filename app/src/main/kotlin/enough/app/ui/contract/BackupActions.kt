@@ -18,6 +18,9 @@ sealed interface FoundBackup {
     /** [rules] are the ones that would hold afterwards. */
     data class Ready(val rules: RuleSet, val needsText: Boolean) : FoundBackup
 
+    /** Holds more rules than there is room for. */
+    data object TooMuch : FoundBackup
+
     data object Unreadable : FoundBackup
 }
 

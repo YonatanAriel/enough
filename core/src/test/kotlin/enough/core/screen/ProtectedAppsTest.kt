@@ -9,7 +9,8 @@ class ProtectedAppsTest {
 
     @Test
     fun `settings, calls and what the phone reports are never closed`() {
-        listOf("com.android.settings", "com.google.android.dialer", "com.example.home").forEach { assertTrue(it in apps) }
+        listOf("com.android.settings", "com.google.android.dialer", "com.example.home")
+            .forEach { assertTrue(it in apps) }
         assertFalse("com.whatsapp" in apps)
     }
 

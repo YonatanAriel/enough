@@ -53,7 +53,7 @@ class HistoryTest {
         happened(now.minusHours(2), Event.ACTIVITY_RESUMED, context.packageName)
         happened(now.minusHours(1), Event.ACTIVITY_PAUSED, context.packageName)
         repeat(2) { history.fillGaps(now) }
-        val today = history.today(now)
+        val today = history.days(1, now).single()
         assertEquals(600, today.totalSeconds)
         assertEquals(1, today.unlocks)
     }
@@ -80,7 +80,6 @@ class HistoryTest {
         assertTrue(history.observations(now).isEmpty())
         assertNull(history.weeklySummary(now))
         assertNull(history.week(now).changePercent)
-        assertEquals(0, history.hours(now).days)
     }
 
     @Test

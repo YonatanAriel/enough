@@ -11,6 +11,7 @@
     <string name="list_pair">%1$s and %2$s</string>
     <string name="saved">Saved</string>
     <string name="not_saved">This couldn\'t be saved. Free some space on the phone and try again.</string>
+    <string name="too_much">That is more than there is room for. Nothing was changed.</string>
 
     <!-- Places -->
     <string name="place_home">Home</string>
@@ -125,6 +126,12 @@
     <string name="missing_targets">Pick an app or a website to limit.</string>
     <string name="missing_limit">Choose a daily limit, blocked hours, or both.</string>
     <string name="missing_days">Choose at least one day for the blocked hours.</string>
+    <string name="too_many_rules">There is room for %1$d rules. Deleting one makes room for another.</string>
+    <string name="too_many_apps">One rule has room for %1$d apps.</string>
+    <string name="too_many_sites">One rule has room for %1$d websites, together with those of its apps.</string>
+    <string name="too_many_sites_together">All rules together have room for %1$d websites.</string>
+    <string name="too_many_hours">One rule has room for blocked hours at %1$d different times.</string>
+    <string name="rules_too_long">All rules together are too long. Fewer websites or blocked hours will fit.</string>
     <string name="unsaved_title">Leave without saving?</string>
     <string name="unsaved_detail">The changes to this rule will be lost.</string>
     <string name="unsaved_stay">Keep editing</string>
@@ -193,14 +200,13 @@
     <string name="status_setting">Show the time left in the notifications</string>
     <string name="alert_title">Alert when blocking stops</string>
     <string name="quiet_night_title">Silent at night</string>
-    <string name="quiet_night_detail">The alert still appears, without a sound.</string>
-    <string name="weekly_title">Weekly summary</string>
+    <string name="quiet_night_detail">From 22:00 to 7:00 the alert waits for the morning.</string>
     <string name="nudge_title">Remind me after a long stretch</string>
     <string name="nudge_detail">A short message after this long in one app.</string>
     <string name="language_title">Language</string>
     <string name="data_title">Data</string>
     <string name="record_sites_title">Show websites in the insights</string>
-    <string name="record_sites_detail">Only the name of the website is kept, on this phone.</string>
+    <string name="record_sites_detail">Only the name of the website is kept, never the page.</string>
     <string name="export_rules">Save a backup file</string>
     <string name="export_rules_detail">Rules, settings and history, for a new phone or to go back to.</string>
     <string name="import_rules">Load a backup file</string>
@@ -231,10 +237,11 @@
     <string name="not_now">Later</string>
     <string name="other_places_title">It may also be here</string>
     <string name="search_the_settings">Or search the phone\'s settings for: %1$s</string>
-    <string name="names_may_differ">The names may be a little different on this phone.</string>
     <string name="disclosure_title">What this permission sees</string>
     <string name="disclosure_agree">I agree, go on</string>
     <string name="path_words">In the phone\'s settings, tap: %1$s</string>
+    <string name="path_reported">Described by someone with a similar phone. The names may be a little different here.</string>
+    <string name="path_unconfirmed">Not confirmed for this phone and version. The names may be different here.</string>
     <string name="setup_done">Everything is ready</string>
     <string name="setup_done_detail">Blocking works from now on, also after a restart.</string>
     <string name="setup_incomplete">Something is still missing</string>
@@ -260,8 +267,10 @@
     <string name="problem_full">The server\'s free quota is used up for today. Sending goes on tomorrow.</string>
     <string name="disconnect">Disconnect</string>
     <string name="sent_title">What is sent</string>
-    <string name="sent_yes">Your rules, and how long each app and website was open, in quarter hours.</string>
+    <string name="sent_yes">Your rules, how long each app was open, in quarter hours, what was closed, how often the phone was unlocked, the time zone, and whether blocking works.</string>
     <string name="sent_no">Never: full web addresses, what you type, or what you read.</string>
+    <string name="send_sites_title">Send times on websites too</string>
+    <string name="send_sites_detail">Websites named in a rule are part of the rules, so they are always sent.</string>
     <string name="delete_data">Delete my history</string>
     <string name="delete_data_question">Delete the whole history?</string>
     <string name="delete_data_here">All times recorded on this phone are deleted. The rules stay, and so does today while there is a daily limit. This can\'t be undone.</string>

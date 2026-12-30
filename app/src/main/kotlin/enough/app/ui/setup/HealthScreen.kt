@@ -35,7 +35,7 @@ import enough.app.ui.words.title
 /** Is blocking working, and does the phone allow everything it needs? */
 @Composable
 fun HealthScreen(
-    health: GuardHealth,
+    health: GuardHealth?,
     steps: List<SetupStep>,
     onOpenStep: (id: String?) -> Unit,
     onTurnOn: () -> Unit,
@@ -43,8 +43,10 @@ fun HealthScreen(
 ) {
     Page(stringResource(R.string.health_title), WayBack.arrow(onBack)) {
         Column(Modifier.pageMargin(), Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(health.title), style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(health.detail))
+            health?.let {
+                Text(stringResource(it.title), style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(it.detail))
+            }
             if (health == GuardHealth.PAUSED) {
                 StrongButton(
                     stringResource(R.string.guard_turn_on),

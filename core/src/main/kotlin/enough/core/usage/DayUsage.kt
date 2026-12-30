@@ -7,6 +7,9 @@ class DayUsage(private val secondsByKey: Map<String, Long>) {
 
     fun ofApp(packageName: String): Long = secondsByKey[UsageKey.app(packageName)] ?: 0
 
+    /** Time in all apps together. Sites and sections are part of it already. */
+    fun ofAllApps(): Long = secondsByKey.filterKeys { it.startsWith(UsageKey.APP) }.values.sum()
+
     /** Each visited host counts once, even when several of [sites] match it. */
     fun ofSites(sites: Set<String>): Long =
         if (sites.isEmpty()) 0 else secondsByKey.entries.sumOf { (key, seconds) ->

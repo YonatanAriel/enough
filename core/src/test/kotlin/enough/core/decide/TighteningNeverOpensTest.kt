@@ -21,7 +21,8 @@ class TighteningNeverOpensTest {
     private val random = Random(20261230)
     private val apps = listOf(INSTAGRAM, FACEBOOK, CHROME)
     private val sites = listOf("example.com", "news.example.com", "instagram.com")
-    private val visits = apps.map { Visit(it) } + sites.map { Visit(CHROME, it) } + Visit("org.mozilla.firefox", "instagram.com")
+    private val visits =
+        apps.map { Visit(it) } + sites.map { Visit(CHROME, it) } + Visit("org.mozilla.firefox", "instagram.com")
 
     @Test
     fun `random edits`() {
@@ -50,7 +51,8 @@ class TighteningNeverOpensTest {
         )
         for (visit in visits) {
             if (Decider(before).decide(visit, now, usage) is Verdict.Blocked) {
-                assertTrue("$visit at $now\n$before\n$after", Decider(after).decide(visit, now, usage) is Verdict.Blocked)
+                val verdict = Decider(after).decide(visit, now, usage)
+                assertTrue("$visit at $now\n$before\n$after", verdict is Verdict.Blocked)
             }
         }
     }
@@ -70,7 +72,7 @@ class TighteningNeverOpensTest {
 
     private fun limit() = DailyLimit(
         minutes = random.nextInt(5) * 15,
-        byDay = if (random.nextBoolean()) mapOf(DayOfWeek.entries.random(random) to random.nextInt(5) * 15) else emptyMap(),
+        byDay = DayOfWeek.entries.filter { random.nextInt(14) == 0 }.associateWith { random.nextInt(5) * 15 },
         shared = random.nextBoolean(),
     )
 

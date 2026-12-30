@@ -31,7 +31,10 @@ class WebAddressTest {
 
     @Test
     fun `searches and browser pages are no site`() {
-        listOf("", "  ", "how to stop scrolling", "instagram", "chrome://settings", "about:blank", "file:///sdcard/a.html", "1.5")
+        listOf(
+            "", "  ", "how to stop scrolling", "instagram", "chrome://settings", "about:blank", "file:///sdcard/a.html",
+            "1.5",
+        )
             .forEach { assertNull(it, host(it)) }
         assertNull(WebAddress.parse(null))
     }

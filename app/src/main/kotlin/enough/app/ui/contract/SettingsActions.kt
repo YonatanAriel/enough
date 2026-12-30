@@ -7,5 +7,6 @@ import kotlinx.coroutines.flow.StateFlow
 interface SettingsActions {
     val current: StateFlow<AppSettings>
 
-    fun update(change: (AppSettings) -> AppSettings)
+    /** Shows the change at once. False, with the old preferences back in place, when the phone is out of space. */
+    suspend fun update(change: (AppSettings) -> AppSettings): Boolean
 }

@@ -4,7 +4,7 @@ import enough.core.time.DayStart
 import enough.core.time.DayStartChange
 import kotlinx.serialization.Serializable
 
-/** Everything that decides what is blocked. This is also the format shared with the server and the browser extension. */
+/** Everything that decides what is blocked. The server and the browser extension read the same format. */
 @Serializable
 data class RuleSet(
     val version: Int = FORMAT_VERSION,

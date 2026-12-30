@@ -12,5 +12,4 @@
     </plurals>
 
     <string name="weekly_hours">%1$d ש׳ %2$d דק׳</string>
-    <string name="weekly_minutes">%1$d דק׳</string>
 </resources>

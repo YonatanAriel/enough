@@ -51,7 +51,8 @@ internal object FacebookReelsShape {
         className == "android.widget.Button" && isLongClickable &&
             children.any { it.className == "android.view.SurfaceView" && it.fills(box) }
 
-    private fun ScreenNode.isAlignedWith(list: Box) = abs(box.top - list.top) * 100L <= list.height.toLong() * ALIGNED_PERCENT
+    private fun ScreenNode.isAlignedWith(list: Box) =
+        abs(box.top - list.top) * 100L <= list.height.toLong() * ALIGNED_PERCENT
 
     private fun ScreenNode.holdsLargeFrame(): Boolean =
         generateSequence(children.firstOrNull()) { it.children.firstOrNull() }

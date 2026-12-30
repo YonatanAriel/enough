@@ -8,14 +8,19 @@ interface RulesActions {
     val current: StateFlow<RuleSet>
 
     /** Applies [after] at once, unless it loosens something. */
-    fun save(after: RuleSet): SaveResult
+    suspend fun save(after: RuleSet): SaveResult
 
-    /** Applies [after] whatever it changes. Only for use after the text was typed. */
-    fun saveTyped(after: RuleSet): SaveResult
-
-    /** Moves the start of the day. Always free, because it can't win back time. */
-    fun moveDayStart(minute: Int)
+    /** Applies [after] also when it loosens something. Only for use after the text was typed. */
+    suspend fun saveTyped(after: RuleSet): SaveResult
 }
 
-/** [FAILED] means that the phone is out of space, and the old rules still hold. */
-enum class SaveResult { SAVED, NEEDS_TEXT, FAILED }
+enum class SaveResult {
+    SAVED,
+    NEEDS_TEXT,
+
+    /** More than there is room for. The old rules still hold. */
+    TOO_MUCH,
+
+    /** The phone is out of space. The old rules still hold. */
+    FAILED,
+}

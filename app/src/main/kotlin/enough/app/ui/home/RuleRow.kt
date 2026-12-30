@@ -30,7 +30,7 @@ import enough.app.ui.words.minutesLeft
 import enough.app.ui.words.momentWords
 import enough.app.ui.words.shortDuration
 import enough.app.ui.words.targetNames
-import enough.core.decide.Verdict.Reason
+import enough.core.decide.BlockReason
 import enough.core.rules.Rule
 
 /** One rule: what it covers and what is left of it. The [isLead] one is the closest to its limit, and the largest. */
@@ -95,7 +95,7 @@ private fun ClosedStatus(status: RuleStatus.Closed, isLead: Boolean) {
             time = clock(reopens),
             title = stringResource(R.string.opens_day, dayName(reopens)),
             detail = stringResource(
-                if (status.reason == Reason.DAILY_LIMIT) R.string.closed_by_limit else R.string.closed_by_hours,
+                if (status.reason == BlockReason.DAILY_LIMIT) R.string.closed_by_limit else R.string.closed_by_hours,
             ),
             color = palette.blockedText,
             isLead = isLead,

@@ -24,4 +24,4 @@ fun limitRule(minutes: Int, vararg apps: String, shared: Boolean = true) =
     Rule(id = "limit-$minutes", name = "Limit", apps = apps.toSet(), limit = DailyLimit(minutes, shared = shared))
 
 fun hoursRule(start: Int, end: Int, vararg apps: String, days: Set<DayOfWeek> = EVERY_DAY) =
-    Rule(id = "hours-$start-$end", name = "Hours", apps = apps.toSet(), blockedHours = listOf(BlockedHours(days, start, end)))
+    Rule("hours-$start-$end", "Hours", apps = apps.toSet(), blockedHours = listOf(BlockedHours(days, start, end)))

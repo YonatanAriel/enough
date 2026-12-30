@@ -19,16 +19,20 @@ class ImportPlanTest {
     private fun rule(id: String, minutes: Int) = Rule(id, id, apps = setOf("app.$id"), limit = DailyLimit(minutes))
 
     private fun plan(rules: RuleSet, settings: AppSettings = AppSettings(), current: RuleSet = present) =
-        ImportPlan.of(Backup.of("", rules, settings, UsageRecord()), current, AppSettings(), now)
+        checkNotNull(ImportPlan.of(Backup.of("", rules, settings, UsageRecord()), current, AppSettings(), now))
 
     @Test
-    fun `tells what changes`() {
+    fun `the rules in the file take the place of the present ones, and losing one needs the text`() {
         val plan = plan(RuleSet(dayStartMinute = 180, rules = listOf(rule("a", 20), rule("c", 5))))
-        assertEquals(listOf("c"), plan.addedRules.map(Rule::id))
-        assertEquals(listOf("a"), plan.changedRules.map(Rule::id))
-        assertEquals(listOf("b"), plan.removedRules.map(Rule::id))
-        assertEquals(180, plan.newDayStart)
+        assertEquals(listOf("a", "c"), plan.rules.rules.map(Rule::id))
+        assertEquals(180, plan.rules.dayStartMinute)
         assertTrue(plan.needsText)
+    }
+
+    @Test
+    fun `a file with more rules than there is room for is refused`() {
+        val many = RuleSet(rules = List(51) { rule("r$it", 5) })
+        assertNull(ImportPlan.of(Backup.of("", many, AppSettings(), UsageRecord()), present, AppSettings(), now))
     }
 
     @Test

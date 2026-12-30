@@ -10,10 +10,16 @@ import android.media.AudioManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import enough.app.data.Stores
+import enough.app.data.UsageDatabase
+import enough.app.widget.HomeWidget
+import enough.app.widget.WidgetLimit
+import enough.app.widget.WidgetMemory
 import enough.core.rules.DailyLimit
 import enough.core.rules.Rule
 import enough.core.rules.RuleSet
 import enough.core.rules.Section
+import enough.core.usage.Bucket
+import enough.core.usage.UsageTally.Slot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -144,6 +150,22 @@ class GuardTest {
         phone.show(phone.window(app))
         phone.pass(3_000)
         assertEquals(listOf(GLOBAL_ACTION_BACK), phone.pressed)
+        val block = UsageDatabase(phone.service).record(0..Long.MAX_VALUE).blocks.single()
+        assertEquals("section:INSTAGRAM_REELS" to "SECTION", block.key to block.reason)
+    }
+
+    @Test
+    fun `the widget is told about the time and the closest limit`() {
+        HomeWidget.blockingStopped(phone.service)
+        val minute = mapOf(Slot(Bucket.at(System.currentTimeMillis()), "app:test.game") to 60_000L)
+        UsageDatabase(phone.service).save(minute)
+        start(RuleSet(rules = listOf(rule("test.game", minutes = 30))))
+        phone.show(phone.window("test.notes"))
+        phone.pass(200)
+        val shown = checkNotNull(WidgetMemory(phone.service).read())
+        assertEquals(1, shown.totalMinutes)
+        assertEquals(WidgetLimit("Evening", minutesLeft = 29, minutesPerDay = 30), shown.closest)
+        assertTrue(shown.isBlocking)
     }
 
     @Test

@@ -5,16 +5,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import enough.app.R
 import enough.app.ui.components.Question
+import enough.app.ui.time.LocalNow
 import enough.app.ui.words.listed
 import enough.app.ui.words.targetNames
 import enough.core.rules.Rule
+import enough.core.rules.RuleEditor
 import enough.core.rules.RuleSet
-import enough.core.rules.Strictness
 
 private enum class EditorPage { RULE, APPS, SITES }
 
@@ -30,11 +32,13 @@ fun RuleEditorScreen(rules: RuleSet, draft: RuleDraft, sitesUsedLately: List<Str
     when (page) {
         EditorPage.RULE -> {
             val rule = draft.finished(suggestedName(draft.rule))
+            val now = LocalNow.current
+            val edited = remember(rules, rule) { RuleEditor().edit(rules, rules.withRule(rule), now) }
             RulePage(
                 draft = draft,
                 dayStart = rules.dayStartMinute,
                 suggestedName = suggestedName(draft.rule),
-                loosens = draft.missing == null && Strictness.isLooser(rules, rules.withRule(rule)),
+                edited = edited,
                 onPickApps = { page = EditorPage.APPS },
                 onPickSites = { page = EditorPage.SITES },
                 onSave = { actions.onSave(rule) },

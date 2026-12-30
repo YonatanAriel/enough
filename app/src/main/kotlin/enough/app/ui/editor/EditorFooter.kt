@@ -17,21 +17,24 @@ import enough.app.ui.components.MarigoldButton
 import enough.app.ui.components.pageMargin
 import enough.app.ui.theme.palette
 import enough.app.ui.words.ruleSentence
+import enough.app.ui.words.words
+import enough.core.rules.EditedRules
 
 /** Says what the rule will do while it is being written, and saves it. */
 @Composable
-fun EditorFooter(draft: RuleDraft, loosens: Boolean, onSave: () -> Unit) {
-    val missing = draft.missing
+fun EditorFooter(draft: RuleDraft, edited: EditedRules, onSave: () -> Unit) {
+    val problem = draft.missing?.let { stringResource(it.words) } ?: (edited as? EditedRules.TooMuch)?.excess?.words()
+    val loosens = edited is EditedRules.NeedsText
     Surface(Modifier.fillMaxWidth(), color = palette.deep, contentColor = palette.onDeep) {
         Column(Modifier.pageMargin().padding(vertical = 16.dp), Arrangement.spacedBy(12.dp)) {
             Column {
                 Text(
-                    if (missing == null) ruleSentence(draft.rule) else stringResource(missing.words),
+                    problem ?: ruleSentence(draft.rule),
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (missing == null && loosens) {
+                if (problem == null && loosens) {
                     Text(
                         stringResource(R.string.loosens),
                         color = palette.onDeepQuiet,
@@ -40,10 +43,10 @@ fun EditorFooter(draft: RuleDraft, loosens: Boolean, onSave: () -> Unit) {
                 }
             }
             MarigoldButton(
-                stringResource(if (loosens) R.string.continue_to_typing else R.string.save_rule),
+                stringResource(if (problem == null && loosens) R.string.continue_to_typing else R.string.save_rule),
                 onSave,
                 Modifier.fillMaxWidth(),
-                enabled = missing == null && (draft.hasChanged || draft.isNew),
+                enabled = problem == null && (draft.hasChanged || draft.isNew),
             )
         }
     }

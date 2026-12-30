@@ -29,26 +29,39 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- Keyboards are never closed, so the app has to know them. -->
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
         <!-- Setup opens pages of these, and checks first that they exist. -->
         <package android:name="com.android.settings" />
         <package android:name="com.miui.powerkeeper" />
         <package android:name="com.miui.securitycenter" />
     </queries>
 
+    <!--
+      The cover hears the Back key itself. With Android's newer way of going back it no longer would, so only the
+      screens take part in that.
+    -->
     <application
+        android:name=".EnoughApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Enough"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="false"
+        tools:targetApi="tiramisu">
 
         <activity
             android:name=".ui.MainActivity"
             android:configChanges="locale|layoutDirection"
+            android:enableOnBackInvokedCallback="true"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -56,6 +69,7 @@
         </activity>
 
         <!-- Blocking runs in a process of its own, so the screens can't slow it down or take it with them. -->
+        <!-- Exported because Android's accessibility settings start it. The permission keeps everybody else out. -->
         <service
             android:name=".guard.GuardService"
             android:exported="true"

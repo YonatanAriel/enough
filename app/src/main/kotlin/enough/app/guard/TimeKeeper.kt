@@ -24,12 +24,17 @@ class TimeKeeper(private val context: Context) {
     private val saving = Runnable { safely("save regularly", ::saveRegularly) }
     private var isCounting = false
 
+    /** False for a moment after the start, while today's time still looks shorter than it is. */
+    var isLoaded = false
+        private set
+
     /** Loads recent days, then asks Android about the time during which the guard wasn't running. */
     fun start(onFilled: () -> Unit) {
         val since = Bucket.at(System.currentTimeMillis()) - KEPT_BUCKETS
         disk.ask("load usage", work = { database.usage(since..Long.MAX_VALUE) }) { saved ->
             // Added, not compared: the guard may have counted a few seconds since it started.
             saved?.forEach { tally.add(it.bucket, it.key, it.millis) }
+            isLoaded = true
             onFilled()
             fillGaps(since, onFilled)
         }

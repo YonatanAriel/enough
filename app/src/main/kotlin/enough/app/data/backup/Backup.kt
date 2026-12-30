@@ -1,6 +1,7 @@
 package enough.app.data.backup
 
 import enough.app.data.AppSettings
+import enough.core.decide.BlockReason
 import enough.core.rules.RuleSet
 import enough.core.usage.BlockEntry
 import enough.core.usage.Bucket
@@ -29,24 +30,21 @@ data class Backup(
 
     /** The history in this file, without anything that can't be true. */
     fun history(): UsageRecord = UsageRecord(
-        usage = usage.filterKeys(::isTarget).flatMap { (key, times) ->
+        usage = usage.filterKeys(UsageKey::isValid).flatMap { (key, times) ->
             times.filterKeys(::isBucket).map { (bucket, millis) ->
                 UsageEntry(bucket, key, millis.coerceIn(0, Bucket.MILLIS))
             }
         },
         unlocks = unlocks.filter { (bucket, count) -> isBucket(bucket) && count in 1..Bucket.SECONDS },
-        blocks = blocks.filter { isTarget(it.target) && isBucket(Bucket.at(it.at)) && it.reason.length <= LONGEST_KEY }
+        blocks = blocks.filter { UsageKey.isValid(it.target) && isBucket(Bucket.at(it.at)) && it.reason in REASONS }
             .map { BlockEntry(it.at, it.target, it.reason) },
     )
-
-    private fun isTarget(key: String) =
-        key.length <= LONGEST_KEY && listOf(UsageKey.APP, UsageKey.SITE, UsageKey.SECTION).any(key::startsWith)
 
     private fun isBucket(bucket: Long) = bucket in 0..LAST_BUCKET
 
     companion object {
         const val FORMAT_VERSION = 1
-        private const val LONGEST_KEY = 300
+        private val REASONS = BlockReason.entries.map(BlockReason::name)
 
         /** The year 2100. */
         private const val LAST_BUCKET = 4_102_444_800 / Bucket.SECONDS

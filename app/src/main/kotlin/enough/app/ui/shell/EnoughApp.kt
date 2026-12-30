@@ -45,13 +45,13 @@ fun EnoughApp(parts: ScreenParts, files: FilePicker, stack: BackStack) {
     val scope = rememberCoroutineScope()
     val texts = rememberUpdatedState(confirmations())
     val say = { message: Int -> scope.launch { snackbar.showSnackbar(texts.value.getValue(message)) }; Unit }
-    val changes = remember(parts, stack) { Changes(parts, stack, say) }
+    val changes = remember(parts, stack) { Changes(parts, stack, scope, say) }
     val settings = settingsActions(parts, files, stack, changes, scope, say)
 
     BackHandler(enabled = stack.canGoBack, onBack = stack::back)
     CompositionLocalProvider(
         LocalAppCatalog provides parts.apps,
-        LocalSwitchLanguage provides { language -> parts.settings.update { it.copy(language = language) } },
+        LocalSwitchLanguage provides { language -> changes.preference { it.copy(language = language) } },
     ) {
         Surface(Modifier.fillMaxSize(), color = palette.ground, contentColor = palette.ink) {
             Box(Modifier.safeDrawingPadding()) {
@@ -80,8 +80,14 @@ private fun KeepWhileOpen(stack: BackStack, content: @Composable () -> Unit) {
 /** Everything that is confirmed with a few words at the bottom. */
 @Composable
 private fun confirmations(): Map<Int, String> =
-    listOf(R.string.saved, R.string.not_saved, R.string.exported, R.string.export_failed, R.string.import_unreadable)
-        .associateWith { stringResource(it) }
+    listOf(
+        R.string.saved,
+        R.string.not_saved,
+        R.string.too_much,
+        R.string.exported,
+        R.string.export_failed,
+        R.string.import_unreadable,
+    ).associateWith { stringResource(it) }
 
 /** Bars only frame the four main places; everything opened from them has the whole screen. */
 @Composable

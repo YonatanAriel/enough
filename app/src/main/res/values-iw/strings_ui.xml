@@ -11,6 +11,7 @@
     <string name="list_pair">%1$s ו־%2$s</string>
     <string name="saved">נשמר</string>
     <string name="not_saved">השמירה לא הצליחה. כדאי לפנות מקום בטלפון ולנסות שוב.</string>
+    <string name="too_much">זה יותר ממה שיש לו מקום. שום דבר לא השתנה.</string>
 
     <!-- Places -->
     <string name="place_home">בית</string>
@@ -125,6 +126,12 @@
     <string name="missing_targets">צריך לבחור אפליקציה או אתר.</string>
     <string name="missing_limit">צריך לבחור מגבלה יומית, שעות חסימה או שתיהן.</string>
     <string name="missing_days">צריך לבחור לפחות יום אחד לשעות החסימה.</string>
+    <string name="too_many_rules">יש מקום ל־%1$d כללים. מחיקה של כלל אחד מפנה מקום לחדש.</string>
+    <string name="too_many_apps">בכלל אחד יש מקום ל־%1$d אפליקציות.</string>
+    <string name="too_many_sites">בכלל אחד יש מקום ל־%1$d אתרים, כולל האתרים של האפליקציות שבו.</string>
+    <string name="too_many_sites_together">בכל הכללים יחד יש מקום ל־%1$d אתרים.</string>
+    <string name="too_many_hours">בכלל אחד יש מקום ל־%1$d טווחים של שעות חסימה.</string>
+    <string name="rules_too_long">כל הכללים יחד ארוכים מדי. פחות אתרים או שעות חסימה ייכנסו.</string>
     <string name="unsaved_title">לצאת בלי לשמור?</string>
     <string name="unsaved_detail">השינויים בכלל הזה יימחקו.</string>
     <string name="unsaved_stay">להמשיך לערוך</string>
@@ -193,14 +200,13 @@
     <string name="status_setting">הצגת הזמן שנשאר בהתראות</string>
     <string name="alert_title">התראה כשהחסימה מפסיקה לעבוד</string>
     <string name="quiet_night_title">בשקט בלילה</string>
-    <string name="quiet_night_detail">ההתראה עדיין מופיעה, בלי צליל.</string>
-    <string name="weekly_title">סיכום שבועי</string>
+    <string name="quiet_night_detail">בין 22:00 ל־7:00 ההתראה מחכה לבוקר.</string>
     <string name="nudge_title">תזכורת אחרי זמן רצוף</string>
     <string name="nudge_detail">הודעה קצרה אחרי זמן כזה באפליקציה אחת.</string>
     <string name="language_title">שפה</string>
     <string name="data_title">נתונים</string>
     <string name="record_sites_title">הצגת אתרים בתובנות</string>
-    <string name="record_sites_detail">נשמר רק שם האתר, בטלפון הזה.</string>
+    <string name="record_sites_detail">נשמר רק שם האתר, ולא הדף.</string>
     <string name="export_rules">שמירת גיבוי לקובץ</string>
     <string name="export_rules_detail">הכללים, ההגדרות וההיסטוריה, לטלפון חדש או לשחזור.</string>
     <string name="import_rules">טעינת גיבוי מקובץ</string>
@@ -231,10 +237,11 @@
     <string name="not_now">אחר כך</string>
     <string name="other_places_title">אולי זה כאן</string>
     <string name="search_the_settings">או לחפש בהגדרות הטלפון: %1$s</string>
-    <string name="names_may_differ">בטלפון הזה השמות יכולים להיות קצת אחרים.</string>
     <string name="disclosure_title">מה ההרשאה הזו רואה</string>
     <string name="disclosure_agree">מקובל, להמשיך</string>
     <string name="path_words">בהגדרות הטלפון: %1$s</string>
+    <string name="path_reported">לפי תיאור ממישהו עם טלפון דומה. השמות כאן יכולים להיות קצת אחרים.</string>
+    <string name="path_unconfirmed">הדרך הזו לא אומתה בטלפון ובגרסה האלה. השמות כאן יכולים להיות אחרים.</string>
     <string name="setup_done">הכול מוכן</string>
     <string name="setup_done_detail">החסימה עובדת מעכשיו, גם אחרי הפעלה מחדש של הטלפון.</string>
     <string name="setup_incomplete">עוד חסר משהו</string>
@@ -260,8 +267,10 @@
     <string name="problem_full">המכסה החינמית של השרת נגמרה להיום. השליחה תמשיך מחר.</string>
     <string name="disconnect">ניתוק</string>
     <string name="sent_title">מה נשלח</string>
-    <string name="sent_yes">הכללים, וכמה זמן כל אפליקציה וכל אתר היו פתוחים, ברבעי שעה.</string>
+    <string name="sent_yes">הכללים, כמה זמן כל אפליקציה הייתה פתוחה, ברבעי שעה, מה נסגר, כמה פעמים נפתחה נעילת הטלפון, אזור הזמן, והאם החסימה עובדת.</string>
     <string name="sent_no">אף פעם לא: כתובות מלאות, מה שמקלידים או מה שקוראים.</string>
+    <string name="send_sites_title">לשלוח גם זמנים באתרים</string>
+    <string name="send_sites_detail">אתרים שמופיעים בכלל הם חלק מהכללים, ולכן הם נשלחים תמיד.</string>
     <string name="delete_data">מחיקת ההיסטוריה</string>
     <string name="delete_data_question">למחוק את כל ההיסטוריה?</string>
     <string name="delete_data_here">כל הזמנים שנרשמו בטלפון יימחקו. הכללים יישארו, וגם היום הנוכחי אם יש מגבלה יומית. אי אפשר לבטל את זה.</string>
