@@ -1,6 +1,7 @@
 import { quoted } from "../text/readableName.ts";
 import type { Period } from "./period.ts";
 import type { Report, Source } from "./report.ts";
+import { JOIN_APP_NAMES, TARGET_NAME, withReadableName } from "./targetNames.ts";
 
 const MAX_LISTED = 50;
 
@@ -19,12 +20,13 @@ interface Block {
 
 /** How often something was blocked, and the latest times it happened. */
 export async function blocksReport({ db, days }: Source, { from, to, span }: Period): Promise<Report> {
-  const [counts, latest] = await Promise.all([
+  const [{ results: counts }, { results: latest }] = await Promise.all([
     db.prepare(COUNTS).bind(span.start, span.end).all<BlockCount>(),
     db.prepare(LATEST).bind(span.start, span.end, MAX_LISTED).all<Block>(),
   ]);
-  const total = counts.results.reduce((sum, { count }) => sum + count, 0);
-  const top = counts.results
+  const byTarget = counts.map(withReadableName);
+  const total = byTarget.reduce((sum, { count }) => sum + count, 0);
+  const top = byTarget
     .slice(0, 5)
     .map(({ name, count }) => `${quoted(name)} ${count}`)
     .join(", ");
@@ -34,23 +36,21 @@ export async function blocksReport({ db, days }: Source, { from, to, span }: Per
       from,
       to,
       total,
-      byTarget: counts.results,
-      latest: latest.results.map(({ at, ...block }) => ({ at: days.zone.toIso(at), ...block })),
+      byTarget,
+      latest: latest.map(withReadableName).map(({ at, ...block }) => ({ at: days.zone.toIso(at), ...block })),
     },
   };
 }
 
 const NAMED_BLOCKS = `
-  blocks LEFT JOIN app_names ON target = 'app:' || package
+  blocks ${JOIN_APP_NAMES}
   WHERE at >= ? AND at < ?`;
 
-const NAME = "coalesce(label, substr(target, instr(target, ':') + 1)) AS name";
-
 const COUNTS = `
-  SELECT target, ${NAME}, reason, count(*) AS count
+  SELECT target, ${TARGET_NAME}, reason, count(*) AS count
   FROM ${NAMED_BLOCKS}
   GROUP BY target, reason
   ORDER BY count DESC, target
   LIMIT 100`;
 
-const LATEST = `SELECT at, target, ${NAME}, reason FROM ${NAMED_BLOCKS} ORDER BY at DESC LIMIT ?`;
+const LATEST = `SELECT at, target, ${TARGET_NAME}, reason FROM ${NAMED_BLOCKS} ORDER BY at DESC LIMIT ?`;

@@ -169,13 +169,14 @@ describe("the protocol of 2026-07-28", () => {
     const body = { jsonrpc: "2.0", id: 1, method: "tools/list", params: { _meta: strange } };
     const response = await post(body, { "MCP-Protocol-Version": "1900-01-01", "Mcp-Method": "tools/list" });
     expect(response.status).toBe(400);
-    const expected = {
-      code: -32022,
-      data: { supported: [VERSION, "2025-11-25", "2025-06-18"], requested: "1900-01-01" },
-    };
-    expect(await errorOf(response)).toMatchObject(expected);
+    const expected = { code: -32022, data: { supported: [VERSION, "2025-11-25", "2025-06-18"] } };
     const old = await post({ jsonrpc: "2.0", id: 1, method: "ping" }, { "MCP-Protocol-Version": "1900-01-01" });
-    expect((await errorOf(old)).code).toBe(-32022);
+    for (const refused of [response, old]) {
+      const error = await errorOf(refused);
+      expect(error).toMatchObject(expected);
+      expect(error.data.requested).toBeTypeOf("string");
+      expect(JSON.stringify(error)).not.toContain("1900-01-01");
+    }
   });
 
   it("answers an incomplete request and an unknown method with the agreed statuses", async () => {

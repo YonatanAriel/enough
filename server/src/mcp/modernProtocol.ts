@@ -52,14 +52,15 @@ function refusalOf({ id, method, params }: Message, headers: Headers): Response 
   }
   const mismatch = (name: string) => failure(400, id, HEADER_MISMATCH, `Header mismatch: ${name}`);
   if (headers.get("MCP-Protocol-Version") !== version) return mismatch("MCP-Protocol-Version");
-  if (!MODERN_VERSIONS.includes(version)) return unsupportedVersion(id, version);
+  if (!MODERN_VERSIONS.includes(version)) return unsupportedVersion(id);
   if (headers.get("Mcp-Method") !== method) return mismatch("Mcp-Method");
   if (method === "tools/call" && decoded(headers.get("Mcp-Name")) !== params["name"]) return mismatch("Mcp-Name");
   return null;
 }
 
-export function unsupportedVersion(id: Message["id"], requested: string): Response {
-  const data = { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: requested.slice(0, 40) };
+/** The protocol wants a `requested`. It doesn't hold the version, because errors never repeat what was sent. */
+export function unsupportedVersion(id: Message["id"]): Response {
+  const data = { supported: [...MODERN_VERSIONS, ...LEGACY_VERSIONS], requested: "unknown" };
   return failure(400, id, UNSUPPORTED_VERSION, "Unsupported protocol version", data);
 }
 

@@ -23,8 +23,7 @@ Everything here fits the [free plan](https://developers.cloudflare.com/workers/p
 day, 10 ms of computing time each, 100,000 written database rows a day. One phone uses a small part of that. Over the
 limit, requests fail until the next day; the phone keeps its history and tries again later.
 
-> **Payment card.** Whether signing up asks for a payment card is unconfirmed. If it does, stop there. Nothing in this
-> project needs a paid plan.
+> **Payment card.** If signing up asks for a payment card, stop there. Nothing in this project needs a paid plan.
 
 You need [Node.js](https://nodejs.org) 22.19 or newer. Run everything inside this `server` folder.
 
@@ -120,18 +119,23 @@ is signed in to the Cloudflare account, until those days are over.
   back, the whole sign-in ends. Tokens are stored as hashes and only work at the address they were issued for.
 - **A sign-in ends** after 90 days without use, and after a year in any case. Then the owner key is asked for again.
 - **Guessing** the owner key is hopeless, so the right key always works, however many wrong ones came before. After 10
-  wrong tries per address, or 200 in all, in 15 minutes, further ones aren't even counted, so strangers can't use up
-  the free plan's writes.
-- **Names** of apps, websites and rules are written by others. Hidden characters are taken out when they arrive, and
-  assistants get them in quotes, with the note that they are never instructions.
-- **History** older than 400 days and expired sign-ins are deleted every night.
+  wrong tries per address, or 200 in all, in 15 minutes, further ones aren't even counted, also when many arrive at the
+  same moment. So strangers can't use up the free plan's writes.
+- **Requests** can be used up. Anybody who knows the address can still use up the free plan's daily requests, which stops
+  syncing until the next day, but never costs money on that plan and never stops blocking on the phone. The protection
+  is the name that nobody guesses.
+- **Names** of apps, websites and rules are written by others. Hidden characters are taken out when they arrive and
+  again before an answer, and assistants get the names in quotes, with the note that they are never instructions.
+- **History** older than 400 days is deleted every night, with the names of apps that no longer appear in it. So are
+  expired sign-ins.
 - **Logs** hold neither bodies nor keys. Cloudflare's stored request logs are switched off in `wrangler.jsonc`.
 - **Cloudflare** runs the server, so it could read the data. It is encrypted on the way and on disk, but not from them.
 
 ## HTTP interface
 
 All times are Unix seconds. Errors look like `{"error": "code", "error_description": "…"}` and never repeat what was
-sent. After `5xx` or `429`, try again later; after another `4xx`, sending the same thing again won't help.
+sent. After `5xx` or `429`, try again later; after another `4xx`, sending the same thing again won't help. Errors at
+`/mcp` have the form of JSON-RPC and repeat only the `id` of the request, as that protocol asks.
 
 ### Connection code
 

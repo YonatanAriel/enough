@@ -1,6 +1,10 @@
-const SPACES = /\s+/g;
-/** Characters that don't show, turn text around or start a new line. */
-const HIDDEN = /[\p{C}\p{Zl}\p{Zp}]/gu;
+/** The byte order mark counts as a space in JavaScript, but it doesn't show. */
+const SPACES = /[^\S\uFEFF]+/g;
+/**
+ * Characters that don't show, turn text around or start a new line. Unicode calls some of them letters or marks, such
+ * as the Hangul fillers and the variation selectors, and the empty Braille pattern a symbol.
+ */
+const HIDDEN = /[\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 
 /** A name that others wrote, on one line and without anything hidden in it. */
 export function readableName(name: string, maxLength: number): string {

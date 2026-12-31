@@ -10,29 +10,26 @@ const EVERYONE = "everyone";
  * a stranger can't use up the free plan's writes. The right key never comes here, so nobody can lock the owner out.
  */
 export async function countWrongTry(db: D1Database, request: Request, now: number): Promise<boolean> {
-  const address = await addressOf(request);
-  if (await isOverLimit(db, address, now)) return false;
-  await db.batch([address, EVERYONE].map((who) => db.prepare(COUNT_TRY).bind(who, now, WINDOW_SECONDS)));
-  return true;
+  const counted = await db
+    .prepare(COUNT_TRY)
+    .bind(await addressOf(request), EVERYONE, PER_ADDRESS, FOR_EVERYONE, now, now + WINDOW_SECONDS)
+    .run();
+  return counted.meta.changes > 0;
 }
 
-async function isOverLimit(db: D1Database, address: string, now: number): Promise<boolean> {
-  const row = await db
-    .prepare(
-      `
-      SELECT 1 FROM attempts
-      WHERE window_ends_at > ?1 AND ((who = ?2 AND count >= ?3) OR (who = ?4 AND count >= ?5))`,
-    )
-    .bind(now, address, PER_ADDRESS, EVERYONE, FOR_EVERYONE)
-    .first();
-  return row !== null;
-}
-
+/**
+ * Counts the try for the address and for everyone, or for neither. The limits are part of the one statement that
+ * writes, so tries that arrive at the same moment can't all slip through between a look and a write.
+ */
 const COUNT_TRY = `
-  INSERT INTO attempts (who, count, window_ends_at) VALUES (?1, 1, ?2 + ?3)
+  INSERT INTO attempts (who, count, window_ends_at)
+  SELECT value, 1, ?6 FROM json_each(json_array(?1, ?2))
+  WHERE NOT EXISTS (
+    SELECT 1 FROM attempts
+    WHERE who IN (?1, ?2) AND window_ends_at > ?5 AND count >= CASE who WHEN ?2 THEN ?4 ELSE ?3 END)
   ON CONFLICT (who) DO UPDATE SET
-    count = CASE WHEN window_ends_at <= ?2 THEN 1 ELSE count + 1 END,
-    window_ends_at = CASE WHEN window_ends_at <= ?2 THEN ?2 + ?3 ELSE window_ends_at END`;
+    count = CASE WHEN window_ends_at <= ?5 THEN 1 ELSE count + 1 END,
+    window_ends_at = CASE WHEN window_ends_at <= ?5 THEN ?6 ELSE window_ends_at END`;
 
 /** One home has a whole /64 of IPv6 addresses, so they count as one. */
 async function addressOf(request: Request): Promise<string> {
