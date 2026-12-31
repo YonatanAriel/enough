@@ -155,10 +155,10 @@ class GuardTest {
         start(RuleSet(rules = listOf(rule("test.game", minutes = 30))))
         phone.show(phone.window("test.notes"))
         phone.pass(200)
-        val shown = checkNotNull(WidgetMemory(phone.service).read())
+        val memory = WidgetMemory(phone.service)
+        val shown = checkNotNull(phone.soon { memory.read()?.takeIf { it.isBlocking } })
         assertEquals(1, shown.totalMinutes)
         assertEquals(WidgetLimit("Evening", minutesLeft = 29, minutesPerDay = 30), shown.closest)
-        assertTrue(shown.isBlocking)
     }
 
     @Test

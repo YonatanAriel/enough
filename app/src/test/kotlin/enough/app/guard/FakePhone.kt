@@ -96,6 +96,9 @@ class FakePhone {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
+    /** Waits for what another thread is about to write. Returns null when it doesn't come within ten seconds. */
+    fun <T : Any> soon(read: () -> T?): T? = generateSequence { settle() }.take(400).firstNotNullOfOrNull { read() }
+
     /** One sound of the kind [usage] plays, and nothing else. */
     fun sound(usage: Int) {
         val attributes = AudioAttributes.Builder().setUsage(usage).build()
