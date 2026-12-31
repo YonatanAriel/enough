@@ -2,6 +2,7 @@ package enough.app.data.backup
 
 import android.app.Application
 import android.net.Uri
+import enough.app.data.AppSettings
 import enough.app.data.Stores
 import enough.app.data.UsageDatabase
 import enough.app.sync.ConnectionStore
@@ -17,6 +18,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +57,18 @@ class BackupFilesTest {
         assertEquals(rules.rules, stores.rules.rules)
         val saved = database.usage(0..Long.MAX_VALUE).associate { it.bucket to it.millis }
         assertEquals(mapOf(bucket to 900L, bucket - 1 to 500L), saved)
+    }
+
+    @Test
+    fun `a large history is gone through away from the thread that asks`() = runBlocking {
+        var reader: Thread? = null
+        val usage = object : AbstractMap<String, Map<Long, Long>>() {
+            override val entries: Set<Map.Entry<String, Map<Long, Long>>>
+                get() = emptySet<Map.Entry<String, Map<Long, Long>>>().also { reader = Thread.currentThread() }
+        }
+        files.plan(Backup(createdAt = "", rules = rules, settings = AppSettings(), usage = usage))
+        assertNotNull(reader)
+        assertNotSame(Thread.currentThread(), reader)
     }
 
     @Test

@@ -36,8 +36,8 @@ class BackupFiles(
     }
 
     /** Null when the file holds more rules than there is room for. */
-    fun plan(backup: Backup, now: ZonedDateTime = ZonedDateTime.now()): ImportPlan? =
-        ImportPlan.of(backup, stores.rules, stores.settings, now)
+    suspend fun plan(backup: Backup, now: ZonedDateTime = ZonedDateTime.now()): ImportPlan? =
+        withContext(Dispatchers.IO) { ImportPlan.of(backup, stores.rules, stores.settings, now) }
 
     /** Call after the owner agreed, and typed the text when the plan asks for it. Returns false when space ran out. */
     suspend fun apply(plan: ImportPlan): Boolean = withContext(Dispatchers.IO) {
