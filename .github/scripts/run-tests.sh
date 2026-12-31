@@ -10,6 +10,7 @@ bash "$here/setup.sh" "$1" || exit 1
 only=${2:-}
 export APKS=$1
 failed=()
+ran=0
 
 has_crashed() { adb logcat -d -b crash </dev/null | grep -E "enough\.app" >/dev/null; }
 
@@ -18,6 +19,7 @@ has_caught_failure() { adb logcat -d -b main -s Guard:E </dev/null | grep ' fail
 for test in "$here"/tests/*.sh; do
   name=$(basename "$test" .sh)
   [[ $name =~ $only ]] || continue
+  ran=$((ran + 1))
   echo "== $name"
   go_home
   (no_rules)
@@ -44,6 +46,10 @@ done
 
 if ((${#failed[@]})); then
   echo "failed: ${failed[*]}"
+  exit 1
+fi
+if ((ran == 0)); then
+  echo "::error title=No emulator test ran::Nothing matches '$only'"
   exit 1
 fi
 echo "all tests passed"
