@@ -9,6 +9,7 @@ import enough.core.usage.UsageRecord
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +20,7 @@ class BackupJsonTest {
         unlocks = mapOf(10L to 2),
         blocks = listOf(BlockEntry(9_000_000, "app:a", "DAILY_LIMIT")),
     )
+    private val now = ZonedDateTime.parse("2026-12-30T10:00:00Z")
     private val backup = Backup.of(
         "2026-12-30T10:00:00Z",
         RuleSet(sections = setOf(Section.YOUTUBE_SHORTS)),
@@ -35,7 +37,7 @@ class BackupJsonTest {
     fun `what is written can be read`() {
         val read = read(written()) as ReadBackup.Read
         assertEquals(backup, read.backup)
-        assertEquals(history, read.backup.history())
+        assertEquals(history, read.backup.history(now))
     }
 
     @Test
@@ -43,7 +45,7 @@ class BackupJsonTest {
         val usage = (0L until 365 * 96).flatMap { bucket -> (1..5).map { UsageEntry(bucket, "app:$it", 900_000) } }
         val bytes = written(Backup.of("", RuleSet(), AppSettings(), UsageRecord(usage)))
         assertTrue("${bytes.size} bytes", bytes.size < 4_000_000)
-        assertEquals(usage.size, (read(bytes) as ReadBackup.Read).backup.history().usage.size)
+        assertEquals(usage.size, (read(bytes) as ReadBackup.Read).backup.history(now).usage.size)
     }
 
     @Test
@@ -90,6 +92,6 @@ class BackupJsonTest {
             unlocks = mapOf(10L to -3),
             blocks = listOf(Backup.Block(Long.MIN_VALUE, "app:a", ""), Backup.Block(5, "x".repeat(400), "")),
         )
-        assertEquals(UsageRecord(listOf(UsageEntry(10, "app:a", 900_000))), odd.history())
+        assertEquals(UsageRecord(listOf(UsageEntry(10, "app:a", 900_000))), odd.history(now))
     }
 }

@@ -4,6 +4,10 @@ import enough.app.data.AppSettings
 import enough.core.rules.DailyLimit
 import enough.core.rules.Rule
 import enough.core.rules.RuleSet
+import enough.core.usage.BlockEntry
+import enough.core.usage.Bucket
+import enough.core.usage.UsageEntry
+import enough.core.usage.UsageLimits
 import enough.core.usage.UsageRecord
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
@@ -65,5 +69,30 @@ class ImportPlanTest {
         assertFalse(odd.needsText)
         assertEquals(AppSettings().challengeLength, odd.settings.challengeLength)
         assertNull(odd.settings.nudgeMinutes)
+    }
+
+    @Test
+    fun `a file can't bring time, unlocks or blocks that are still to come`() {
+        val present = Bucket.at(now.toInstant().toEpochMilli())
+        val atOnce = BlockEntry(now.toInstant().toEpochMilli(), "app:a", "DAILY_LIMIT")
+        val sofar = UsageRecord(listOf(UsageEntry(present, "app:a", 5)), mapOf(present to 1), listOf(atOnce))
+        val file = UsageRecord(
+            usage = sofar.usage + UsageEntry(present + 1, "app:a", 5) + UsageEntry(present + 96 * 365, "app:a", 5),
+            unlocks = sofar.unlocks + mapOf(present + 1 to 1),
+            blocks = sofar.blocks + atOnce.copy(atMillis = atOnce.atMillis + 1),
+        )
+        assertEquals(sofar, history(file))
+    }
+
+    @Test
+    fun `a file can't bring endless names`() {
+        val bucket = Bucket.at(now.toInstant().toEpochMilli())
+        val names = List(2_000) { UsageEntry(bucket, "site:h$it.example", 5) }
+        assertEquals(UsageLimits.NAMES_PER_QUARTER_HOUR, history(UsageRecord(names)).usage.size)
+    }
+
+    private fun history(file: UsageRecord): UsageRecord {
+        val backup = Backup.of("", present, AppSettings(), file)
+        return checkNotNull(ImportPlan.of(backup, present, AppSettings(), now)).history
     }
 }

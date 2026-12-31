@@ -26,7 +26,7 @@ data class ImportPlan(
             val newSettings = backup.settings.usable(settings)
             val isShorterText = Strictness.isShorterText(settings.challengeLength, newSettings.challengeLength)
             fun plan(rules: RuleSet, needsText: Boolean) =
-                ImportPlan(rules, newSettings, backup.history(), needsText || isShorterText)
+                ImportPlan(rules, newSettings, backup.history(now), needsText || isShorterText)
 
             return when (val edited = RuleEditor().edit(rules, backup.rules.copy(paused = rules.paused), now)) {
                 is EditedRules.Free -> plan(edited.rules, needsText = false)
