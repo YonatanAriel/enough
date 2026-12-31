@@ -1,3 +1,7 @@
+/**
+ * Cross-Origin-Opener-Policy is left out on purpose. An app may open the sign-in page in a popup and wait for its own
+ * page to report back through `window.opener`. That link would be cut for good, also after the way back to the app.
+ */
 const DEFAULTS: Record<string, string> = {
   "Cache-Control": "no-store",
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
