@@ -89,7 +89,7 @@ private fun MainPlace(
         Place.SETTINGS -> {
             val settings by parts.settings.current.collectAsState()
             val server by parts.connection.status.collectAsState()
-            SettingsScreen(settings, rules, server?.host, settingsActions)
+            SettingsScreen(settings, rules, server?.address, settingsActions)
         }
     }
 }

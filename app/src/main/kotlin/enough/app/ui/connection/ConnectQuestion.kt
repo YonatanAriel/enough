@@ -15,9 +15,9 @@ import enough.app.ui.words.isolated
  * else sent looks just like the owner's own.
  */
 @Composable
-internal fun ConnectQuestion(host: String, sendsSites: Boolean, onConnect: () -> Unit, onDismiss: () -> Unit) {
+internal fun ConnectQuestion(address: String, sendsSites: Boolean, onConnect: () -> Unit, onDismiss: () -> Unit) {
     Question(
-        title = stringResource(R.string.connect_question, isolated(host)),
+        title = stringResource(R.string.connect_question, isolated(address)),
         confirm = stringResource(R.string.connect),
         onConfirm = onConnect,
         dismiss = stringResource(R.string.cancel),

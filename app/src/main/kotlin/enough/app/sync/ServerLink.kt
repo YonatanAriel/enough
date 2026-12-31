@@ -7,7 +7,6 @@ import enough.core.sync.Connection
 import enough.core.sync.ConnectionCode
 import enough.core.sync.SyncBodies
 import enough.core.sync.SyncBody
-import java.net.URI
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +18,7 @@ import kotlinx.coroutines.withContext
  * here.
  */
 data class ServerStatus(
-    val host: String,
+    val address: String,
     val lastSent: Instant?,
     val problem: SyncProblem?,
     val hasToDelete: Boolean = false,
@@ -55,7 +54,7 @@ class ServerLink(
         val state = states.read()
         connections.url()?.let { url ->
             val lastSent = state.lastSentAt?.let(Instant::ofEpochMilli)
-            ServerStatus(URI(url).host, lastSent, state.problem, hasToDelete = state.deleteAt == url)
+            ServerStatus(Connection.addressOf(url), lastSent, state.problem, hasToDelete = state.deleteAt == url)
         }
     }
 

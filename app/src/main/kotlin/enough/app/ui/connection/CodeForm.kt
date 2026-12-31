@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun CodeForm(sendsSites: Boolean, owner: OwnerCheck, onConnect: suspend (code: String) -> ConnectResult) {
     var code by remember { mutableStateOf("") }
-    var host by remember { mutableStateOf<String?>(null) }
+    var address by remember { mutableStateOf<String?>(null) }
     var result by rememberSaveable { mutableStateOf<ConnectResult?>(null) }
     var isBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -55,15 +55,15 @@ internal fun CodeForm(sendsSites: Boolean, owner: OwnerCheck, onConnect: suspend
         StrongButton(
             stringResource(if (isBusy) R.string.connecting else R.string.connect),
             onClick = {
-                host = ConnectionCode.read(code)?.host
-                if (host == null) result = ConnectResult.WRONG_CODE
+                address = ConnectionCode.read(code)?.address
+                if (address == null) result = ConnectResult.WRONG_CODE
             },
             modifier = Modifier.fillMaxWidth(),
             enabled = code.isNotBlank() && !isBusy,
         )
     }
-    host?.let { address ->
-        val title = stringResource(R.string.connect_question, isolated(address))
+    address?.let { asked ->
+        val title = stringResource(R.string.connect_question, isolated(asked))
         val connect = {
             isBusy = true
             scope.launch {
@@ -72,7 +72,7 @@ internal fun CodeForm(sendsSites: Boolean, owner: OwnerCheck, onConnect: suspend
             }
             Unit
         }
-        ConnectQuestion(address, sendsSites, { host = null; owner.ask(title, connect) }, { host = null })
+        ConnectQuestion(asked, sendsSites, { address = null; owner.ask(title, connect) }, { address = null })
     }
 }
 

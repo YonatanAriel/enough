@@ -191,6 +191,13 @@ class SenderTest {
     }
 
     @Test
+    fun `the whole address of the server is shown`() = runBlocking {
+        assertEquals("enough.example", link.status()?.address)
+        link.connect(code(url = "https://shared.example:8443/mine"))
+        assertEquals("shared.example:8443/mine", link.status()?.address)
+    }
+
+    @Test
     fun `after disconnecting nothing is sent and no key is left`() {
         runBlocking { link.disconnect() }
         server.requests.clear()
