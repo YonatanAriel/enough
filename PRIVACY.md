@@ -14,7 +14,7 @@ screen. This page says exactly what Enough does with it.
 | The address bar of a browser, and whether the page is private | While a [known browser](core/src/main/kotlin/enough/core/web/Browsers.kt) is open, and a rule, a switched-off section or the insights need websites | To know which website is open |
 | Names, types, positions and descriptions of screen elements | Only in Instagram, Facebook and YouTube, and only while one of their sections is switched off | To recognise Reels, Stories and Shorts |
 | Whether a call, a ringtone or an alarm sounds. Not the sound itself | While blocking runs | To get out of the way |
-| Android's record of which apps were open, and of unlocks | After a start, when the screens open, before sending to your server | To fill gaps |
+| Android's record of which apps were open, and of unlocks | After a start, when the screens open, before sending to your server, and when a window doesn't say whose it is | To fill gaps, and to know which app is open |
 | Names and icons of the apps that can be opened from the home screen | When you pick apps, and to show names | To show them |
 
 Descriptions and the address bar can hold words. They are compared in memory and dropped.
@@ -27,8 +27,9 @@ Descriptions and the address bar can hold words. They are compared in memory and
 - **Unlocks**: how many in each quarter hour.
 - **Your rules and settings**, and when blocking last started and was switched off.
 - If you connect a server: its address, its key, and what was sent. The key is encrypted with one that stays in the
-  phone's key store. Disconnecting deletes the address and the key. Only while that server still has to delete your
-  history, its address is kept, so that it can be told when you connect it again.
+  phone's key store. Disconnecting deletes the address and the key. Only while servers still
+  have to delete your history, their addresses are kept (at most 20), so that they can be told when you connect them
+  again.
 
 Of a website, only the host is kept, such as `example.com`. You can switch that off in the settings; then only websites
 that you named in a rule are kept, because a limit can't be counted otherwise.
@@ -52,7 +53,8 @@ isn't encrypted.** It holds your rules, settings and history, but not the server
 - Your location, contacts or files
 
 The app writes a few lines to Android's own log, such as "step HOME". They are written without names of apps, websites
-or keys, and other apps can't read them.
+or keys, and other apps can't read them. Only a developer's build can be asked to name apps and websites there, and never
+a private page.
 
 ## What it sends
 
@@ -74,10 +76,11 @@ and asks for the phone's lock, if there is one. While it is connected, the setti
 key, the app says that your data is still there. Disconnecting stops the sending; what the server already has stays
 there.
 
-A backup file can't switch on the recording or sending of websites, and holds no connection.
+A backup file can't switch on the recording or sending of websites, can't silence the alert, and holds no connection.
 
-Two more things to know about the server:
+Three more things to know about the server:
 
+- Every night it deletes history older than 400 days, and the names of apps that no longer appear in it.
 - It runs in your Cloudflare account. Cloudflare could technically read it.
 - If you let an assistant ask it questions, the answers go to the company behind that assistant.
 
@@ -90,7 +93,7 @@ DuckDuckGo, Bing or `example.com` instead.
 | Permission | Why |
 |---|---|
 | Accessibility service | See above. It is what blocks |
-| Usage access | Android's record of opened apps, to fill gaps |
+| Usage access | Android's record of opened apps, to fill gaps and to name a window that doesn't answer |
 | Notifications | Time left, "blocking stopped", weekly summary |
 | Foreground service, start after a restart | So that the phone doesn't stop blocking |
 | Vibration | One short buzz a minute before the end |

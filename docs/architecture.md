@@ -73,7 +73,9 @@ sequenceDiagram
    it and floating videos. Android may still hand out the old list right after an app opens, so the guard looks again
    after 50 and 150 ms ([`GuardTimer`](../app/src/main/kotlin/enough/app/guard/GuardTimer.kt)). While the app in front
    hasn't said its name yet, nothing is closed
-   ([`OwnerNames`](../app/src/main/kotlin/enough/app/guard/read/OwnerNames.kt)).
+   ([`OwnerNames`](../app/src/main/kotlin/enough/app/guard/read/OwnerNames.kt)). After five seconds without a
+   name, Android's own record is asked
+   ([`FrontFromDiary`](../app/src/main/kotlin/enough/app/guard/read/FrontFromDiary.kt)).
 3. **Look inside**, only where there is a reason
    ([`LookInside`](../core/src/main/kotlin/enough/core/screen/LookInside.kt)).
    [`BrowserReader`](../core/src/main/kotlin/enough/core/web/BrowserReader.kt) reads the address bar;
