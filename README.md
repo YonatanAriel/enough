@@ -19,9 +19,9 @@ When your own rule says stop, Enough closes it. Offline, private, open source, i
 
 | What it promises | How | The proof |
 |---|---|---|
-| **It closes what your rule covers** | It reacts to Android's own window events and sets one timer. Nothing polls in a loop | [200 quick openings in a row](.github/scripts/tests/40-two-hundred-openings.sh), all closed, on Android 13, 14 and 16 emulators. The slowest was on the screen for 0.6 seconds |
+| **It closes what your rule covers** | It reacts to Android's own window events and sets one timer. Nothing polls in a loop | [200 quick openings in a row](.github/scripts/tests/40-two-hundred-openings.sh), on Android 13, 14 and 16 emulators. The run fails if one stays in front for more than 1.5 seconds. Most are gone in 0.2 |
 | **A weak moment can't loosen a rule** | Stricter is instant, looser needs typing. The app works out which one a change is | [20,000 random rule edits](core/src/test/kotlin/enough/core/decide/TighteningNeverOpensTest.kt), and no free one ever opens anything |
-| **It stays small** | The blocker runs in a process of its own, with no UI framework and no network code in its path | The emulator run [fails above 60 MB](.github/scripts/tests/80-memory.sh) of memory. The last one used 28 to 38 MB |
+| **It stays small** | The blocker runs in a process of its own, with no UI framework and no network code in its path | The emulator run [fails above 60 MB](.github/scripts/tests/80-memory.sh) of memory. It uses 30 to 40 |
 | **It comes back** | Android starts it again after a kill or a reboot, and a watchdog job checks every 15 minutes | Tests that [kill it](.github/scripts/tests/85-killed.sh) and [restart the device](.github/scripts/tests/90-reboot.sh) |
 | **Your data stays yours** | No account, ads, trackers or crash reports. Without a server of your own, nothing is sent | [PRIVACY.md](PRIVACY.md) lists everything it reads, keeps and sends |
 
