@@ -7,8 +7,12 @@ local.properties
 *.jks
 *.keystore
 *.p12
+*.keystore.*
+*.pem
+*.key
+.env*
 .DS_Store
 node_modules/
 .wrangler/
-.dev.vars
+.dev.vars*
 dist/
