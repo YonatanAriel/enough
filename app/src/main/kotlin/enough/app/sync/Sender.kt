@@ -48,16 +48,16 @@ class Sender(
             if (!connections.exists || state.problem == SyncProblem.REFUSED) return@withLock SendResult.STOPPED
             val connection = connections.read() ?: return@withLock stop(state, SyncProblem.REFUSED)
             history.fillGaps()
-            sendAll(serverOf(connection), state, hasToDelete = state.deleteAt == connection.url)
+            sendAll(serverOf(connection), state, connection.url)
         }
     }
 
-    private suspend fun sendAll(server: SyncServer, before: SyncState, hasToDelete: Boolean): SendResult {
+    private suspend fun sendAll(server: SyncServer, before: SyncState, url: String): SendResult {
         var state = seeGuard(before)
-        if (hasToDelete) {
+        if (url in state.deleteAt) {
             server.deleteData()?.let { return stop(state, it) }
             outbox.sendAllAgain()
-            state = state.copy(deleteAt = null, sentRules = null)
+            state = state.hasDeletedAt(url).copy(sentRules = null)
         }
         repeat(MOST_REQUESTS) { round ->
             val rows = outbox.next(withSites = stores.settings.syncSites)

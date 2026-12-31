@@ -31,9 +31,19 @@ data class SyncState(
     val guardHealth: GuardHealth = GuardHealth.NOT_SET_UP,
     /** When the guard was last seen running. */
     val guardSeenAt: Long = 0,
-    /** The address of a server that still holds what the owner deleted. It is remembered beyond disconnecting. */
-    val deleteAt: String? = null,
-)
+    /** The addresses of servers that still hold what the owner deleted. Remembered beyond disconnecting. */
+    @Serializable(with = Addresses::class) val deleteAt: Set<String> = emptySet(),
+) {
+    /** The newest comes last. */
+    fun hasToDeleteAt(url: String) = copy(deleteAt = (deleteAt - url + url).toList().takeLast(MOST_SERVERS).toSet())
+
+    fun hasDeletedAt(url: String) = copy(deleteAt = deleteAt - url)
+
+    companion object {
+        /** More than anybody has, and still a small file. */
+        const val MOST_SERVERS = 20
+    }
+}
 
 /** Keeps the [SyncState] in a file of its own, away from the settings and the backup. */
 class SyncStateStore(context: Context) {

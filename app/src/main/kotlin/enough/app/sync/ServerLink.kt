@@ -54,7 +54,7 @@ class ServerLink(
         val state = states.read()
         connections.url()?.let { url ->
             val lastSent = state.lastSentAt?.let(Instant::ofEpochMilli)
-            ServerStatus(Connection.addressOf(url), lastSent, state.problem, hasToDelete = state.deleteAt == url)
+            ServerStatus(Connection.addressOf(url), lastSent, state.problem, hasToDelete = url in state.deleteAt)
         }
     }
 
@@ -87,10 +87,15 @@ class ServerLink(
         val connection = connections.read()
         val problem = if (connection == null) SyncProblem.REFUSED else serverOf(connection).deleteData()
         if (problem == null) outbox.sendAllAgain()
-        val state = states.read()
+        val state = states.read().copy(problem = problem, sentRules = null)
         val url = connections.url()
-        val deleteAt = if (problem == null) state.deleteAt.takeIf { it != url } else url
-        states.save(state.copy(deleteAt = deleteAt, problem = problem, sentRules = null))
+        states.save(
+            when {
+                url == null -> state
+                problem == null -> state.hasDeletedAt(url)
+                else -> state.hasToDeleteAt(url)
+            },
+        )
         schedule.soon()
         return when (problem) {
             null -> DeleteResult.DONE
@@ -110,7 +115,7 @@ class ServerLink(
         schedule.stop()
         connections.delete()
         val deleteAt = states.read().deleteAt
-        if (deleteAt == null) states.delete() else states.save(SyncState(deleteAt = deleteAt))
+        if (deleteAt.isEmpty()) states.delete() else states.save(SyncState(deleteAt = deleteAt))
     }
 
     private suspend fun <T> exclusively(work: suspend () -> T): T =
