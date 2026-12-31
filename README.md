@@ -1,8 +1,12 @@
 # Enough · די
 
-A screen-time blocker for Android. You choose daily limits and blocked hours for apps and websites, or switch off only
-Reels, Stories or Shorts, and Enough closes them when your own rule says so. It works offline, in Hebrew and English,
-with no ads, no trackers and no account.
+[![Android](https://github.com/YonatanAriel/enough/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/YonatanAriel/enough/actions/workflows/android.yml)
+[![Server](https://github.com/YonatanAriel/enough/actions/workflows/server.yml/badge.svg?branch=main)](https://github.com/YonatanAriel/enough/actions/workflows/server.yml)
+
+**A screen-time blocker for Android that keeps the promises you make to yourself.**
+
+Set a daily limit or blocked hours for any app or website, or switch off only the endless part: Reels, Stories, Shorts.
+When your own rule says stop, Enough closes it. Offline, private, open source, in Hebrew and English.
 
 | | | |
 |---|---|---|
@@ -11,17 +15,41 @@ with no ads, no trackers and no account.
 
 *Made-up data.*
 
-## Status
+## Built to be fast, small and provable
 
-**Early. Not yet tested on real phones.**
+| What it promises | How | The proof |
+|---|---|---|
+| **It closes what your rule covers** | It reacts to Android's own window events. There is no polling loop | [200 quick openings in a row](.github/scripts/tests/40-two-hundred-openings.sh), all closed, on Android 13, 14 and 16 emulators. The slowest was on the screen for 0.6 seconds |
+| **There is no quick way out** | A change that loosens a rule needs typing; one that tightens it is instant. The app works out which is which | [20,000 random rule edits](core/src/test/kotlin/enough/core/decide/TighteningNeverOpensTest.kt), and no free one ever opens anything |
+| **It stays small** | The blocker runs in a process of its own, with no UI framework and no network code in its path | The emulator run [fails above 60 MB](.github/scripts/tests/80-memory.sh) of memory. The last one used 28 to 38 MB |
+| **It comes back** | Android restarts it after a crash or a reboot, and a watchdog job checks every 15 minutes | Tests that [kill it](.github/scripts/tests/85-killed.sh) and [restart the device](.github/scripts/tests/90-reboot.sh) |
+| **Nothing leaves the phone** | No account, ads, trackers or crash reports. Syncing to your own server is optional | [PRIVACY.md](PRIVACY.md) lists everything it reads, keeps and sends |
 
-| What | State |
-|---|---|
-| Rules, time, recognising browsers and sections (`core/`) | Unit tests, all passing |
-| Server (`server/`) | Tests in Cloudflare's own runtime, on a computer, all passing |
-| Blocking on Android | [Emulator tests](.github/scripts/tests) on Android 13, 14 and 16: apps, hours, websites in Chrome, stand-in Reels, split screen, floating videos, calls, restarts |
-| Storage, sync and screen logic (`app/src/test`) | Unit tests, all passing |
-| Real Instagram, Facebook and YouTube; battery; phones that stop background apps | Not tested |
+More than 600 unit tests and 16 end-to-end emulator tests run on GitHub, with websites in real Chrome, split screen,
+floating videos, calls and restarts. Reels and Stories are tested with [stand-in apps](testing/README.md).
+
+## Under the hood
+
+```mermaid
+flowchart LR
+  event([A window changed]) --> see[See which apps<br/>are visible]
+  see --> look[Read the address bar<br/>or find the Reel]
+  look --> decide{Decide,<br/>from memory}
+  decide -- allowed --> timer[One timer for the<br/>next change]
+  decide -- blocked --> close[Show the message,<br/>leave the app]
+```
+
+- **The rules engine knows nothing about Android.** [`core/`](core) is plain Kotlin, so every decision can be tested on
+  any computer in seconds.
+- **Time can't be won back.** Usage is stored in quarter hours since 1970. Any time zone, clock change or start of day
+  is then a plain sum ([`Bucket`](core/src/main/kotlin/enough/core/usage/Bucket.kt)).
+- **It knows a Reel from a chat.** The one a friend sent you opens. Swiping on to the next one doesn't
+  ([`SectionWatch`](core/src/main/kotlin/enough/core/screen/section/SectionWatch.kt)).
+- **The server has no runtime dependencies.** Sign-in (OAuth 2.1 with PKCE), sync and the MCP endpoint for AI assistants
+  are written in small TypeScript files on Cloudflare Workers and D1 ([`server/`](server)).
+- **Small files, one job each.** About 380 source files, 45 lines long on average.
+
+The whole story, with diagrams: [docs/architecture.md](docs/architecture.md).
 
 ## What it does
 
@@ -60,7 +88,9 @@ You need a JDK (17 or newer) and the Android SDK with platform 37.1.
 
 Android 13 or newer.
 
-1. Open the APK on the phone and allow the installation.
+1. Get an APK: build it as above, or sign in to GitHub and take `enough-trial` from the newest green
+   [Android run on `main`](https://github.com/YonatanAriel/enough/actions/workflows/android.yml?query=branch%3Amain).
+   Open it on the phone and allow the installation.
 2. Open Enough. It asks for one permission at a time and shows the path on your kind of phone.
 3. The first tap on the accessibility switch may be refused, because the app didn't come from a
    store. That is expected: allow restricted settings on the app's info page and try again. The setup leads through it.

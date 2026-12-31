@@ -34,9 +34,9 @@ Of a website, only the host is kept, such as `example.com`. You can switch that 
 that you named in a rule are kept, because a limit can't be counted otherwise.
 
 The same goes for **private tabs, as far as Enough can tell**. Firefox Focus and Tor Browser always count as private. In
-Chrome and browsers built on it, Enough looks for the sign that marks a private tab. That is a best effort, and it isn't
-proven on a real phone yet. In all other browsers private tabs look like any other. To be sure, switch off the recording
-of websites.
+Chrome and browsers built on it, Enough looks for the sign that marks a private tab. That is a best effort: a browser
+can change or hide that sign. In all other browsers private tabs look like any other. To be sure, switch off the
+recording of websites.
 
 History older than 400 days is deleted. "Delete my history" deletes it at once; while there is a daily limit, today
 stays, because deleting it would hand out the day's minutes again. Uninstalling deletes everything.
