@@ -16,7 +16,7 @@ wait_until 10 not is_in_front "$PLAIN" || fail "the app is still open"
 in_front_log | python3 "$lib/delays.py" "$PLAIN" 20000 || fail "the app stayed open too long"
 
 sleep 60
-wait_until 30 not cover_is_up || fail "the cover doesn't go away"
+wait_until 30 not cover_is_up || { window_list | grep EnoughCover >&2; fail "the cover doesn't go away"; }
 forget_log
 open_app "$PLAIN"
 wait_until 5 cover_is_up || fail "blocks only right after the start"

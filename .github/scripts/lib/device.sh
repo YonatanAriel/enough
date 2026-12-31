@@ -63,7 +63,8 @@ on_screen() {
   window_list | grep -E '^ *Window #' | head -20
 }
 
-cover_is_up() { [[ $(window_list) == *" EnoughCover}"* ]]; }
+# Only the lines of the list itself. Further down Android also names windows that are gone already.
+cover_is_up() { window_list | grep -E '^ *Window #.* EnoughCover\}' >/dev/null; }
 
 is_floating() {
   local all
