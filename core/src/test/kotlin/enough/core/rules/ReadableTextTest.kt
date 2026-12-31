@@ -37,8 +37,10 @@ class ReadableTextTest {
     }
 
     @Test
-    fun `Hebrew and Arabic keep their vowel points`() =
-        listOf("שָׁעוֹת הָעֶרֶב", "בְּרֵאשִׁ֖ית", "وَقْتُ ٱلْمَسَاءِ").forEach { assertEquals(it, it.asReadableName(60)) }
+    fun `Hebrew and Arabic keep their vowel points`() {
+        val pointed = listOf("שָׁעוֹת הָעֶרֶב", "בְּרֵאשִׁ֖ית", "وَقْتُ ٱلْمَسَاءِ")
+        pointed.forEach { assertEquals(it, it.asReadableName(60)) }
+    }
 
     private fun text(codePoint: Int) = String(Character.toChars(codePoint))
 
