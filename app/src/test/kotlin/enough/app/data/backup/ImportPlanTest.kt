@@ -55,8 +55,8 @@ class ImportPlanTest {
 
     @Test
     fun `a file can't change what is recorded or sent, or silence the alert`() {
-        val present = AppSettings(recordSites = false, syncSites = false, alertWhenStopped = true)
-        val file = AppSettings(recordSites = true, syncSites = true, alertWhenStopped = false, showStatus = false)
+        val present = AppSettings(recordSites = false, syncSites = false)
+        val file = AppSettings(alertWhenStopped = false, quietAlertsAtNight = true, showStatus = false)
         val backup = Backup.of("", RuleSet(), file, UsageRecord())
         val settings = checkNotNull(ImportPlan.of(backup, RuleSet(), present, now)).settings
         assertEquals(present.copy(showStatus = false), settings)

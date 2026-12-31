@@ -37,11 +37,12 @@ data class ImportPlan(
 
         /**
          * Values the screens never offer, like a text without letters, are replaced by the present ones. What is
-         * recorded or sent, and the alert, are decided on this phone and never by a file.
+         * recorded or sent, and when the alert comes, are decided on this phone and never by a file.
          */
         private fun AppSettings.usable(present: AppSettings) = copy(
             challengeLength = challengeLength.takeIf { it in ChallengeText.lengths } ?: present.challengeLength,
             alertWhenStopped = present.alertWhenStopped,
+            quietAlertsAtNight = present.quietAlertsAtNight,
             recordSites = present.recordSites,
             syncSites = present.syncSites,
             nudgeMinutes = nudgeMinutes?.takeIf { it in 1..MINUTES_PER_DAY },
