@@ -34,7 +34,10 @@ internal fun Connected(status: ServerStatus, onDisconnect: suspend () -> Unit) {
     val scope = rememberCoroutineScope()
     val disconnect = { scope.launch { onDisconnect() }; Unit }
     Column(Modifier.pageMargin(), Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.connected_to, isolated(status.address)), style = MaterialTheme.typography.titleLarge)
+        Text(
+            stringResource(R.string.connected_to, isolated(status.address)),
+            style = MaterialTheme.typography.titleLarge,
+        )
         status.problem?.let { Text(stringResource(it.words), color = palette.blockedText) }
         if (status.hasToDelete) Text(stringResource(R.string.server_has_to_delete), color = palette.blockedText)
         val lastSent = status.lastSent?.let { momentWords(it.atZone(LocalNow.current.zone)) }

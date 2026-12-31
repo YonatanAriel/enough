@@ -1,8 +1,8 @@
 package enough.core.usage
 
 /**
- * How many different apps, sites and sections a file may bring. The guard adds up a whole day at every look, so a made-up
- * file with endless names would slow it down.
+ * How many different apps, sites and sections a file may bring. The guard adds up a whole day at every look, so a
+ * made-up file with endless names would slow it down.
  *
  * Nobody reaches these numbers: it would take a new name every 5 seconds, or one a minute for 16 hours. Where there are
  * more, those with the most time stay.

@@ -17,7 +17,12 @@ import org.junit.Test
 
 class DayUsageTest {
     private val usage = DayUsage(
-        mapOf("site:example.com" to 1L, "site:m.example.com" to 10L, "site:badexample.com" to 100L, "app:$CHROME" to 9L),
+        mapOf(
+            "site:example.com" to 1L,
+            "site:m.example.com" to 10L,
+            "site:badexample.com" to 100L,
+            "app:$CHROME" to 9L,
+        ),
     )
 
     @Test
