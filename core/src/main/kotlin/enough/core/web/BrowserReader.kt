@@ -45,9 +45,15 @@ object BrowserReader {
     /** Firefox hands out a name that a page gives itself in the same way, so a page can call itself the address bar. */
     private val ScreenNode.isFirefoxBar get() = id == FIREFOX_BAR && !isWebPage
 
-    /** Newer Firefox versions have no text, only "title. address. hint" as a description. */
-    private fun ScreenNode.shownAddress(): String? =
-        text?.takeIf(String::isNotBlank) ?: description?.substringBeforeLast(". ")?.trim()?.substringAfterLast(' ')
+    /**
+     * Newer Firefox versions have no text, only "title address. hint" as a description. Without a title it starts with
+     * the space, and all of the rest is the address, or the words that were searched for.
+     */
+    private fun ScreenNode.shownAddress(): String? {
+        text?.takeIf(String::isNotBlank)?.let { return it }
+        val shown = description?.substringBeforeLast(". ") ?: return null
+        return if (shown.startsWith(' ')) shown else shown.substringAfterLast(' ')
+    }
 
     private fun ScreenNode.isPrivate(browser: Browser) =
         browser.isAlwaysPrivate || PRIVATE_BADGES.any { shows(browser.id(it)) }

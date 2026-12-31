@@ -68,6 +68,14 @@ class BrowserReaderTest {
     }
 
     @Test
+    fun `words that Firefox searched for aren't a visited site`() {
+        assertEquals(page("example.com"), inFirefox(" example.com. Search or enter address"))
+        assertEquals(Page(null), inFirefox(" is it down example.com. Search or enter address"))
+        assertEquals(Page(null), inFirefox(" what. is. example.com. Search or enter address"))
+        assertEquals(page("example.com"), inFirefox("A page with a title example.com. Search or enter address"))
+    }
+
+    @Test
     fun `a page that names itself like Firefox's address bar isn't believed`() {
         val bar = FakeNode(id = "ADDRESSBAR_URL_BOX", description = "real.example. Search or enter address")
         val pageText = FakeNode(id = "ADDRESSBAR_URL_BOX", text = "inner.example")

@@ -33,7 +33,7 @@ class WebAddressTest {
     fun `searches and browser pages are no site`() {
         listOf(
             "", "  ", "how to stop scrolling", "instagram", "chrome://settings", "about:blank", "file:///sdcard/a.html",
-            "1.5",
+            "1.5", "is it down example.com", "example.com is it down", "example.com/a or b", "example.com?\u00A0why",
         )
             .forEach { assertNull(it, host(it)) }
         assertNull(WebAddress.parse(null))
