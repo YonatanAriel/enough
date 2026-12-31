@@ -8,10 +8,15 @@ import kotlinx.serialization.json.Json
 
 /** The owner's own server: where it is, and the key that lets this phone write to it. */
 data class Connection(val url: String, val key: String) {
-    val host: String get() = URI(url).host
+    val address: String get() = addressOf(url)
 
     /** Never shows the key, also not in a crash report. */
     override fun toString() = "Connection($url)"
+
+    companion object {
+        /** What the owner is shown: all of it but `https://`, because several servers may share one host. */
+        fun addressOf(url: String): String = url.substringAfter("://")
+    }
 }
 
 /** The text the server shows after it was set up: base64url of `{"url":"https://…","key":"…"}`. */
@@ -37,7 +42,10 @@ object ConnectionCode {
         }
     }
 
-    /** Only a plain https address: no user name in it, no question mark, nothing after a hash. */
+    /**
+     * Only a plain https address: no user name in it, no question mark, nothing after a hash. Other letters than ASCII
+     * are spelled out, so that none of them can hide or turn around what the owner is shown.
+     */
     private fun safeUrl(url: String): String? {
         val address = try {
             URI(url.trim())
@@ -46,6 +54,6 @@ object ConnectionCode {
         }
         val isPlain = address.rawUserInfo == null && address.rawQuery == null && address.rawFragment == null
         val isSafe = address.scheme.equals("https", ignoreCase = true) && !address.host.isNullOrEmpty() && isPlain
-        return if (isSafe) address.normalize().toString().trimEnd('/') else null
+        return if (isSafe) address.normalize().toASCIIString().trimEnd('/') else null
     }
 }
