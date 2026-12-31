@@ -26,6 +26,20 @@ wait_for_phone() {
   wait_until 240 phone_has_started || fail "the phone didn't start"
 }
 
+# For half a minute to a few minutes after a start, Android updates and optimizes its own apps, and everything is slow.
+# Nothing measured then says anything about the guard.
+wait_for_calm() {
+  wait_until 240 is_calm || true
+  echo "    load: $(shell cat /proc/loadavg)"
+}
+
+# Fewer programs want to run than there are processors.
+is_calm() {
+  local load
+  load=$(shell cat /proc/loadavg)
+  ((${load%%.*} < $(shell nproc)))
+}
+
 phone_has_started() { [[ $(shell getprop sys.boot_completed) == 1 ]]; }
 
 go_home() { shell input keyevent KEYCODE_HOME; }

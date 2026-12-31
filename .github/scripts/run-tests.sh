@@ -38,6 +38,7 @@ for test in "$here"/tests/*.sh; do
       echo "::error title=Emulator test failed::$name"
       front
       in_front_log | tail -60
+      guard_endings
       on_screen
       adb logcat -d -b crash </dev/null | tail -40
       ;;

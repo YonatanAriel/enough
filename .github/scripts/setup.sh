@@ -32,6 +32,7 @@ for attempt in 1 2 3; do
   if wait_until 20 is_bound; then
     go_home
     echo "the guard runs (attempt $attempt)"
+    wait_for_calm
     exit 0
   fi
 done

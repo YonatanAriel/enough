@@ -22,6 +22,9 @@ in_front_log() {
     grep -E 'START u0|Displayed|Guard +:|wm_set_resumed_activity'
 }
 
+# Whether Android ended the guard or found that it didn't answer, and why.
+guard_endings() { adb logcat -d -b events </dev/null | grep -E 'am_(anr|crash|kill|proc_died).*enough\.app' || true; }
+
 forget_log() { adb logcat -b main -b system -b events -c </dev/null; }
 
 # count_steps NAME   How often the guard took this step since the log was last cleared.
