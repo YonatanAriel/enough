@@ -20,6 +20,9 @@ class AppSpans {
     private var front: Front? = null
     private var lastSignOfLife = Long.MIN_VALUE
 
+    /** The app that was opened last, unless it has left the front since. */
+    val appInFront: String? get() = front?.activity?.app
+
     fun add(event: PhoneEvent) {
         val activity = Activity(event.app, event.activity)
         when (event.kind) {

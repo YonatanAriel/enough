@@ -25,9 +25,7 @@ class SystemUsage(private val context: Context) {
     fun read(startMillis: Long, endMillis: Long = System.currentTimeMillis()): UsageRecord {
         val diary = PhoneDiary(notCounted = InstalledApps(context).homeScreens() + context.packageName)
         // An app that was already open at the start was opened some time before it.
-        val events = usageStats.queryEvents(startMillis - AppSpans.LONGEST_GUESS, endMillis) ?: return UsageRecord()
-        val event = Event()
-        while (events.getNextEvent(event)) diary.add(event.toPhoneEvent())
+        forEachEvent(startMillis - AppSpans.LONGEST_GUESS, endMillis, diary::add)
 
         val first = Bucket.at(startMillis)
         val record = diary.until(endMillis)
@@ -35,6 +33,19 @@ class SystemUsage(private val context: Context) {
             usage = record.usage.filter { it.bucket >= first },
             unlocks = record.unlocks.filterKeys { it >= first },
         )
+    }
+
+    /** The app that was opened last and hasn't left since. Null when that was long ago or can't be told. */
+    fun appInFront(nowMillis: Long = System.currentTimeMillis()): String? {
+        val spans = AppSpans()
+        forEachEvent(nowMillis - LONG_AGO_MILLIS, nowMillis, spans::add)
+        return spans.appInFront
+    }
+
+    private fun forEachEvent(startMillis: Long, endMillis: Long, use: (PhoneEvent) -> Unit) {
+        val events = usageStats.queryEvents(startMillis, endMillis) ?: return
+        val event = Event()
+        while (events.getNextEvent(event)) use(event.toPhoneEvent())
     }
 
     private fun UsageEvents.Event.toPhoneEvent() = PhoneEvent(timeStamp, kind(), packageName.orEmpty(), className)
@@ -49,5 +60,9 @@ class SystemUsage(private val context: Context) {
         Event.DEVICE_SHUTDOWN -> Kind.SHUT_DOWN
         Event.DEVICE_STARTUP -> Kind.STARTED_UP
         else -> Kind.OTHER
+    }
+
+    private companion object {
+        const val LONG_AGO_MILLIS = 60 * 60 * 1000L
     }
 }
