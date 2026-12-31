@@ -21,7 +21,7 @@ export async function postMcp(visit: Visit): Promise<Response> {
   if (isModern(message, version)) return answerModern(message, visit);
 
   const isKnown = version === null || message.method === "initialize" || LEGACY_VERSIONS.includes(version);
-  return isKnown ? answerLegacy(message, visit) : unsupportedVersion(message.id, version);
+  return isKnown ? answerLegacy(message, visit) : unsupportedVersion(message.id);
 }
 
 /** There is no stream to open and nothing to close. Signing in still comes first. */
