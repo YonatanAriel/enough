@@ -1,5 +1,6 @@
 import type { RuleSet } from "../rules/ruleSet.ts";
 import type { GuardState, Health } from "../sync/sync.ts";
+import { readableName } from "../text/readableName.ts";
 
 /** What the phone last said about itself. */
 export interface Phone {
@@ -25,8 +26,14 @@ export async function loadPhone(db: D1Database): Promise<Phone | null> {
   const { guard, guard_seen_at: lastSeen } = row;
   return {
     timeZone: row.time_zone,
-    rules: row.rules === null ? undefined : (JSON.parse(row.rules) as RuleSet),
+    rules: row.rules === null ? undefined : withReadableNames(JSON.parse(row.rules) as RuleSet),
     health: guard === null || lastSeen === null ? undefined : { guard, lastSeen },
     syncedAt: row.synced_at,
   };
+}
+
+/** Cleans the names again, because an older version may have saved them with something hidden in them. */
+function withReadableNames(ruleSet: RuleSet): RuleSet {
+  const clean = (name: string) => readableName(name, name.length);
+  return { ...ruleSet, rules: ruleSet.rules.map((rule) => ({ ...rule, name: clean(rule.name) })) };
 }

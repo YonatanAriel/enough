@@ -2,7 +2,7 @@ import { bucketAt } from "../time/bucket.ts";
 import { quoted } from "../text/readableName.ts";
 import type { DayWindow } from "../time/ownerDays.ts";
 import { spoken, toMinutes } from "./duration.ts";
-import { JOIN_APP_NAMES, TARGET_NAME } from "./targetNames.ts";
+import { JOIN_APP_NAMES, TARGET_NAME, withReadableName } from "./targetNames.ts";
 
 const MAX_LISTED = 40;
 const KINDS = { apps: "app:", sites: "site:", sections: "section:" } as const;
@@ -29,7 +29,7 @@ export async function targetTimes(db: D1Database, { start, end }: Span): Promise
     )
     .bind(bucketAt(start), bucketAt(end))
     .all<TargetTime>();
-  return results;
+  return results.map(withReadableName);
 }
 
 /** Time in apps. A website is part of its browser's time, so sites are not added on top. */
