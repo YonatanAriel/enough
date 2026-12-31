@@ -53,8 +53,8 @@ isn't encrypted.** It holds your rules, settings and history, but not the server
 - Your location, contacts or files
 
 The app writes a few lines to Android's own log, such as "step HOME". They are written without names of apps, websites
-or keys, and other apps can't read them. Only a developer's build can be asked to name apps and websites there, and never
-a private page.
+or keys, and other apps can't read them. Only a developer's build can be asked to name apps and websites there, and
+never a private page.
 
 ## What it sends
 
