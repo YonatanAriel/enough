@@ -2,6 +2,7 @@ import { bucketAt } from "../time/bucket.ts";
 import { quoted } from "../text/readableName.ts";
 import type { DayWindow } from "../time/ownerDays.ts";
 import { spoken, toMinutes } from "./duration.ts";
+import { JOIN_APP_NAMES, TARGET_NAME } from "./targetNames.ts";
 
 const MAX_LISTED = 40;
 const KINDS = { apps: "app:", sites: "site:", sections: "section:" } as const;
@@ -20,8 +21,8 @@ export async function targetTimes(db: D1Database, { start, end }: Span): Promise
   const { results } = await db
     .prepare(
       `
-      SELECT target, coalesce(label, substr(target, instr(target, ':') + 1)) AS name, sum(seconds) AS seconds
-      FROM usage LEFT JOIN app_names ON target = 'app:' || package
+      SELECT target, ${TARGET_NAME}, sum(seconds) AS seconds
+      FROM usage ${JOIN_APP_NAMES}
       WHERE bucket >= ? AND bucket < ?
       GROUP BY target
       ORDER BY seconds DESC, target`,
