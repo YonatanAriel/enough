@@ -15,6 +15,14 @@ class ProtectedAppsTest {
     }
 
     @Test
+    fun `a known name that another app borrowed protects it only when the phone reports it too`() {
+        val dialer = "com.android.dialer"
+        assertFalse(dialer in ProtectedApps(found = emptySet(), borrowed = setOf(dialer)))
+        assertTrue(dialer in ProtectedApps(found = setOf(dialer), borrowed = setOf(dialer)))
+        assertTrue("com.android.phone" in ProtectedApps(found = emptySet(), borrowed = setOf(dialer)))
+    }
+
+    @Test
     fun `an app stays open while people talk through it`() {
         assertTrue(apps.isProtected("com.whatsapp", duringCall = true))
         assertFalse(apps.isProtected("com.whatsapp", duringCall = false))

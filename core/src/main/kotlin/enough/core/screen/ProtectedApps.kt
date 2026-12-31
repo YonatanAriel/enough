@@ -2,11 +2,13 @@ package enough.core.screen
 
 /**
  * Apps that are never closed, even if a rule names them: calls, emergencies, alarms, settings, permission dialogs,
- * keyboards, home screens and this app. [found] holds the ones that differ between phones.
+ * keyboards, home screens and this app. [found] holds the ones that differ between phones, and [borrowed] the known
+ * names that belong to some other app on this one.
  */
-class ProtectedApps(private val found: Set<String>) {
+class ProtectedApps(private val found: Set<String>, private val borrowed: Set<String> = emptySet()) {
 
-    operator fun contains(packageName: String): Boolean = packageName in ALWAYS || packageName in found
+    operator fun contains(packageName: String): Boolean =
+        packageName in found || packageName in ALWAYS && packageName !in borrowed
 
     /** While a call rings or runs, apps that people talk through stay open as well. */
     fun isProtected(packageName: String, duringCall: Boolean): Boolean =
@@ -37,6 +39,13 @@ class ProtectedApps(private val found: Set<String>) {
             "com.android.deskclock",
             "com.google.android.deskclock",
             "com.sec.android.app.clockpackage",
+        )
+
+        /** The ones among them that people also get from an app store, on phones that came without them. */
+        val FROM_STORES: Set<String> = setOf(
+            "com.google.android.dialer",
+            "com.google.android.deskclock",
+            "com.google.android.apps.safetyhub",
         )
 
         private val CALLING: Set<String> = setOf(
