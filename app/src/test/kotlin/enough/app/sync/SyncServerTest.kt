@@ -34,7 +34,8 @@ class SyncServerTest {
             thread(isDaemon = true) {
                 runCatching {
                     val output = socket.accept().getOutputStream()
-                    output.write("HTTP/1.1 200 OK\r\nContent-Length: 4000\r\n\r\n".encodeToByteArray())
+                    val head = "HTTP/1.1 200 OK\r\nContent-Length: 4000\r\nConnection: close\r\n\r\n"
+                    output.write(head.encodeToByteArray())
                     while (true) output.write(' '.code).also { Thread.sleep(100) }
                 }
             }

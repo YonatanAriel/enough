@@ -7,7 +7,9 @@ import enough.core.usage.BlockEntry
 import enough.core.usage.Bucket
 import enough.core.usage.UsageEntry
 import enough.core.usage.UsageKey
+import enough.core.usage.UsageLimits
 import enough.core.usage.UsageRecord
+import java.time.ZonedDateTime
 import kotlinx.serialization.Serializable
 
 /**
@@ -28,26 +30,29 @@ data class Backup(
     @Serializable
     data class Block(val at: Long, val target: String, val reason: String)
 
-    /** The history in this file, without anything that can't be true. */
-    fun history(): UsageRecord = UsageRecord(
-        usage = usage.filterKeys(UsageKey::isValid).flatMap { (key, times) ->
-            times.filterKeys(::isBucket).map { (bucket, millis) ->
+    /**
+     * The history in this file up to [now], without anything that can't be true. Time that is still to come would use
+     * up the limits of days ahead.
+     */
+    fun history(now: ZonedDateTime): UsageRecord {
+        val nowMillis = now.toInstant().toEpochMilli()
+        val buckets = 0..Bucket.at(nowMillis)
+        val entries = usage.filterKeys(UsageKey::isValid).flatMap { (key, times) ->
+            times.filterKeys(buckets::contains).map { (bucket, millis) ->
                 UsageEntry(bucket, key, millis.coerceIn(0, Bucket.MILLIS))
             }
-        },
-        unlocks = unlocks.filter { (bucket, count) -> isBucket(bucket) && count in 1..Bucket.SECONDS },
-        blocks = blocks.filter { UsageKey.isValid(it.target) && isBucket(Bucket.at(it.at)) && it.reason in REASONS }
-            .map { BlockEntry(it.at, it.target, it.reason) },
-    )
-
-    private fun isBucket(bucket: Long) = bucket in 0..LAST_BUCKET
+        }
+        return UsageRecord(
+            usage = UsageLimits.cut(entries),
+            unlocks = unlocks.filter { (bucket, count) -> bucket in buckets && count in 1..Bucket.SECONDS },
+            blocks = blocks.filter { UsageKey.isValid(it.target) && it.at in 0..nowMillis && it.reason in REASONS }
+                .map { BlockEntry(it.at, it.target, it.reason) },
+        )
+    }
 
     companion object {
         const val FORMAT_VERSION = 1
         private val REASONS = BlockReason.entries.map(BlockReason::name)
-
-        /** The year 2100. */
-        private const val LAST_BUCKET = 4_102_444_800 / Bucket.SECONDS
 
         fun of(createdAt: String, rules: RuleSet, settings: AppSettings, history: UsageRecord) = Backup(
             createdAt = createdAt,

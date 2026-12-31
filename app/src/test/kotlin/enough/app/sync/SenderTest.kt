@@ -179,6 +179,26 @@ class SenderTest {
     }
 
     @Test
+    fun `two servers that still have to delete are both told when they come back`() {
+        val other = "https://other.example"
+        server.code = 503
+        runBlocking { link.deleteMyData() }
+        server.code = 200
+        runBlocking { link.connect(code(url = other)) }
+        server.code = 503
+        runBlocking { link.deleteMyData() }
+
+        server.code = 200
+        listOf("https://enough.example", other).forEach { url ->
+            runBlocking { link.connect(code(url = url)) }
+            server.requests.clear()
+            send()
+            assertEquals(url, listOf("DELETE", "POST"), server.requests.map { it.method })
+            assertEquals(false, runBlocking { link.status() }?.hasToDelete)
+        }
+    }
+
+    @Test
     fun `another server is never told to delete`() {
         server.code = 503
         runBlocking { link.deleteMyData() }
@@ -188,6 +208,13 @@ class SenderTest {
         server.requests.clear()
         send()
         assertEquals(listOf("POST"), server.requests.map { it.method })
+    }
+
+    @Test
+    fun `the whole address of the server is shown`() = runBlocking {
+        assertEquals("enough.example", link.status()?.address)
+        link.connect(code(url = "https://shared.example:8443/mine"))
+        assertEquals("shared.example:8443/mine", link.status()?.address)
     }
 
     @Test

@@ -2,6 +2,7 @@ package enough.app.guard.read
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.provider.AlarmClock
 import android.telecom.TelecomManager
@@ -15,11 +16,22 @@ class ProtectedAppsFinder(private val context: Context) {
     private val packages: PackageManager = context.packageManager
 
     fun find(): ProtectedApps = ProtectedApps(
-        InstalledApps(context).homeScreens() +
+        found = InstalledApps(context).homeScreens() +
             keyboards() +
             SYSTEM_SCREENS.flatMap(::appsFor) +
             setOfNotNull(phone(), context.packageName),
+        borrowed = (ProtectedApps.ALWAYS - ProtectedApps.FROM_STORES).filterTo(HashSet(), ::wasAddedLater),
     )
+
+    /**
+     * The other names are only ever used by apps that come with a phone. False when Android says nothing, because a
+     * real phone or permission screen must never lose its protection.
+     */
+    private fun wasAddedLater(name: String): Boolean = try {
+        packages.getApplicationInfo(name, 0).flags and ApplicationInfo.FLAG_SYSTEM == 0
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
 
     private fun phone(): String? = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
 

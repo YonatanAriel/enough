@@ -7,7 +7,6 @@ import enough.core.sync.Connection
 import enough.core.sync.ConnectionCode
 import enough.core.sync.SyncBodies
 import enough.core.sync.SyncBody
-import java.net.URI
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +18,7 @@ import kotlinx.coroutines.withContext
  * here.
  */
 data class ServerStatus(
-    val host: String,
+    val address: String,
     val lastSent: Instant?,
     val problem: SyncProblem?,
     val hasToDelete: Boolean = false,
@@ -55,7 +54,7 @@ class ServerLink(
         val state = states.read()
         connections.url()?.let { url ->
             val lastSent = state.lastSentAt?.let(Instant::ofEpochMilli)
-            ServerStatus(URI(url).host, lastSent, state.problem, hasToDelete = state.deleteAt == url)
+            ServerStatus(Connection.addressOf(url), lastSent, state.problem, hasToDelete = url in state.deleteAt)
         }
     }
 
@@ -88,10 +87,15 @@ class ServerLink(
         val connection = connections.read()
         val problem = if (connection == null) SyncProblem.REFUSED else serverOf(connection).deleteData()
         if (problem == null) outbox.sendAllAgain()
-        val state = states.read()
+        val state = states.read().copy(problem = problem, sentRules = null)
         val url = connections.url()
-        val deleteAt = if (problem == null) state.deleteAt.takeIf { it != url } else url
-        states.save(state.copy(deleteAt = deleteAt, problem = problem, sentRules = null))
+        states.save(
+            when {
+                url == null -> state
+                problem == null -> state.hasDeletedAt(url)
+                else -> state.hasToDeleteAt(url)
+            },
+        )
         schedule.soon()
         return when (problem) {
             null -> DeleteResult.DONE
@@ -111,7 +115,7 @@ class ServerLink(
         schedule.stop()
         connections.delete()
         val deleteAt = states.read().deleteAt
-        if (deleteAt == null) states.delete() else states.save(SyncState(deleteAt = deleteAt))
+        if (deleteAt.isEmpty()) states.delete() else states.save(SyncState(deleteAt = deleteAt))
     }
 
     private suspend fun <T> exclusively(work: suspend () -> T): T =

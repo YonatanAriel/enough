@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import enough.app.data.History
 import enough.app.data.UsageDatabase
 import enough.core.usage.Bucket
@@ -26,16 +27,18 @@ class PhoneAppsTest {
     private val database = UsageDatabase(context)
     private val apps = PhoneApps(context, History(context, database = database))
 
-    private fun install(name: String) = shadowOf(context.packageManager).run {
+    private fun install(name: String, isPartOfPhone: Boolean = false) = shadowOf(context.packageManager).run {
         val activity = ComponentName(name, "$name.Main")
         addActivityIfNotPresent(activity)
         val filter = IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
         addIntentFilterForActivity(activity, filter)
+        if (isPartOfPhone) getInternalMutablePackageInfo(name).applicationInfo!!.flags = ApplicationInfo.FLAG_SYSTEM
     }
 
     @Test
     fun `offers what can be limited, most used first`() = runBlocking {
-        listOf("test.b", "test.a", "test.game", "com.android.settings", "com.android.dialer").forEach(::install)
+        listOf("test.b", "test.a", "test.game").forEach { install(it) }
+        listOf("com.android.settings", "com.android.dialer").forEach { install(it, isPartOfPhone = true) }
         val yesterday = Bucket.at(System.currentTimeMillis()) - 96
         database.add(UsageRecord(listOf(UsageEntry(yesterday, "app:test.game", 600_000))))
         val choices = apps.choices()

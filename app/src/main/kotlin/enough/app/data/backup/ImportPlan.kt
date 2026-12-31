@@ -26,7 +26,7 @@ data class ImportPlan(
             val newSettings = backup.settings.usable(settings)
             val isShorterText = Strictness.isShorterText(settings.challengeLength, newSettings.challengeLength)
             fun plan(rules: RuleSet, needsText: Boolean) =
-                ImportPlan(rules, newSettings, backup.history(), needsText || isShorterText)
+                ImportPlan(rules, newSettings, backup.history(now), needsText || isShorterText)
 
             return when (val edited = RuleEditor().edit(rules, backup.rules.copy(paused = rules.paused), now)) {
                 is EditedRules.Free -> plan(edited.rules, needsText = false)
@@ -37,11 +37,12 @@ data class ImportPlan(
 
         /**
          * Values the screens never offer, like a text without letters, are replaced by the present ones. What is
-         * recorded or sent, and the alert, are decided on this phone and never by a file.
+         * recorded or sent, and when the alert comes, are decided on this phone and never by a file.
          */
         private fun AppSettings.usable(present: AppSettings) = copy(
             challengeLength = challengeLength.takeIf { it in ChallengeText.lengths } ?: present.challengeLength,
             alertWhenStopped = present.alertWhenStopped,
+            quietAlertsAtNight = present.quietAlertsAtNight,
             recordSites = present.recordSites,
             syncSites = present.syncSites,
             nudgeMinutes = nudgeMinutes?.takeIf { it in 1..MINUTES_PER_DAY },

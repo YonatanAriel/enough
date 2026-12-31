@@ -21,6 +21,8 @@ data class WebAddress(val host: String, val firstPathPart: String) {
         /** Reads what a browser shows in its address bar. Returns null for searches and browser pages. */
         fun parse(shown: CharSequence?): WebAddress? {
             val text = shown?.toString()?.replace(INVISIBLE, "")?.trim()?.lowercase(Locale.ROOT).orEmpty()
+            // An address never has a space in it. Words that were searched for can end in something like a host.
+            if (text.any(Char::isWhitespace)) return null
             val scheme = SCHEME.find(text)?.groupValues?.get(1)
             if (scheme != null && scheme != "http" && scheme != "https") return null
 
@@ -36,7 +38,7 @@ data class WebAddress(val host: String, val firstPathPart: String) {
             text.length <= LONGEST_HOST && (IPV4.matches(text) || HOST.matches(text) && !text.endsInNumber())
 
         private fun asciiHost(host: String): String? {
-            if (host.isEmpty() || host.any(Char::isWhitespace)) return null
+            if (host.isEmpty()) return null
             val ascii = runCatching { IDN.toASCII(host.trimEnd('.')) }.getOrNull() ?: return null
             return ascii.replace(SHOWN_PREFIX, "").takeIf(::isHost)
         }

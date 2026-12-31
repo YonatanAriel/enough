@@ -38,6 +38,19 @@ class AppSpansTest {
     }
 
     @Test
+    fun `an app is in front until it leaves or the screen goes dark`() {
+        happened("10:00", Kind.RESUMED)
+        happened("10:01", Kind.RESUMED, FACEBOOK)
+        happened("10:01", Kind.STOPPED)
+        assertEquals(FACEBOOK, spans.appInFront)
+        happened("10:02", Kind.PAUSED, FACEBOOK)
+        assertEquals(null, spans.appInFront)
+        happened("10:03", Kind.RESUMED)
+        happened("10:04", Kind.SCREEN_OFF, app = "")
+        assertEquals(null, spans.appInFront)
+    }
+
+    @Test
     fun `a pause of another screen doesn't end this one`() {
         happened("10:00", Kind.RESUMED, activity = "Story")
         happened("10:01", Kind.PAUSED)

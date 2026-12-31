@@ -30,6 +30,9 @@ fun ScreenNode.visible(id: String): ScreenNode? = withId(id).firstOrNull { it.is
 
 fun ScreenNode.shows(id: String): Boolean = visible(id) != null
 
+/** The outside of a web page. Everything in it was made by the website. */
+val ScreenNode.isWebPage: Boolean get() = className == WEB_PAGE
+
 /**
  * Everything below this element, nearest first and at most [limit] elements. Web pages are skipped: a long one holds
  * thousands of elements and can use up all memory.
@@ -41,7 +44,7 @@ fun ScreenNode.nearestFirst(limit: Int): Sequence<ScreenNode> = sequence {
         val node = waiting.removeFirst()
         yield(node)
         seen++
-        if (node.className != WEB_PAGE) node.children.take(limit - seen).forEach(waiting::add)
+        if (!node.isWebPage) node.children.take(limit - seen).forEach(waiting::add)
     }
 }
 

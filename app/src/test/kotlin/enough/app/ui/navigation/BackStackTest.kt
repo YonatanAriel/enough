@@ -2,6 +2,7 @@ package enough.app.ui.navigation
 
 import androidx.compose.runtime.saveable.SaverScope
 import enough.app.ui.typing.Change
+import enough.core.rules.Rule
 import enough.core.rules.RuleSet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,6 +10,7 @@ import org.junit.Test
 
 class BackStackTest {
     private val stack = BackStack()
+    private val rules = RuleSet(rules = listOf(Rule("a", "A"), Rule("b", "B")))
 
     @Test
     fun `back leads home and stops there`() {
@@ -29,6 +31,27 @@ class BackStackTest {
         stack.open(Screen.Typing(Change.TextLength(30)))
         stack.backToMain()
         assertEquals(Screen.Main(Place.RULES), stack.current)
+    }
+
+    @Test
+    fun `an unknown rule that another app asks for changes nothing`() {
+        stack.open(Screen.EditRule("a"))
+        val before = stack.screens
+        stack.openRule("x", rules)
+        assertEquals(before, stack.screens)
+    }
+
+    @Test
+    fun `a rule asked for on the cover opens without throwing away an edit`() {
+        stack.open(Screen.EditRule("a"))
+        stack.open(Screen.Typing(Change.TextLength(30)))
+        val before = stack.screens
+        stack.openRule("b", rules)
+        assertEquals(Screen.EditRule("b"), stack.current)
+        stack.back()
+        assertEquals(before, stack.screens)
+        stack.openRule("a", rules)
+        assertEquals("it is open already", before, stack.screens)
     }
 
     @Test

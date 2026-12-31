@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import enough.app.ui.contract.ScreenPartsOwner
 import enough.app.ui.language.SpokenIn
-import enough.app.ui.navigation.Screen
 import enough.app.ui.navigation.rememberBackStack
 import enough.app.ui.shell.EnoughApp
 import enough.app.ui.theme.EnoughTheme
@@ -43,7 +42,7 @@ class MainActivity : ComponentActivity() {
             val stack = rememberBackStack()
             EveryMinute { now = it; parts.refresh() }
             LaunchedEffect(askedRule) {
-                askedRule?.let { stack.backToMain(); stack.open(Screen.EditRule(it)) }
+                askedRule?.let { stack.openRule(it, parts.rules.current.value) }
                 askedRule = null
             }
             SpokenIn(settings.language) {

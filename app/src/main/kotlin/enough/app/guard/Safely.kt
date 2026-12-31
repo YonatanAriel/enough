@@ -6,7 +6,7 @@ internal const val TAG = "Guard"
 
 /** For finding faults. Says which apps are open, so it stays silent until a developer asks for it through adb. */
 internal inline fun trace(message: () -> String) {
-    if (Log.isLoggable(TAG, Log.VERBOSE)) Log.v(TAG, message())
+    if (Faults.isDeveloperBuild && Log.isLoggable(TAG, Log.VERBOSE)) Log.v(TAG, message())
 }
 
 /**
@@ -16,6 +16,6 @@ internal inline fun trace(message: () -> String) {
 internal inline fun <T> safely(what: String, work: () -> T): T? = try {
     work()
 } catch (failure: RuntimeException) {
-    Log.e(TAG, "$what failed", failure)
+    Faults.log(what, failure)
     null
 }

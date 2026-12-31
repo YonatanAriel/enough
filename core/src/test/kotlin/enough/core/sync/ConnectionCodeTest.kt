@@ -15,7 +15,18 @@ class ConnectionCodeTest {
     @Test
     fun `reads what the server shows`() {
         assertEquals(Connection("https://enough.example.dev", key), read("https://enough.example.dev/"))
-        assertEquals("enough.example.dev", read("https://enough.example.dev")?.host)
+    }
+
+    @Test
+    fun `the address is shown whole, with everything that decides who gets the data`() {
+        assertEquals("enough.example.dev", read("https://enough.example.dev/")?.address)
+        assertEquals("shared.example:8443/someone/else", read("HTTPS://shared.example:8443/someone/else/")?.address)
+    }
+
+    @Test
+    fun `nothing in an address can hide or turn around the rest of it`() {
+        val address = read("https://a.example/\u202Eelpmaxe.b\u2069\u05D0")?.address
+        assertEquals("a.example/%E2%80%AEelpmaxe.b%E2%81%A9%D7%90", address)
     }
 
     @Test

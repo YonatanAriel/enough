@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import enough.core.rules.RuleSet
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
@@ -38,6 +39,15 @@ class BackStack(screens: List<Screen> = listOf(Screen.Main(Place.HOME))) {
     /** Switches between the four main places. */
     fun switchTo(place: Place) {
         screens = listOf(Place.HOME, place).distinct().map(Screen::Main)
+    }
+
+    /**
+     * Opens a rule that was asked for from outside: by the cover, or by any other app. So an unknown one is ignored,
+     * and what is being edited stays open underneath.
+     */
+    fun openRule(id: String, rules: RuleSet) {
+        val editor = Screen.EditRule(id)
+        if (rules.rules.any { it.id == id } && editor !in screens) open(editor)
     }
 
     /** Closes everything above the last main place, for example when a rule is saved. */

@@ -1,6 +1,7 @@
 package enough.core.web
 
 import enough.core.screen.ScreenNode
+import enough.core.screen.isWebPage
 import enough.core.screen.nearestFirst
 import enough.core.screen.shows
 import enough.core.screen.visible
@@ -39,11 +40,20 @@ object BrowserReader {
 
     private fun ScreenNode.addressBar(browser: Browser): ScreenNode? =
         browser.barIds.firstNotNullOfOrNull { visible(browser.id(it)) }
-            ?: nearestFirst(MAX_NODES).takeIf { browser.family == Family.FIREFOX }?.firstOrNull { it.id == FIREFOX_BAR }
+            ?: if (browser.family == Family.FIREFOX) nearestFirst(MAX_NODES).firstOrNull { it.isFirefoxBar } else null
 
-    /** Newer Firefox versions have no text, only "title. address. hint" as a description. */
-    private fun ScreenNode.shownAddress(): String? =
-        text?.takeIf(String::isNotBlank) ?: description?.substringBeforeLast(". ")?.trim()?.substringAfterLast(' ')
+    /** Firefox hands out a name that a page gives itself in the same way, so a page can call itself the address bar. */
+    private val ScreenNode.isFirefoxBar get() = id == FIREFOX_BAR && !isWebPage
+
+    /**
+     * Newer Firefox versions have no text, only "title address. hint" as a description. Without a title it starts with
+     * the space, and all of the rest is the address, or the words that were searched for.
+     */
+    private fun ScreenNode.shownAddress(): String? {
+        text?.takeIf(String::isNotBlank)?.let { return it }
+        val shown = description?.substringBeforeLast(". ") ?: return null
+        return if (shown.startsWith(' ')) shown else shown.substringAfterLast(' ')
+    }
 
     private fun ScreenNode.isPrivate(browser: Browser) =
         browser.isAlwaysPrivate || PRIVATE_BADGES.any { shows(browser.id(it)) }
