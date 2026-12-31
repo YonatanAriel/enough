@@ -33,6 +33,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      # A tag can sit on any commit. Only what was merged gets released.
+      - name: The commit is on main
+        run: git merge-base --is-ancestor HEAD origin/main
       - name: Version
         id: version
         env:
