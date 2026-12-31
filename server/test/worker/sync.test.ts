@@ -169,4 +169,30 @@ describe("the nightly cleaning", () => {
     expect([await count("usage"), await count("unlocks"), await count("blocks")]).toEqual([0, 0, 0]);
     expect(await count("phone")).toBe(1);
   });
+
+  it("drops the name of an app with its last use and its last block", async () => {
+    const [bucket, target] = [currentBucket(), "app:com.old"];
+    const appNames = { "com.used": "Used", "com.blocked": "Blocked", "com.old": "Old" };
+    await post({
+      version: 1,
+      timeZone: "UTC",
+      usage: [
+        { bucket, target: "app:com.used", seconds: 60 },
+        { bucket: bucket - 30 * 96, target, seconds: 60 },
+      ],
+      blocks: [
+        { at: nowSeconds(), target: "app:com.blocked", reason: "DAILY_LIMIT" },
+        { at: nowSeconds() - 20 * 86_400, target, reason: "DAILY_LIMIT" },
+      ],
+      appNames,
+    });
+    const namesAfter = async (days: number) => {
+      await server.runNightlyCleaning(new Date(Date.now() + days * 86_400_000));
+      return (await rows("SELECT label FROM app_names ORDER BY label")).map(({ label }) => label);
+    };
+    expect(await namesAfter(0)).toEqual(["Blocked", "Old", "Used"]);
+    expect(await namesAfter(375)).toEqual(["Blocked", "Old", "Used"]);
+    expect(await namesAfter(385)).toEqual(["Blocked", "Used"]);
+    expect(await namesAfter(401)).toEqual([]);
+  });
 });
