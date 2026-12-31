@@ -34,6 +34,10 @@ class Guard(private val service: AccessibilityService) {
     private var isRunning = false
     private var isWorking = false
 
+    init {
+        Faults.readBuild(service.applicationInfo)
+    }
+
     fun start() {
         isRunning = true
         reload()
