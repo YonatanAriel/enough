@@ -68,6 +68,17 @@ class BrowserReaderTest {
     }
 
     @Test
+    fun `a page that names itself like Firefox's address bar isn't believed`() {
+        val bar = FakeNode(id = "ADDRESSBAR_URL_BOX", description = "real.example. Search or enter address")
+        val pageText = FakeNode(id = "ADDRESSBAR_URL_BOX", text = "inner.example")
+        val page = FakeNode("ADDRESSBAR_URL_BOX", "android.webkit.WebView", "fake.example", inside = listOf(pageText))
+        val toolbar = FakeNode(inside = listOf(bar))
+        assertEquals(page("real.example"), BrowserReader.look(firefox, screen(page, toolbar)))
+        assertEquals(page("real.example"), BrowserReader.look(firefox, screen(toolbar, page)))
+        assertEquals(Hidden, BrowserReader.look(firefox, screen(page)))
+    }
+
+    @Test
     fun `every browser is known by its package`() {
         assertEquals("com.brave.browser:id/url_bar", Browsers.find("com.brave.browser")?.run { id(barIds.first()) })
         assertEquals(null, Browsers.find("com.example"))
