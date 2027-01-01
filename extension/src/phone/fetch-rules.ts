@@ -1,6 +1,7 @@
 import type { RuleSet } from "../core/types";
 import { readRuleSet } from "../core/validate";
 import type { SyncProblem } from "../storage/keys";
+import { readShort } from "./read-short";
 
 const TIMEOUT_MS = 15_000;
 const LONGEST_ANSWER = 1_000_000;
@@ -23,9 +24,8 @@ export async function fetchRules(address: string, key: string): Promise<Answer> 
     });
     if (response.status === 401 || response.status === 403) return { problem: "wrongKey" };
     if (!response.ok) return { problem: "unreachable" };
-    if (Number(response.headers.get("content-length")) > LONGEST_ANSWER) return { problem: "badAnswer" };
-    const text = await response.text();
-    return text.length > LONGEST_ANSWER ? { problem: "badAnswer" } : readRuleSet(parseJson(text));
+    const text = await readShort(response, LONGEST_ANSWER);
+    return text === null ? { problem: "badAnswer" } : readRuleSet(parseJson(text));
   } catch {
     return { problem: "unreachable" };
   }
