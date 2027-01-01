@@ -57,7 +57,7 @@ test("time runs out while the site is in use", async ({ browser_: browser }) => 
 test("a page that the site built by itself is blocked too", async ({ browser_: browser }) => {
   const site = await browser.visit("https://www.instagram.com/");
   const [built] = await Promise.all([
-    browser.context.waitForEvent("page"),
+    site.waitForEvent("popup"),
     site.evaluate(() => void window.open(URL.createObjectURL(new Blob(["<h1>built</h1>"], { type: "text/html" })))),
   ]);
   await expect(built.locator("h1")).toHaveText("built");
