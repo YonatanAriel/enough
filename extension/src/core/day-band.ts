@@ -1,7 +1,7 @@
 import { spansAround } from "./hours";
 import { HOUR, localMoment, ownDay, type Span } from "./time";
 import type { Facts } from "./decide";
-import { BUCKET } from "./usage";
+import { pieceAt, piecesOf } from "./usage";
 
 /** Positions are parts of the day, from 0 (the owner's day starts) to 1 (it ends). */
 export interface DayBand {
@@ -16,11 +16,11 @@ export function dayBand(facts: Facts): DayBand {
   const place = (moment: number) => (moment - day.start) / (day.end - day.start);
   return {
     blocked: joined(blockedSpans(facts, day)).map((span) => ({ from: place(span.start), to: place(span.end) })),
-    used: Object.entries(facts.usage).flatMap(([bucket, row]) => {
-      const start = Number(bucket) * BUCKET;
+    used: piecesOf(facts.usage).flatMap(({ start, row }) => {
+      const { end } = pieceAt(start, facts.policy.dayStartMinute);
       const seconds = Object.values(row).reduce((sum, value) => sum + value, 0);
       if (start < day.start || start >= day.end || seconds === 0) return [];
-      return [{ from: place(start), width: place(day.start + BUCKET), level: Math.min(1, (seconds * 1000) / BUCKET) }];
+      return [{ from: place(start), width: place(day.start + end - start), level: Math.min(1, (seconds * 1000) / (end - start)) }];
     }),
     ticks: ticksIn(day).map((moment) => ({ at: place(moment), minute: new Date(moment).getHours() * 60 })),
     now: place(facts.now),

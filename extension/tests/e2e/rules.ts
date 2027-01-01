@@ -1,5 +1,6 @@
 import { WEEKDAYS, emptyRuleSet, type Rule, type RuleSet, type Usage } from "../../src/core/types";
-import { BUCKET } from "../../src/core/usage";
+import { MINUTE } from "../../src/core/time";
+import { pieceAt } from "../../src/core/usage";
 
 export const rule = (part: Partial<Rule>): Rule => ({ id: "rule-1", name: "", enabled: true, sites: ["instagram.com"], ...part });
 
@@ -22,6 +23,6 @@ export function almostOver(secondsLeft: number, site = "instagram.com"): { lapto
   const dayStartMinute = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
   return {
     laptopRules: ruleSet([rule({ sites: [site], limit: { minutes: 30, shared: true } })], { dayStartMinute }),
-    usage: { [Math.floor(Date.now() / BUCKET)]: { [site]: 30 * 60 - secondsLeft } },
+    usage: { [pieceAt(Date.now(), dayStartMinute).start / MINUTE]: { [site]: 30 * 60 - secondsLeft } },
   };
 }

@@ -49,5 +49,5 @@ export function SettingsSection({ laptop, phoneDayStart, warn }: Props) {
   );
 }
 
-/** Use is counted in quarter hours, so a day has to start on one. */
+/** The same steps as the handles on the day line. */
 const toQuarter = (minute: number) => Math.floor(minute / 15) * 15;

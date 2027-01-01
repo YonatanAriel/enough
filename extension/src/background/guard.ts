@@ -40,8 +40,9 @@ async function makeItSo(): Promise<void> {
   const now = Date.now();
   if (!saved.on) return standDown(saved, now);
 
-  const usage = forgetBefore(settle(saved.usage, counting, now), now - KEEP_USE_MS);
-  const facts: Facts = { policy: joinPolicy(saved.laptopRules, saved.phone?.rules ?? null), usage, now };
+  const policy = joinPolicy(saved.laptopRules, saved.phone?.rules ?? null);
+  const usage = forgetBefore(settle(saved.usage, counting, now, policy.dayStartMinute), now - KEEP_USE_MS);
+  const facts: Facts = { policy, usage, now };
 
   const tabs = await openTabs();
   const open = await closeBlocked(tabs, facts);

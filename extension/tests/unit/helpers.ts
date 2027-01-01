@@ -1,7 +1,7 @@
 import type { Facts } from "../../src/core/decide";
 import type { Policy, PolicyRule, Usage, Weekday } from "../../src/core/types";
 import { WEEKDAYS } from "../../src/core/types";
-import { BUCKET } from "../../src/core/usage";
+import { MINUTE } from "../../src/core/time";
 
 export const EVERY_DAY: Weekday[] = [...WEEKDAYS];
 
@@ -17,5 +17,5 @@ export function facts(now: string, rules: PolicyRule[], usage: Usage = {}, polic
 }
 
 export function used(when: string, site: string, minutes: number): Usage {
-  return { [Math.floor(at(when) / BUCKET)]: { [site]: minutes * 60 } };
+  return { [Math.floor(at(when) / MINUTE)]: { [site]: minutes * 60 } };
 }

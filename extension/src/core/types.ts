@@ -69,7 +69,7 @@ export interface Page {
   path: string;
 }
 
-/** Seconds of use: quarter-hour number, then site. */
+/** Seconds of use: the minute at which a piece of time starts (counted from 1970), then site. */
 export type Usage = Record<string, Record<string, number>>;
 
 export const emptyRuleSet = (): RuleSet => ({
