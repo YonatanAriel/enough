@@ -4,8 +4,12 @@ import { FakeStorage } from "./fake-storage";
 
 const MANIFEST = JSON.parse(readFileSync("public/manifest.json", "utf8"));
 const SELF = "chrome-extension://me/";
+/** chrome.idle says "idle" after this many quiet seconds here. */
+const IDLE_AFTER_S = 120;
 type Tab = { id: number; windowId: number; active: boolean; audible: boolean; discarded: boolean; incognito: boolean; url: string; pendingUrl?: string };
 type NetRule = chrome.declarativeNetRequest.Rule;
+
+const siteIn = (pattern: string) => pattern.replace(/^[a-z*]+:\/\//, "").replace(/\/\*$/, "");
 
 /** As in Chrome: one single pattern of the manifest has to cover every scheme that is asked for. */
 function mayAskFor(origin: string): boolean {
@@ -24,6 +28,9 @@ export class FakeChrome {
   netRules: NetRule[] = [];
   focused = true;
   idleState = "active";
+  private idleSince = 0;
+  /** Tabs that show a playing video. */
+  playing = new Set<number>();
   badge = { text: "", byTab: new Map<number, string>(), icon: "" };
   pills: { tabId: number; text: string }[] = [];
   loaded: string[] = [];
@@ -68,7 +75,7 @@ export class FakeChrome {
     for (const other of this.tabs) if (other.windowId === tab.windowId) other.active = other === tab;
     this.events.activated.emit({ tabId: tab.id });
   }
-  setIdle(state: string): void { this.idleState = state; this.events.idle.emit(state); }
+  setIdle(state: string): void { this.idleState = state; this.idleSince = Date.now() - IDLE_AFTER_S * 1000; this.events.idle.emit(state); }
   setFocus(focused: boolean): void { this.focused = focused; this.events.focus.emit(focused ? 1 : -1); }
   setAudible(tab: Tab, audible: boolean): void { tab.audible = audible; this.events.updated.emit(tab.id, { audible }, tab); }
   install(): void { this.events.installed.emit({ reason: "install" }); }
@@ -81,9 +88,14 @@ export class FakeChrome {
 
   private sees(url: string): boolean {
     if (url.startsWith(SELF)) return true;
-    const host = URL.canParse(url) ? new URL(url).hostname.replace(/\.$/, "") : "";
+    // A blob: address belongs to the site that made it.
+    const inner = url.replace(/^blob:/, "");
+    return this.allows(URL.canParse(inner) ? new URL(inner).hostname.replace(/\.$/, "") : "");
+  }
+
+  private allows(host: string): boolean {
     return [...this.access].some((pattern) => {
-      const site = pattern.replace(/^[a-z*]+:\/\//, "").replace(/\/\*$/, "");
+      const site = siteIn(pattern);
       return site === "*" || host === site || (site.startsWith("*.") && (host === site.slice(2) || host.endsWith(site.slice(1))));
     });
   }
@@ -125,7 +137,8 @@ export class FakeChrome {
       },
     },
     windows: { onFocusChanged: this.events.focus, getLastFocused: async () => ({ id: 1, focused: this.focused }) },
-    idle: { onStateChanged: this.events.idle, setDetectionInterval: () => undefined, queryState: async () => this.idleState },
+    idle: { onStateChanged: this.events.idle, setDetectionInterval: () => undefined, queryState: async (seconds: number) =>
+      this.idleState === "idle" && Date.now() - this.idleSince < seconds * 1000 ? "active" : this.idleState },
     alarms: {
       onAlarm: this.events.alarm,
       get: async (name: string) => (this.alarms.has(name) ? { name } : undefined),
@@ -143,7 +156,7 @@ export class FakeChrome {
     },
     permissions: {
       onAdded: this.events.added, onRemoved: this.events.revoked,
-      contains: async ({ origins }: { origins: string[] }) => origins.every((origin) => this.access.has(origin)),
+      contains: async ({ origins }: { origins: string[] }) => origins.every((origin) => this.allows(siteIn(origin).replace(/^\*\./, ""))),
       getAll: async () => ({ origins: [...this.access] }),
       request: async ({ origins }: { origins: string[] }) => {
         if (!origins.every(mayAskFor)) throw new Error("Only permissions specified in the manifest may be requested.");
@@ -176,7 +189,12 @@ export class FakeChrome {
         else this.badge.byTab.set(this.byId(tabId).id, text);
       },
     },
-    scripting: { executeScript: async ({ target, args }: any) => { this.pills.push({ tabId: target.tabId, text: args[0] }); await this.inject(); } },
+    scripting: { executeScript: async ({ target, args }: any) => {
+      // Only the note has a text. Without one, the page is asked whether a video plays.
+      if (args) this.pills.push({ tabId: target.tabId, text: args[0] });
+      await this.inject();
+      return [{ result: args ? undefined : this.playing.has(target.tabId) }];
+    } },
     extension: { isAllowedIncognitoAccess: async () => false },
   };
 }

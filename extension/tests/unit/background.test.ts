@@ -6,7 +6,7 @@ import { warningDue } from "../../src/background/warning";
 import { SECTIONS } from "../../src/core/sections";
 import { fetchRules } from "../../src/phone/fetch-rules";
 import { parseServerAddress } from "../../src/phone/server-address";
-import { patternFor, serverPattern, sitesOf } from "../../src/storage/access";
+import { covers, patternFor, serverPattern, sitesOf } from "../../src/storage/access";
 import { facts, rule } from "./helpers";
 
 beforeAll(() => {
@@ -16,10 +16,10 @@ beforeAll(() => {
 describe("settle", () => {
   const counting = (since: number) => ({ sites: ["a.com"], since, front: null });
   const total = (usage: object) => Object.values(usage).reduce((sum, row) => sum + row["a.com"], 0);
-  it("adds the time that passed", () => expect(total(settle({}, counting(0), 30_000))).toBe(30));
-  it("does not count a night's sleep", () => expect(total(settle({}, counting(0), 8 * 3_600_000))).toBe(30));
-  it("ignores a clock that was set back", () => expect(settle({}, counting(5000), 0)).toEqual({}));
-  it("adds nothing when nothing was in use", () => expect(settle({}, null, 5000)).toEqual({}));
+  it("adds the time that passed", () => expect(total(settle({}, counting(0), 30_000, 0))).toBe(30));
+  it("does not count a night's sleep", () => expect(total(settle({}, counting(0), 8 * 3_600_000, 0))).toBe(30));
+  it("ignores a clock that was set back", () => expect(settle({}, counting(5000), 0, 0)).toEqual({}));
+  it("adds nothing when nothing was in use", () => expect(settle({}, null, 5000, 0)).toEqual({}));
 });
 
 describe("oneAtATime", () => {
@@ -72,6 +72,14 @@ describe("access", () => {
     expect(patternFor("192.168.1.20")).toBe("*://192.168.1.20/*");
     expect(serverPattern("https://my.example:8443")).toBe("https://my.example/*");
   });
+  it.each<[string, string, boolean]>([
+    ["<all_urls>", "*://*.a.com/*", true],
+    ["*://*/*", "https://me.example/*", true],
+    ["*://*.a.com/*", "*://*.b.a.com/*", true],
+    ["*://*.a.com/*", "*://*.nota.com/*", false],
+    ["*://*.b.a.com/*", "*://*.a.com/*", false],
+    ["https://*/*", "*://*.a.com/*", false],
+  ])("knows whether %s includes %s", (wide, narrow, answer) => expect(covers(wide, narrow)).toBe(answer));
   it("lists the sites of rules and sections once", () => {
     expect(sitesOf({ rules: [rule({ sites: ["instagram.com"] })], sections: ["INSTAGRAM_REELS", "YOUTUBE_SHORTS"] }, null)).toEqual(["instagram.com", "youtube.com"]);
   });
@@ -98,6 +106,13 @@ describe("the server", () => {
     expect(url.href).toBe("https://a.example/v1/rules");
     expect(options).toMatchObject({ headers: { Authorization: "Bearer secret" }, redirect: "error", credentials: "omit" });
     expect(options.body).toBeUndefined();
+  });
+  it("stops reading an answer that doesn't end", async () => {
+    let sent = 0;
+    const endless = new ReadableStream({ pull: (stream) => { sent += 100_000; stream.enqueue(new Uint8Array(100_000)); } });
+    answer(() => new Response(endless));
+    expect(await fetchRules("https://a.example", "k")).toEqual({ problem: "badAnswer" });
+    expect(sent).toBeLessThan(1_500_000);
   });
   it.each<[string, () => unknown, string]>([
     ["a wrong key", () => new Response("", { status: 401 }), "wrongKey"],

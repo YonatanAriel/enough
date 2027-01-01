@@ -134,6 +134,29 @@ describe("daily limit", () => {
     expect(minutesUsed()).toBeCloseTo(6, 1);
   });
 
+  it("counts a silent video that is being watched, for a quarter of an hour without a touch", async () => {
+    await save(rules([limit(60)]));
+    const video = fake.open(SITE);
+    fake.playing.add(video.id);
+    fake.setIdle("idle");
+    await pass(10);
+    expect(minutesUsed()).toBeCloseTo(10, 1);
+    await pass(30);
+    expect(minutesUsed()).toBeLessThan(14);
+  });
+
+  it("counts from a day that starts at any minute", async () => {
+    vi.setSystemTime(at("2027-01-03 23:58"));
+    await save(rules([limit(5)], { dayStartMinute: 7 }));
+    const tab = fake.open("https://example.com/");
+    await pass(9);
+    fake.go(tab, SITE);
+    await pass(4.8);
+    expect(tab.url).toBe(SITE);
+    await pass(0.3);
+    expect(tab.url).toBe(BLOCKED + SITE);
+  });
+
   it("does not count the time the computer slept", async () => {
     await save(rules([limit(30)]));
     fake.open(SITE);
@@ -168,6 +191,15 @@ describe("daily limit", () => {
 });
 
 describe("pages that don't cooperate", () => {
+  it("can't stop the blocking by never saying whether a video plays", async () => {
+    fake.inject = () => new Promise(() => undefined);
+    await save(rules([evening]));
+    const tab = fake.open(SITE);
+    fake.setIdle("idle");
+    await pass(10 * 60 + 1);
+    expect(tab.url).toBe(BLOCKED + SITE);
+  });
+
   it("can't stop the blocking by never answering the warning", async () => {
     fake.inject = () => new Promise(() => undefined);
     await save(rules([limit(5)]));
@@ -205,6 +237,12 @@ describe("ways around", () => {
     const tab = fake.open("https://instagram.com./");
     await settleDown();
     expect(tab.url).toBe(`${BLOCKED}https://instagram.com./`);
+  });
+  it("catches a page that the site builds by itself, without an address of its own", async () => {
+    const tab = fake.open("https://example.com/");
+    fake.show(tab, "blob:https://www.instagram.com/0b1c");
+    await settleDown();
+    expect(tab.url).toBe(BLOCKED + SITE);
   });
   it("leaves look-alikes alone", async () => {
     const tab = fake.open("https://notinstagram.com/");
@@ -323,6 +361,24 @@ describe("access", () => {
     fake.access.clear();
     await save(rules([{ ...limit(0), enabled: false }]));
     expect(fake.badge.text).toBe("");
+  });
+  it("stays when the owner allowed every site in Chrome's own settings", async () => {
+    fake.access.clear();
+    fake.access.add("*://*/*");
+    await save(rules([limit(0)]));
+    await fake.api.runtime.sendMessage("returnUnusedAccess");
+    expect(fake.badge.text).toBe("");
+    expect(fake.open(SITE).url).toBe(BLOCKED + SITE);
+  });
+  it("stays for a site that only a wider one covers, and goes when nothing needs it", async () => {
+    fake.access.clear();
+    fake.access.add("*://*.google.com/*");
+    await save(rules([{ ...limit(0), sites: ["mail.google.com"] }]));
+    await fake.api.runtime.sendMessage("returnUnusedAccess");
+    expect([...fake.access]).toEqual(["*://*.google.com/*"]);
+    await save(rules([]));
+    await fake.api.runtime.sendMessage("returnUnusedAccess");
+    expect([...fake.access]).toEqual([]);
   });
   it("is given back when no rule needs it, but not while the phone is only paused", async () => {
     fake.access.add("*://*.facebook.com/*").add("*://*.old.example/*").add("https://server.example/*");

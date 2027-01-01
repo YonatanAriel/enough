@@ -54,6 +54,43 @@ test("time runs out while the site is in use", async ({ browser_: browser }) => 
   await expect(again).toHaveURL(blockPage);
 });
 
+test("a page that the site built by itself is blocked too", async ({ browser_: browser }) => {
+  const site = await browser.visit("https://www.instagram.com/");
+  const [built] = await Promise.all([
+    browser.context.waitForEvent("page"),
+    site.evaluate(() => void window.open(URL.createObjectURL(new Blob(["<h1>built</h1>"], { type: "text/html" })))),
+  ]);
+  await expect(built.locator("h1")).toHaveText("built");
+  await browser.save({ laptopRules: ruleSet([blockedNow()]) });
+  await expect(built).toHaveURL(blockPage);
+});
+
+test("a silent video counts as use when nobody touches the computer, and a still page doesn't", async ({ browser_: browser }) => {
+  const site = await browser.visit("https://www.instagram.com/");
+  // Two quiet minutes are too long for a test, so Chrome's clock of quiet time is replaced. The video is real.
+  await (await browser.worker()).evaluate(() => {
+    chrome.idle.queryState = (async (seconds: number) => (seconds > 120 ? "active" : "idle")) as never;
+  });
+  const counted = async () => {
+    await (await browser.worker()).evaluate(() => chrome.storage.local.set({ nudge: Date.now() }));
+    await site.waitForTimeout(300);
+    return (await browser.worker()).evaluate(async () => JSON.stringify(await chrome.storage.session.get(null)));
+  };
+  await (await browser.worker()).evaluate((laptopRules) => chrome.storage.local.set({ laptopRules }), ruleSet([rule({ limit: { minutes: 30, shared: true } })]));
+  await site.bringToFront();
+  expect(await counted()).not.toContain("instagram.com");
+
+  await site.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    const pen = canvas.getContext("2d")!;
+    setInterval(() => pen.fillRect(Math.random() * 300, 0, 9, 99), 50);
+    const video = Object.assign(document.createElement("video"), { muted: true, srcObject: canvas.captureStream() });
+    document.body.append(video);
+    await video.play();
+  });
+  await expect.poll(counted).toContain("instagram.com");
+});
+
 test("time doesn't run while another tab is in front", async ({ browser_: browser }) => {
   await browser.save(almostOver(5));
   const site = await browser.visit("https://www.instagram.com/");
