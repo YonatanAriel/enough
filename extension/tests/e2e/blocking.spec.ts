@@ -54,17 +54,6 @@ test("time runs out while the site is in use", async ({ browser_: browser }) => 
   await expect(again).toHaveURL(blockPage);
 });
 
-test("a page that the site built by itself is blocked too", async ({ browser_: browser }) => {
-  const site = await browser.visit("https://www.instagram.com/");
-  const [built] = await Promise.all([
-    site.waitForEvent("popup"),
-    site.evaluate(() => void window.open(URL.createObjectURL(new Blob(["<h1>built</h1>"], { type: "text/html" })))),
-  ]);
-  await expect(built.locator("h1")).toHaveText("built");
-  await browser.save({ laptopRules: ruleSet([blockedNow()]) });
-  await expect(built).toHaveURL(blockPage);
-});
-
 test("a silent video counts as use when nobody touches the computer, and a still page doesn't", async ({ browser_: browser }) => {
   const site = await browser.visit("https://www.instagram.com/");
   // Two quiet minutes are too long for a test, so Chrome's clock of quiet time is replaced. The video is real.

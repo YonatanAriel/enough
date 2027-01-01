@@ -88,9 +88,7 @@ export class FakeChrome {
 
   private sees(url: string): boolean {
     if (url.startsWith(SELF)) return true;
-    // A blob: address belongs to the site that made it.
-    const inner = url.replace(/^blob:/, "");
-    return this.allows(URL.canParse(inner) ? new URL(inner).hostname.replace(/\.$/, "") : "");
+    return this.allows(URL.canParse(url) ? new URL(url).hostname.replace(/\.$/, "") : "");
   }
 
   private allows(host: string): boolean {

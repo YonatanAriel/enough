@@ -19,11 +19,6 @@ export function parseSite(input: string): SiteResult {
   return { site };
 }
 
-/** A page that a site built by itself has an address like blob:https://example.com/0b1c. It counts as the site's home page. */
-export function ownAddress(address: string | undefined): string | undefined {
-  return address?.startsWith("blob:") && URL.canParse(address) ? `${new URL(address).origin}/` : address;
-}
-
 export function parsePage(address: string | undefined): Page | null {
   const host = address ? hostOf(address) : null;
   if (!address || !host) return null;

@@ -50,7 +50,8 @@ npx playwright install chromium && npm run test:browser   # the same in a real C
 - A blocked address stays in Chrome's history, as part of the block page's address.
 - Private windows are covered only if you allow the extension there. A blocked site then shows a clean tab or Chrome's
   own page.
-- A site can build a page with no address at all (`about:blank`). Chrome doesn't say whose it is, so it isn't blocked.
+- A site can build a page inside the browser (`blob:` or `about:blank`). Chrome doesn't say whose it is, so it isn't
+  blocked or counted.
 - A video without sound counts as use for 15 minutes after the last touch. Later you count as away.
 - If you allow private windows, the time used there on your listed sites is saved like any other, for up to two days.
 - Time used on the phone and on this computer is not added together.

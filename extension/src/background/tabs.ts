@@ -1,5 +1,5 @@
 import { blockOf, type Facts } from "../core/decide";
-import { ownAddress, parsePage } from "../core/sites";
+import { parsePage } from "../core/sites";
 import type { Page } from "../core/types";
 import { watchesVideo } from "./watching";
 
@@ -18,7 +18,7 @@ export async function openTabs(): Promise<OpenTab[]> {
   const tabs = await chrome.tabs.query({ discarded: false });
   return tabs.flatMap((tab) => {
     // The page that is on the screen, or the coming one in a tab that shows nothing yet.
-    const address = ownAddress(tab.url || tab.pendingUrl);
+    const address = tab.url || tab.pendingUrl;
     const page = parsePage(address);
     return page && address && tab.id !== undefined ? [{ id: tab.id, address, page, tab }] : [];
   });

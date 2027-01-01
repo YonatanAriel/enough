@@ -238,12 +238,6 @@ describe("ways around", () => {
     await settleDown();
     expect(tab.url).toBe(`${BLOCKED}https://instagram.com./`);
   });
-  it("catches a page that the site builds by itself, without an address of its own", async () => {
-    const tab = fake.open("https://example.com/");
-    fake.show(tab, "blob:https://www.instagram.com/0b1c");
-    await settleDown();
-    expect(tab.url).toBe(BLOCKED + SITE);
-  });
   it("leaves look-alikes alone", async () => {
     const tab = fake.open("https://notinstagram.com/");
     await settleDown();
