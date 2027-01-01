@@ -39,7 +39,8 @@ test("the phone's rules arrive, stay when the server is down, and leave on disco
   web.rules.body = ruleSet([blockedNow()], { paused: true });
   await page.getByRole("button", { name: "Check now" }).click();
   await expect(page.getByText("Blocking is off on the phone")).toBeVisible();
-  await expect(await browser.visit("https://instagram.com/")).toHaveTitle("instagram.com/");
+  // The page shows the news a moment before the worker has passed it on to Chrome, so try again for a while.
+  await expect(async () => expect(await (await browser.visit("https://instagram.com/")).title()).toBe("instagram.com/")).toPass({ timeout: 8_000 });
 
   await page.bringToFront();
   await page.getByRole("button", { name: "Disconnect" }).click();
