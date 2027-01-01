@@ -75,7 +75,12 @@ async function launch(profile: string, extension: string, web: Web, headless: bo
     id,
     worker,
     restart,
-    save: (values) => inside(async (saved) => void (await chrome.storage.local.set(saved)), values as Record<string, unknown>),
+    // Done only when the worker has acted on it. Until then Chrome doesn't know the new rules.
+    save: (values) =>
+      inside(async (saved) => {
+        await chrome.storage.local.set(saved);
+        await chrome.runtime.sendMessage("look");
+      }, values as Record<string, unknown>),
     read: (key) => inside(async (name) => (await chrome.storage.local.get(name))[name] as never, key as string),
     open: (screen) => page(`chrome-extension://${id}/${screen}`),
     visit: page,
