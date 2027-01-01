@@ -41,7 +41,7 @@ npx playwright install chromium && npm run test:browser   # the same in a real C
 | `storage` | Saves your rules and the time used, on this computer |
 | `alarms` | Wakes the extension when hours begin or time runs out |
 | `idle` | Stops counting when you leave the computer or lock it |
-| `scripting` | Shows the one-minute note on the page |
+| `scripting` | Shows the one-minute note on the page, and asks it whether a video is playing |
 | Access to a site | Asked for each site you add. Needed to see that it is open and to send it to the block page |
 
 ## Known limits
@@ -50,5 +50,8 @@ npx playwright install chromium && npm run test:browser   # the same in a real C
 - A blocked address stays in Chrome's history, as part of the block page's address.
 - Private windows are covered only if you allow the extension there. A blocked site then shows a clean tab or Chrome's
   own page.
+- A site can build a page with no address at all (`about:blank`). Chrome doesn't say whose it is, so it isn't blocked.
+- A video without sound counts as use for 15 minutes after the last touch. Later you count as away.
+- If you allow private windows, the time used there on your listed sites is saved like any other, for up to two days.
 - Time used on the phone and on this computer is not added together.
 - Use is saved for up to two days. While Chrome is closed nothing can be deleted, so it goes the next time Chrome runs.
