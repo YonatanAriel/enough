@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePage, parseSite, siteCovers, withoutCovered } from "../../src/core/sites";
+import { ownAddress, parsePage, parseSite, siteCovers, withoutCovered } from "../../src/core/sites";
 
 describe("parseSite", () => {
   it.each([
@@ -21,6 +21,14 @@ describe("parseSite", () => {
   it("refuses an ending shared by many owners", () => {
     expect(parseSite("co.il")).toEqual({ problem: "tooBroad" });
     expect(parseSite("www.co.uk")).toEqual({ problem: "tooBroad" });
+  });
+});
+
+describe("ownAddress", () => {
+  it("names the site behind a page that it built by itself", () => {
+    expect(ownAddress("blob:https://www.instagram.com/0b1c")).toBe("https://www.instagram.com/");
+    expect(parsePage(ownAddress("blob:null/0b1c"))).toBeNull();
+    expect(ownAddress("https://a.com/x")).toBe("https://a.com/x");
   });
 });
 
