@@ -1,6 +1,7 @@
 import { blockOf, type Facts } from "../core/decide";
-import { parsePage } from "../core/sites";
+import { ownAddress, parsePage } from "../core/sites";
 import type { Page } from "../core/types";
+import { watchesVideo } from "./watching";
 
 /** Seconds without mouse or keyboard after which the owner counts as away. */
 export const AWAY_AFTER_S = 120;
@@ -17,7 +18,7 @@ export async function openTabs(): Promise<OpenTab[]> {
   const tabs = await chrome.tabs.query({ discarded: false });
   return tabs.flatMap((tab) => {
     // The page that is on the screen, or the coming one in a tab that shows nothing yet.
-    const address = tab.url || tab.pendingUrl;
+    const address = ownAddress(tab.url || tab.pendingUrl);
     const page = parsePage(address);
     return page && address && tab.id !== undefined ? [{ id: tab.id, address, page, tab }] : [];
   });
@@ -30,14 +31,15 @@ export async function closeBlocked(tabs: OpenTab[], facts: Facts): Promise<OpenT
   return tabs.filter((tab) => !blocked.includes(tab));
 }
 
-/** The tabs in use: the one in front, and any that plays sound (a floating video is use too). */
+/** The tabs in use: the one in front while someone is there, and any that plays sound (a floating video is use too). */
 export async function tabsInUse(tabs: OpenTab[]): Promise<{ front: OpenTab | null; inUse: OpenTab[] }> {
   const state = await chrome.idle.queryState(AWAY_AFTER_S);
   if (state === "locked") return { front: null, inUse: [] };
 
   const window = await chrome.windows.getLastFocused().catch(() => null);
   const inFront = tabs.find(({ tab }) => tab.active && window?.focused && tab.windowId === window.id) ?? null;
-  const front = state === "active" || inFront?.tab.audible ? inFront : null;
+  const someoneThere = state === "active" || inFront?.tab.audible || (inFront && (await watchesVideo(inFront.id)));
+  const front = someoneThere ? inFront : null;
   return { front, inUse: tabs.filter((tab) => tab === front || tab.tab.audible) };
 }
 
