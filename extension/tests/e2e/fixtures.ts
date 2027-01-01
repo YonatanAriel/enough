@@ -10,6 +10,8 @@ export interface Browser {
   id: string;
   worker: () => Promise<Worker>;
   save: (values: Partial<Saved>) => Promise<void>;
+  /** Waits until the worker has acted on a click. A page shows the change a moment before Chrome has the new rules. */
+  settled: () => Promise<void>;
   read: <K extends keyof Saved>(key: K) => Promise<Saved[K]>;
   open: (screen: string) => Promise<Page>;
   visit: (address: string) => Promise<Page>;
@@ -44,7 +46,8 @@ export const test = base.extend<{ build: string; window_: boolean; web: Web; bro
 async function installed(browser: Browser): Promise<Browser> {
   const welcome = () => browser.context.pages().find((page) => page.url().endsWith("/options.html"));
   await expect.poll(() => welcome() !== undefined).toBe(true);
-  await welcome()!.close();
+  // Not closed: it can be the only tab, and Chrome leaves with its last tab.
+  await welcome()!.goto("about:blank");
   return browser;
 }
 
@@ -78,17 +81,17 @@ async function launch(profile: string, extension: string, web: Web, headless: bo
     await tab.close();
     return result as T;
   };
+  const settled = () => inside(async () => void (await chrome.runtime.sendMessage("look")), null);
   return {
     context,
     id,
     worker,
     restart,
-    // Done only when the worker has acted on it. Until then Chrome doesn't know the new rules.
-    save: (values) =>
-      inside(async (saved) => {
-        await chrome.storage.local.set(saved);
-        await chrome.runtime.sendMessage("look");
-      }, values as Record<string, unknown>),
+    save: async (values) => {
+      await inside(async (saved) => void (await chrome.storage.local.set(saved)), values as Record<string, unknown>);
+      await settled();
+    },
+    settled,
     read: (key) => inside(async (name) => (await chrome.storage.local.get(name))[name] as never, key as string),
     open: (screen) => page(`chrome-extension://${id}/${screen}`),
     visit: page,

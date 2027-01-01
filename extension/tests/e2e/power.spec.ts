@@ -11,6 +11,7 @@ test("one click turns blocking off, it stays off, and one click turns it on", as
   const popup = await browser.open("popup.html");
   await popup.getByRole("switch", { name: "Blocking is on" }).click();
   await expect(popup.getByText("Blocking is off")).toBeVisible();
+  await browser.settled();
   await expect(await browser.visit("https://instagram.com/off")).toHaveTitle("instagram.com/off");
   // The block page that was open says so and waits; it doesn't jump back by itself.
   await expect(site.locator("h1")).toHaveText("instagram.com isn't blocked now");

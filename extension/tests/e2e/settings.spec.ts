@@ -38,6 +38,7 @@ test("a rule is made, edited, deleted and brought back", async ({ browser_: brow
   await page.getByLabel("minutes a day").fill("45");
   await page.getByRole("button", { name: "Save rule" }).click();
   await expect(page.locator(".rule-status")).toHaveText("45 min left today");
+  await browser.settled();
   await expect(await browser.visit("https://facebook.com/")).toHaveTitle("facebook.com/");
 
   await page.bringToFront();
