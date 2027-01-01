@@ -1,4 +1,5 @@
 import { sectionsById } from "../core/sections";
+import { siteCovers } from "../core/sites";
 import type { Policy, RuleSet } from "../core/types";
 
 /**
@@ -36,12 +37,29 @@ export async function askAccess(sites: string[]): Promise<boolean> {
 
 /** Gives back access that no rule needs any more. */
 export async function returnUnused(sites: string[], serverAddress: string | null): Promise<void> {
-  const needed = new Set(sites.map(patternFor));
-  if (serverAddress) needed.add(serverPattern(serverAddress));
+  const needed = sites.map(patternFor);
+  if (serverAddress) needed.push(serverPattern(serverAddress));
   const { origins = [] } = await chrome.permissions.getAll();
-  const unused = origins.filter((origin) => !needed.has(origin));
+  // Wider access, such as "on all sites" in Chrome's settings, stays while it holds a site that is needed.
+  const unused = origins.filter((origin) => !needed.some((pattern) => covers(origin, pattern)));
   if (unused.length > 0) await chrome.permissions.remove({ origins: unused });
 }
+
+/** Does access to the first pattern include the second? */
+export function covers(wide: string, narrow: string): boolean {
+  if (wide === "<all_urls>") return true;
+  const [wideScheme, wideHost] = partsOf(wide);
+  const [scheme, host] = partsOf(narrow);
+  if (wideScheme !== "*" && wideScheme !== scheme) return false;
+  if (wideHost === "*") return true;
+  const bare = host.replace(/^\*\./, "");
+  return wideHost === host || (wideHost.startsWith("*.") && siteCovers(wideHost.slice(2), bare));
+}
+
+const partsOf = (pattern: string): [string, string] => {
+  const [scheme = "", rest = ""] = pattern.split("://");
+  return [scheme, rest.replace(/\/.*$/, "")];
+};
 
 export function serverPattern(address: string): string {
   const { protocol, hostname } = new URL(address);
