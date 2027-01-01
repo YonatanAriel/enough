@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { chromium, test as base, type BrowserContext, type Page, type Worker } from "@playwright/test";
+import { chromium, expect, test as base, type BrowserContext, type Page, type Worker } from "@playwright/test";
 import type { Saved } from "../../src/storage/keys";
 import { startWeb, type Web } from "./web";
 
@@ -35,10 +35,18 @@ export const test = base.extend<{ build: string; window_: boolean; web: Web; bro
       started.push(browser);
       return browser;
     };
-    await use(await start());
+    await use(await installed(await start()));
     await started.at(-1)!.context.close();
   },
 });
+
+/** A new extension opens its settings by itself. Wait for that, or the page would jump in front of a test that has begun. */
+async function installed(browser: Browser): Promise<Browser> {
+  const welcome = () => browser.context.pages().find((page) => page.url().endsWith("/options.html"));
+  await expect.poll(() => welcome() !== undefined).toBe(true);
+  await welcome()!.close();
+  return browser;
+}
 
 async function launch(profile: string, extension: string, web: Web, headless: boolean, restart: Browser["restart"]): Promise<Browser> {
   const context = await chromium.launchPersistentContext(profile, {
